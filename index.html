@@ -386,8 +386,24 @@
             margin-bottom: 6px;
             font-size: 13px;
         }
+        .flavor-name-input {
+            flex: 1;
+            min-width: 120px;
+            background: #140c24;
+            border: 1px solid rgba(155, 108, 255, 0.35);
+            color: #fff;
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+        }
+        .flavor-name-input.zero-stock {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
         .stock-qty-input {
-            width: 64px;
+            width: 58px;
             background: #1a102b;
             border: 1px solid var(--card-border);
             color: #fff;
@@ -395,6 +411,13 @@
             padding: 5px;
             text-align: center;
             font-weight: 700;
+        }
+        .sync-status {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            text-align: center;
+            min-height: 18px;
         }
 
         .balance-card {
@@ -523,6 +546,7 @@
 
     <button id="cartFab" class="cart-fab" onclick="openCartModal()">🛒 Кошик (<span id="cartCount">0</span>)</button>
 
+    <!-- МОДАЛКИ -->
     <div id="cartModal" class="modal-overlay">
         <div class="modal-box">
             <h3>🛒 Ваш кошик</h3>
@@ -783,8 +807,8 @@
             <textarea id="editProdDesc" class="admin-textarea" rows="2"></textarea>
 
             <div style="display:flex; gap:6px; margin-bottom:8px;">
-                <button class="admin-btn" style="flex:1; background:var(--success);" onclick="applyEditToSelectedProduct()">Застосувати до товару</button>
-                <button class="admin-btn minus" onclick="deleteSelectedProduct()">Видалити товар</button>
+                <button type="button" class="admin-btn" style="flex:1; background:var(--success);" onclick="applyEditToSelectedProduct()">Зберегти картку</button>
+                <button type="button" class="admin-btn minus" onclick="deleteSelectedProduct()">Видалити товар</button>
             </div>
 
             <div class="flavors-title" style="margin-top:10px;">Смаки (0 — перечеркнуто для клієнтів, 1+ — доступно):</div>
@@ -792,9 +816,10 @@
             <div style="display:flex; gap:6px; margin-top:8px;">
                 <input id="adminNewFlavorName" class="admin-input" style="margin:0; flex:1;" placeholder="Новий смак">
                 <input id="adminNewFlavorQty" class="stock-qty-input" type="number" min="0" value="3">
-                <button class="admin-btn" onclick="addFlavorToSelectedProduct()">+ Смак</button>
+                <button type="button" class="admin-btn" onclick="addFlavorToSelectedProduct()">+ Смак</button>
             </div>
-            <button class="btn-primary" style="margin-top:10px; padding:11px; font-size:13px;" onclick="saveCatalogToDB()">Зберегти каталог в базу 💾</button>
+            <button type="button" class="btn-primary" style="margin-top:10px; padding:11px; font-size:13px;" onclick="saveCatalogToDB(true)">Зберегти каталог в базу 💾</button>
+            <div id="catalogSyncStatus" class="sync-status"></div>
         </div>
 
         <div class="admin-section">
@@ -819,16 +844,16 @@
             </div>
             <textarea id="newProdFlavors" class="admin-textarea" rows="3" placeholder="Смаки (по одному на рядок):&#10;Blueberry: 3&#10;Mint: 0"></textarea>
             <textarea id="newProdDesc" class="admin-textarea" rows="2" placeholder="Опис товару"></textarea>
-            <button class="btn-primary" style="padding:11px; font-size:13px;" onclick="createNewCatalogProduct()">Додати позицію в магазин 🚀</button>
+            <button type="button" class="btn-primary" style="padding:11px; font-size:13px;" onclick="createNewCatalogProduct()">Додати позицію в магазин 🚀</button>
         </div>
 
         <div class="admin-section">
             <h3>💾 Бекап / Імпорт каталогу (JSON)</h3>
             <textarea id="catalogJsonBox" class="admin-textarea" rows="4"></textarea>
             <div style="display:flex; gap:8px;">
-                <button class="admin-btn" style="flex:1;" onclick="exportCatalogJson()">Експорт</button>
-                <button class="admin-btn" style="flex:1; background:var(--success);" onclick="importCatalogJson()">Імпорт</button>
-                <button class="admin-btn" style="background:var(--danger);" onclick="resetCatalogToDefault()">Скинути до дефолту</button>
+                <button type="button" class="admin-btn" style="flex:1;" onclick="exportCatalogJson()">Експорт</button>
+                <button type="button" class="admin-btn" style="flex:1; background:var(--success);" onclick="importCatalogJson()">Імпорт</button>
+                <button type="button" class="admin-btn" style="background:var(--danger);" onclick="resetCatalogToDefault()">Скинути</button>
             </div>
         </div>
 
@@ -839,7 +864,7 @@
                 <input type="number" id="newUserSpinsCount" value="1" min="0" style="width:50%; padding:8px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
                 <input type="number" id="newUserGoldCount" value="500" min="0" style="width:50%; padding:8px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
             </div>
-            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="addNewUserRewards()">Нарахувати</button>
+            <button type="button" class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="addNewUserRewards()">Нарахувати</button>
         </div>
         <div id="adminUserList"></div>
     </div>
@@ -929,6 +954,17 @@
 
         let catalogItems = JSON.parse(JSON.stringify(defaultCatalogItems));
 
+        function escapeAttr(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function setSyncStatus(text, color = '#a69ec2') {
+            const el = document.getElementById('catalogSyncStatus');
+            if (!el) return;
+            el.textContent = text;
+            el.style.color = color;
+        }
+
         function syncFilterOptionsForCategory() {
             const brandSelect = document.getElementById('brandFilter');
             const volSelect = document.getElementById('volumeFilter');
@@ -1004,7 +1040,10 @@
             const grid = document.getElementById('catalogGrid');
             grid.innerHTML = '';
 
-            if (!filtered.length) return grid.innerHTML = `<div class="empty-state" style="grid-column:span 2;">Нічого не знайдено</div>`;
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column:span 2;">Нічого не знайдено</div>`;
+                return;
+            }
 
             filtered.forEach(item => {
                 const isFav = favorites.includes(item.id);
@@ -1013,10 +1052,10 @@
                 card.className = 'catalog-card';
                 card.innerHTML = `
                     <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(${item.id})">${isFav ? '♥' : '♡'}</button>
-                    <div class="catalog-img-wrap"><img src="${item.img}" alt="${item.name}" loading="lazy"></div>
-                    <div class="card-brand">${item.brand}</div>
-                    <h3 class="card-title">${item.name}</h3>
-                    ${item.volume ? `<div class="card-meta">${item.volume}</div>` : ''}
+                    <div class="catalog-img-wrap"><img src="${escapeAttr(item.img)}" alt="${escapeAttr(item.name)}" loading="lazy"></div>
+                    <div class="card-brand">${escapeAttr(item.brand)}</div>
+                    <h3 class="card-title">${escapeAttr(item.name)}</h3>
+                    ${item.volume ? `<div class="card-meta">${escapeAttr(item.volume)}</div>` : ''}
                     <div class="card-price-row">
                         <span class="uah-badge">${item.price} грн</span>
                         ${item.goldPrice ? `<span class="gold-badge">G ${item.goldPrice}</span>` : ''}
@@ -1031,7 +1070,7 @@
         }
 
         function openProductDetailById(id) {
-            const item = catalogItems.find(x => x.id === id);
+            const item = catalogItems.find(x => String(x.id) === String(id));
             if (!item) return;
             currentProduct = item;
             selectedFlavorName = null;
@@ -1118,7 +1157,7 @@
             cart.forEach(i => {
                 sum += i.price * i.qty;
                 const row = document.createElement('div'); row.className = 'cart-item-row';
-                row.innerHTML = `<div style="min-width:0;"><div style="font-size:13px;font-weight:700;">${i.name}</div><div style="font-size:11px;color:var(--text-muted);">${i.flavor ? i.flavor + ' · ' : ''}${i.price} грн × ${i.qty}</div></div>
+                row.innerHTML = `<div style="min-width:0;"><div style="font-size:13px;font-weight:700;">${escapeAttr(i.name)}</div><div style="font-size:11px;color:var(--text-muted);">${i.flavor ? escapeAttr(i.flavor) + ' · ' : ''}${i.price} грн × ${i.qty}</div></div>
                     <div class="qty-controls"><button class="qty-btn" onclick="changeCartQty('${i.key}',-1)">-</button><span>${i.qty}</span><button class="qty-btn" onclick="changeCartQty('${i.key}',1)">+</button></div>`;
                 list.appendChild(row);
             });
@@ -1193,11 +1232,17 @@
         }
         initApp();
 
-        // Адмін-панель: редагування, смаки, створення, JSON
+        // АДМІН-ПАНЕЛЬ
+        function getSelectedAdminProduct() {
+            const sel = document.getElementById('adminProductSelect');
+            const rawId = sel ? sel.value : '';
+            return catalogItems.find(i => String(i.id) === String(rawId)) || null;
+        }
+
         function renderAdminPanel() {
             const sel = document.getElementById('adminProductSelect');
             const prev = sel.value;
-            sel.innerHTML = catalogItems.map(i => `<option value="${i.id}">${i.name} (${i.brand})</option>`).join('');
+            sel.innerHTML = catalogItems.map(i => `<option value="${i.id}">${escapeAttr(i.name)} (${escapeAttr(i.brand)})</option>`).join('');
             if (prev && catalogItems.some(i => String(i.id) === String(prev))) sel.value = prev;
             loadSelectedProductIntoEditor();
             exportCatalogJson();
@@ -1207,7 +1252,7 @@
                 Object.keys(db.users || {}).forEach(id => {
                     const u = db.users[id];
                     const d = document.createElement('div'); d.className = 'admin-user-card';
-                    d.innerHTML = `<b>${u.name}</b> (ID: ${id})<br>Спроби: <b>${u.spins||0}</b> | Голда: <b>${u.gold||0} G</b>
+                    d.innerHTML = `<b>${escapeAttr(u.name)}</b> (ID: ${id})<br>Спроби: <b>${u.spins||0}</b> | Голда: <b>${u.gold||0} G</b>
                         <div class="admin-controls-row">
                             <div class="admin-controls"><button class="admin-btn minus" onclick="modUser('${id}','spins',-1)">-1</button><button class="admin-btn" onclick="modUser('${id}','spins',1)">+1</button></div>
                             <div class="admin-controls"><button class="admin-btn minus" onclick="modUser('${id}','gold',-100)">-100G</button><button class="admin-btn" onclick="modUser('${id}','gold',100)">+100G</button></div>
@@ -1218,8 +1263,7 @@
         }
 
         function loadSelectedProductIntoEditor() {
-            const id = Number(document.getElementById('adminProductSelect').value);
-            const item = catalogItems.find(i => i.id === id);
+            const item = getSelectedAdminProduct();
             if (!item) return;
             document.getElementById('editProdName').value = item.name || '';
             document.getElementById('editProdBrand').value = item.brand || '';
@@ -1232,9 +1276,8 @@
             renderAdminFlavorsEditor();
         }
 
-        window.applyEditToSelectedProduct = function() {
-            const id = Number(document.getElementById('adminProductSelect').value);
-            const item = catalogItems.find(i => i.id === id);
+        window.applyEditToSelectedProduct = async function() {
+            const item = getSelectedAdminProduct();
             if (!item) return;
             item.name = document.getElementById('editProdName').value.trim() || item.name;
             item.brand = document.getElementById('editProdBrand').value.trim() || item.brand;
@@ -1244,70 +1287,96 @@
             item.goldPrice = parseInt(document.getElementById('editProdGold').value, 10) || 0;
             item.img = document.getElementById('editProdImg').value.trim() || item.img;
             item.desc = document.getElementById('editProdDesc').value.trim();
-            renderCatalog();
-            exportCatalogJson();
-            alert("Зміни застосовано локально. Не забудь натиснути «Зберегти каталог в базу»!");
+            await saveCatalogToDB(true);
+            renderAdminPanel();
         };
 
         window.deleteSelectedProduct = async function() {
-            const id = Number(document.getElementById('adminProductSelect').value);
-            if (!confirm("Видалити цей товар?")) return;
-            catalogItems = catalogItems.filter(i => i.id !== id);
-            await saveCatalogToDB();
+            const item = getSelectedAdminProduct();
+            if (!item) return;
+            if (!confirm(`Видалити "${item.name}"?`)) return;
+            catalogItems = catalogItems.filter(i => String(i.id) !== String(item.id));
+            await saveCatalogToDB(true);
             renderAdminPanel();
         };
 
         function renderAdminFlavorsEditor() {
-            const id = Number(document.getElementById('adminProductSelect').value);
-            const item = catalogItems.find(i => i.id === id);
+            const item = getSelectedAdminProduct();
             const box = document.getElementById('adminFlavorsList');
             box.innerHTML = '';
             if (!item) return;
-            item.flavors = item.flavors || [];
+            item.flavors = Array.isArray(item.flavors) ? item.flavors : [];
+
             item.flavors.forEach((f, idx) => {
+                const qty = Math.max(0, parseInt(f.qty, 10) || 0);
                 const row = document.createElement('div');
                 row.className = 'flavor-stock-row';
                 row.innerHTML = `
-                    <span style="font-weight:700; ${Number(f.qty)<=0?'text-decoration:line-through;opacity:0.55;':''}">${f.name}</span>
+                    <input
+                        type="text"
+                        class="flavor-name-input ${qty <= 0 ? 'zero-stock' : ''}"
+                        value="${escapeAttr(f.name)}"
+                        placeholder="Назва смаку"
+                        onchange="renameFlavor(${idx}, this.value)"
+                    >
                     <div style="display:flex;align-items:center;gap:4px;">
-                        <button class="admin-btn minus" onclick="stepFlavorQty(${id},${idx},-1)">-</button>
-                        <input class="stock-qty-input" type="number" min="0" value="${Number(f.qty)||0}" onchange="setFlavorQty(${id},${idx},this.value)">
-                        <button class="admin-btn" onclick="stepFlavorQty(${id},${idx},1)">+</button>
-                        <button class="admin-btn minus" onclick="removeFlavor(${id},${idx})">×</button>
+                        <button type="button" class="admin-btn minus" onclick="stepFlavorQty(${idx},-1)">-</button>
+                        <input class="stock-qty-input" type="number" min="0" value="${qty}" onchange="setFlavorQty(${idx},this.value)">
+                        <button type="button" class="admin-btn" onclick="stepFlavorQty(${idx},1)">+</button>
+                        <button type="button" class="admin-btn minus" title="Видалити смак" onclick="removeFlavor(${idx})">🗑</button>
                     </div>
                 `;
                 box.appendChild(row);
             });
         }
 
-        window.stepFlavorQty = function(prodId, idx, delta) {
-            const item = catalogItems.find(i => i.id === prodId);
-            if (!item) return;
-            item.flavors[idx].qty = Math.max(0, (Number(item.flavors[idx].qty) || 0) + delta);
-            renderAdminFlavorsEditor();
+        window.renameFlavor = async function(idx, newName) {
+            const item = getSelectedAdminProduct();
+            if (!item || !item.flavors[idx]) return;
+            const clean = String(newName || '').trim();
+            if (!clean) return;
+            item.flavors[idx].name = clean;
+            await saveCatalogToDB(false);
         };
-        window.setFlavorQty = function(prodId, idx, val) {
-            const item = catalogItems.find(i => i.id === prodId);
-            if (!item) return;
+
+        window.stepFlavorQty = async function(idx, delta) {
+            const item = getSelectedAdminProduct();
+            if (!item || !item.flavors[idx]) return;
+            item.flavors[idx].qty = Math.max(0, (parseInt(item.flavors[idx].qty, 10) || 0) + delta);
+            renderAdminFlavorsEditor();
+            await saveCatalogToDB(false);
+        };
+
+        window.setFlavorQty = async function(idx, val) {
+            const item = getSelectedAdminProduct();
+            if (!item || !item.flavors[idx]) return;
             item.flavors[idx].qty = Math.max(0, parseInt(val, 10) || 0);
             renderAdminFlavorsEditor();
+            await saveCatalogToDB(false);
         };
-        window.removeFlavor = function(prodId, idx) {
-            const item = catalogItems.find(i => i.id === prodId);
-            if (!item) return;
+
+        window.removeFlavor = async function(idx) {
+            const item = getSelectedAdminProduct();
+            if (!item || !Array.isArray(item.flavors)) return;
             item.flavors.splice(idx, 1);
             renderAdminFlavorsEditor();
+            await saveCatalogToDB(false);
         };
-        window.addFlavorToSelectedProduct = function() {
-            const id = Number(document.getElementById('adminProductSelect').value);
-            const item = catalogItems.find(i => i.id === id);
-            const name = document.getElementById('adminNewFlavorName').value.trim();
-            const qty = Math.max(0, parseInt(document.getElementById('adminNewFlavorQty').value, 10) || 0);
-            if (!item || !name) return;
-            item.flavors = item.flavors || [];
+
+        window.addFlavorToSelectedProduct = async function() {
+            const item = getSelectedAdminProduct();
+            if (!item) return;
+            const nameEl = document.getElementById('adminNewFlavorName');
+            const qtyEl = document.getElementById('adminNewFlavorQty');
+            const name = (nameEl.value || '').trim();
+            const qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
+            if (!name) return alert("Введіть назву смаку");
+            item.flavors = Array.isArray(item.flavors) ? item.flavors : [];
             item.flavors.push({ name, qty });
-            document.getElementById('adminNewFlavorName').value = '';
+            nameEl.value = '';
+            qtyEl.value = '3';
             renderAdminFlavorsEditor();
+            await saveCatalogToDB(false);
         };
 
         window.createNewCatalogProduct = async function() {
@@ -1332,7 +1401,7 @@
 
             const newItem = { id: Date.now(), cat, brand, volume, name, price, goldPrice, img, desc, flavors };
             catalogItems.unshift(newItem);
-            await saveCatalogToDB();
+            await saveCatalogToDB(true);
 
             document.getElementById('newProdName').value = '';
             document.getElementById('newProdFlavors').value = '';
@@ -1340,16 +1409,22 @@
             syncFilterOptionsForCategory();
             renderCatalog();
             renderAdminPanel();
-            alert("Позицію додано!");
         };
 
-        window.saveCatalogToDB = async function() {
+        window.saveCatalogToDB = async function(showAlert = true) {
+            setSyncStatus("Збереження в базу...", "#ffd54f");
             const db = await loadDatabase();
             db.catalog = catalogItems;
             const ok = await saveDatabase(db);
             exportCatalogJson();
             renderCatalog();
-            alert(ok ? "Каталог збережено в базі!" : "Помилка збереження");
+            if (ok) {
+                setSyncStatus("Збережено в базу ✅", "#00c853");
+                if (showAlert) alert("Каталог збережено в базі!");
+            } else {
+                setSyncStatus("Помилка збереження ❌", "#ff5252");
+                if (showAlert) alert("Помилка збереження");
+            }
         };
 
         window.exportCatalogJson = function() {
@@ -1360,7 +1435,7 @@
                 const parsed = JSON.parse(document.getElementById('catalogJsonBox').value);
                 if (!Array.isArray(parsed)) throw new Error();
                 catalogItems = parsed;
-                await saveCatalogToDB();
+                await saveCatalogToDB(true);
                 syncFilterOptionsForCategory();
                 renderCatalog();
                 renderAdminPanel();
@@ -1369,7 +1444,7 @@
         window.resetCatalogToDefault = async function() {
             if (!confirm("Повернути стандартний каталог?")) return;
             catalogItems = JSON.parse(JSON.stringify(defaultCatalogItems));
-            await saveCatalogToDB();
+            await saveCatalogToDB(true);
             syncFilterOptionsForCategory();
             renderCatalog();
             renderAdminPanel();
@@ -1537,7 +1612,7 @@
             }
         }
 
-        function renderInventory() { const box = document.getElementById('userInventory'); box.innerHTML = ''; if (!userInventory.length) return box.innerHTML = `<div class="empty-state" style="grid-column:span 2;">Інвентар порожній</div>`; userInventory.forEach((it, i) => { const d = document.createElement('div'); d.className = 'inventory-item'; d.innerHTML = `<img src="${it.img}" alt="${it.name}"><b>${it.name}</b><div class="inventory-actions"><button class="btn-inv-action" onclick="tg.openTelegramLink('https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent('Вивести: '+it.name)}')">Вивести</button><button class="btn-inv-sell" onclick="sellInv(${i})">Продати (${it.price} G)</button></div>`; box.appendChild(d); }); }
+        function renderInventory() { const box = document.getElementById('userInventory'); box.innerHTML = ''; if (!userInventory.length) return box.innerHTML = `<div class="empty-state" style="grid-column:span 2;">Інвентар порожній</div>`; userInventory.forEach((it, i) => { const d = document.createElement('div'); d.className = 'inventory-item'; d.innerHTML = `<img src="${escapeAttr(it.img)}" alt="${escapeAttr(it.name)}"><b>${escapeAttr(it.name)}</b><div class="inventory-actions"><button class="btn-inv-action" onclick="tg.openTelegramLink('https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent('Вивести: '+it.name)}')">Вивести</button><button class="btn-inv-sell" onclick="sellInv(${i})">Продати (${it.price} G)</button></div>`; box.appendChild(d); }); }
         async function sellInv(i) { userGold += userInventory[i].price; userInventory.splice(i, 1); updateUIState(); await syncUserToDB(); }
         window.modUser = async function(id, f, delta) { const db = await loadDatabase(); if (!db.users[id]) return; db.users[id][f] = Math.max(0, (db.users[id][f]||0) + delta); await saveDatabase(db); renderAdminPanel(); };
         window.addNewUserRewards = async function() { const id = document.getElementById('newUserId').value.trim(); if (!id) return; const s = parseInt(document.getElementById('newUserSpinsCount').value)||0, g = parseInt(document.getElementById('newUserGoldCount').value)||0; const db = await loadDatabase(); db.users[id] = db.users[id] || { name:'Гравець', spins:0, gold:0, inventory:[] }; db.users[id].spins += s; db.users[id].gold += g; await saveDatabase(db); renderAdminPanel(); };
