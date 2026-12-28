@@ -32,7 +32,7 @@
             background-attachment: fixed;
             color: var(--text-main);
             margin: 0;
-            padding: 14px 14px 92px 14px;
+            padding: 14px 14px 146px 14px;
             min-height: 100vh;
             user-select: none;
             display: flex;
@@ -272,7 +272,6 @@
             box-shadow: none;
         }
 
-        /* ПЛИТКИ СМАКІВ / КОЛЬОРІВ / ОПОРУ */
         .flavors-section { max-width: 380px; margin: 0 auto 18px; text-align: left; }
         .flavors-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: #e9e0ff; }
         .flavor-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -303,11 +302,10 @@
             cursor: not-allowed;
         }
 
-        /* КОШИК */
         .cart-fab {
             position: fixed;
             right: 16px;
-            bottom: 84px;
+            bottom: 144px;
             z-index: 140;
             background: linear-gradient(135deg, #5b6cff, #9d5cff);
             color: #fff;
@@ -348,7 +346,7 @@
             cursor: pointer;
         }
 
-        /* ІГРИ + ШИРОКИЙ АПГРЕЙДЕР */
+        /* ІГРОВА ЗОНА */
         .games-bento-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -399,6 +397,40 @@
             -webkit-text-fill-color: transparent;
         }
         .game-tile .desc { font-size: 12px; color: #b9c4eb; }
+
+        /* ФІКСОВАНА ШИРОКА СИНЯ КНОПКА ІНВЕНТАРЮ У ВКЛАДЦІ ІГРИ */
+        .games-inventory-sticky {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 78px;
+            width: calc(100% - 28px);
+            max-width: 440px;
+            z-index: 115;
+            display: none;
+        }
+        .games-inventory-sticky.visible { display: block; }
+        .btn-inventory-blue-wide {
+            width: 100%;
+            padding: 13px 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(125, 211, 252, 0.78);
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #00e5ff 180%);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 26px rgba(2, 132, 199, 0.55), 0 0 18px rgba(0, 229, 255, 0.35);
+            transition: transform 0.12s ease, box-shadow 0.15s ease;
+        }
+        .btn-inventory-blue-wide:active {
+            transform: scale(0.98);
+        }
 
         /* АДМІНКА & ІНШІ ВКЛАДКИ */
         .balance-card, .upgrader-container, .crash-container, .coinflip-container,
@@ -562,7 +594,7 @@
         .detail-img { width: 100%; max-width: 300px; height: 240px; object-fit: cover; border-radius: 18px; margin: 24px auto 16px; display: block; }
         .detail-desc { color: var(--text-muted); font-size: 14px; line-height: 1.55; max-width: 380px; margin: 0 auto 14px; text-align: left; white-space: pre-line; }
 
-        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; background: rgba(13, 8, 22, 0.95); backdrop-filter: blur(14px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--card-border); z-index: 120; }
+        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; background: rgba(13, 8, 22, 0.96); backdrop-filter: blur(14px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--card-border); z-index: 120; }
         .tab-btn { background: none; border: none; color: var(--text-muted); font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 8px; }
         .tab-btn span.icon { font-size: 20px; }
         .tab-btn.active { color: #7ce8ff; font-weight: 700; }
@@ -588,6 +620,15 @@
     </div>
 
     <button id="cartFab" class="cart-fab" onclick="openCartModal()">🛒 Кошик (<span id="cartCount">0</span>)</button>
+
+    <!-- ФІКСОВАНА КНОПКА ІНВЕНТАРЮ У ВКЛАДЦІ ІГРИ -->
+    <div id="gamesInventorySticky" class="games-inventory-sticky">
+        <button class="btn-inventory-blue-wide" onclick="openInventoryFromGames()">
+            <span>📦</span>
+            <span>ІНВЕНТАР</span>
+            <span id="gamesInvCountBadge">(0)</span>
+        </button>
+    </div>
 
     <!-- МОДАЛКИ -->
     <div id="cartModal" class="modal-overlay">
@@ -697,9 +738,9 @@
         </div>
     </div>
 
-    <!-- ІГРИ -->
+    <!-- ІГРОВА ЗОНА -->
     <div id="games-tab" class="tab-content">
-        <h2>🌌 Ігрова арена</h2>
+        <h2>🌌 Ігрова зона</h2>
         <div class="subtitle">Апгрейдер і міні-ігри на голду</div>
         <div class="games-bento-grid">
             <button class="game-tile featured-wide" onclick="openGame('upgrade')">
@@ -809,9 +850,12 @@
         </div>
     </div>
 
-    <!-- ІНВЕНТАР -->
+    <!-- ІНВЕНТАР (ВІДКРИВАЄТЬСЯ З ІГРОВОЇ ЗОНИ) -->
     <div id="inventory-tab" class="tab-content">
-        <h2>📦 Мій інвентар</h2>
+        <div class="products-header">
+            <button class="back-btn" onclick="backToGamesMenu()">←</button>
+            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">📦 Мій інвентар</h2></div>
+        </div>
         <div class="subtitle">Твої виграні скіни Standoff 2</div>
         <div id="userInventory" class="inventory-grid"></div>
     </div>
@@ -946,11 +990,10 @@
     </div>
 
     <div class="tab-bar">
-        <button class="tab-btn active" onclick="switchTab('shop-tab', this)"><span class="icon">💧</span><span>Магазин</span></button>
-        <button class="tab-btn" onclick="switchTab('wheel-tab', this)"><span class="icon">🎡</span><span>Колесо</span></button>
-        <button class="tab-btn" onclick="switchTab('games-tab', this)"><span class="icon">🌌</span><span>Ігри</span></button>
-        <button class="tab-btn" onclick="switchTab('inventory-tab', this)"><span class="icon">📦</span><span>Інвентар</span></button>
-        <button id="adminTabBtn" class="tab-btn" onclick="switchTab('admin-tab', this)" style="display:none;"><span class="icon">👑</span><span>Адмін</span></button>
+        <button class="tab-btn active" data-tab="shop-tab" onclick="switchTab('shop-tab', this)"><span class="icon">💧</span><span>Магазин</span></button>
+        <button class="tab-btn" data-tab="wheel-tab" onclick="switchTab('wheel-tab', this)"><span class="icon">🎡</span><span>Колесо</span></button>
+        <button class="tab-btn" data-tab="games-tab" onclick="switchTab('games-tab', this)"><span class="icon">🌌</span><span>Ігри</span></button>
+        <button id="adminTabBtn" class="tab-btn" data-tab="admin-tab" onclick="switchTab('admin-tab', this)" style="display:none;"><span class="icon">👑</span><span>Адмін</span></button>
     </div>
 
     <script>
@@ -1281,6 +1324,7 @@
         function updateUIState() {
             document.getElementById('userSpins').textContent = userSpins;
             document.getElementById('headerGoldVal').textContent = userGold;
+            document.getElementById('gamesInvCountBadge').textContent = `(${userInventory.length})`;
             const spinBtn = document.getElementById('spinBtn');
             spinBtn.disabled = userSpins <= 0;
             spinBtn.textContent = userSpins <= 0 ? "Немає спроб" : `Крутити колесо (${userSpins} ост.)`;
@@ -1529,7 +1573,6 @@
             renderAdminPanel();
         };
 
-        // Модалки, навігація, колесо, апгрейдер, ігри, інвентар
         function openAddGoldModal() { document.getElementById('addGoldModal').classList.add('active'); calcBuyGoldPrice(); }
         function closeAddGoldModal() { document.getElementById('addGoldModal').classList.remove('active'); }
         function calcBuyGoldPrice() { const g = parseInt(document.getElementById('buyGoldInput').value) || 0; document.getElementById('calcBuyResult').textContent = `До сплати: ${Math.round((g/100)*38)} грн`; }
@@ -1545,13 +1588,27 @@
         function openCoinRulesModal() { document.getElementById('coinRulesModal').classList.add('active'); }
         function closeCoinRules() { document.getElementById('coinRulesModal').classList.remove('active'); }
 
+        function updateGamesStickyBar(activeTabId) {
+            const sticky = document.getElementById('gamesInventorySticky');
+            sticky.classList.toggle('visible', activeTabId === 'games-tab');
+        }
+
         function switchTab(tabId, btn) {
             if (crashState === 'PLAYING' && tabId !== 'games-tab') return alert("Спочатку заверши раунд у Краші!");
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             if (btn) btn.classList.add('active');
+            updateGamesStickyBar(tabId);
             if (tabId === 'admin-tab') renderAdminPanel();
+        }
+
+        function openInventoryFromGames() {
+            if (crashState === 'PLAYING') return alert("Спочатку заверши раунд у Краші!");
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('inventory-tab').classList.add('active');
+            updateGamesStickyBar('inventory-tab');
+            renderInventory();
         }
 
         const prizes = [
@@ -1649,6 +1706,7 @@
         let selectedCoinSide = 'ct', isCoinFlipping = false, currentCoinAngle = 0;
         function openGame(g) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            updateGamesStickyBar(g === 'upgrade' ? 'upgrade-game-tab' : (g === 'crash' ? 'crash-game-tab' : 'coinflip-game-tab'));
             if (g === 'upgrade') {
                 document.getElementById('upgrade-game-tab').classList.add('active');
                 calculateUpgradeChance();
@@ -1661,7 +1719,13 @@
                 openCoinRulesModal();
             }
         }
-        function backToGamesMenu() { if (crashState === 'PLAYING') return alert("Дограйте раунд"); document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.getElementById('games-tab').classList.add('active'); }
+        function backToGamesMenu() {
+            if (crashState === 'PLAYING') return alert("Дограйте раунд");
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === 'games-tab'));
+            document.getElementById('games-tab').classList.add('active');
+            updateGamesStickyBar('games-tab');
+        }
         function selectCoinSide(s) { selectedCoinSide = s; document.getElementById('sideCtBtn').className = 'side-btn' + (s === 'ct' ? ' selected-ct' : ''); document.getElementById('sideTBtn').className = 'side-btn' + (s === 't' ? ' selected-t' : ''); }
         function setCoinBet(v) { document.getElementById('coinBetInput').value = v; }
         function doubleCoinBet() { const el = document.getElementById('coinBetInput'); el.value = (parseInt(el.value) || 10) * 2; }
