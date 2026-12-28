@@ -7,13 +7,15 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg-dark: #0b0d14;
-            --card-bg: #151828;
+            --bg-dark: #090611;
+            --bg-gradient: radial-gradient(circle at 50% -10%, #2a114b 0%, #12091f 45%, #08060d 100%);
+            --card-bg: rgba(24, 15, 38, 0.88);
+            --card-border: rgba(155, 108, 255, 0.22);
             --accent: #7c4dff;
-            --accent-gradient: linear-gradient(135deg, #7c4dff 0%, #b388ff 100%);
-            --accent-glow: rgba(124, 77, 255, 0.35);
+            --accent-bright: #9d5cff;
+            --accent-glow: rgba(124, 77, 255, 0.38);
             --text-main: #ffffff;
-            --text-muted: #9ba1b9;
+            --text-muted: #a69ec2;
             --gold: #ffd700;
             --danger: #ff5252;
             --success: #00c853;
@@ -25,10 +27,11 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background: var(--bg-dark);
+            background-image: var(--bg-gradient);
+            background-attachment: fixed;
             color: var(--text-main);
             margin: 0;
-            padding: 16px;
-            padding-bottom: 90px;
+            padding: 14px 14px 92px 14px;
             min-height: 100vh;
             user-select: none;
             display: flex;
@@ -38,1207 +41,649 @@
 
         .top-bar {
             width: 100%;
-            max-width: 400px;
+            max-width: 440px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 6px 4px 14px 4px;
+            padding: 6px 2px 14px 2px;
+            gap: 8px;
         }
 
         .brand-title {
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 1.5px;
-            color: #b39ddb;
-            text-transform: uppercase;
-            opacity: 0.9;
+            font-size: 18px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #b388ff, #d9b8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
         }
+
+        .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
         .global-gold-badge {
             display: flex;
             align-items: center;
             gap: 6px;
-            background: linear-gradient(135deg, rgba(255, 193, 7, 0.18), rgba(255, 152, 0, 0.25));
-            border: 1px solid rgba(255, 215, 0, 0.55);
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.16), rgba(255, 152, 0, 0.22));
+            border: 1px solid rgba(255, 215, 0, 0.5);
             color: #ffd54f;
-            padding: 4px 10px;
-            border-radius: 10px;
+            padding: 5px 10px;
+            border-radius: 12px;
             font-size: 13px;
             font-weight: 800;
-            letter-spacing: 0.4px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            flex-shrink: 0;
         }
 
         .gold-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 15px;
-            height: 15px;
+            width: 16px;
+            height: 16px;
             background: linear-gradient(135deg, #ffe082, #ffb300);
             color: #1a1200;
             font-size: 10px;
             font-weight: 900;
-            border-radius: 3px;
+            border-radius: 4px;
             transform: rotate(-8deg);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
         }
 
         .btn-gold-action {
             background: var(--gold);
             color: #1a1200;
             border: none;
-            padding: 2px 6px;
+            padding: 2px 7px;
             border-radius: 6px;
             font-weight: 900;
             font-size: 12px;
             cursor: pointer;
-            margin-left: 2px;
-            box-shadow: 0 2px 6px rgba(255, 215, 0, 0.4);
         }
 
-        .tab-content {
-            display: none;
-            width: 100%;
-            max-width: 400px;
-            text-align: center;
-            animation: fadeIn 0.25s ease;
-        }
-
+        .tab-content { display: none; width: 100%; max-width: 440px; text-align: center; animation: fadeIn 0.22s ease; }
         .tab-content.active { display: block; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
         h2 {
             margin: 0 0 4px 0;
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 800;
-            background: linear-gradient(90deg, #fff, #b39ddb);
+            background: linear-gradient(90deg, #fff, #c9adff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .subtitle {
-            color: var(--text-muted);
+        .subtitle { color: var(--text-muted); font-size: 13px; margin-bottom: 16px; }
+
+        .shop-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; text-align: left; }
+        .search-box { position: relative; width: 100%; }
+        .search-input {
+            width: 100%;
+            background: rgba(25, 16, 40, 0.9);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 12px 14px 12px 38px;
+            color: #fff;
             font-size: 14px;
-            margin-bottom: 20px;
+            outline: none;
+        }
+        .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: 0.7; pointer-events: none; }
+
+        .category-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+        .category-pills::-webkit-scrollbar { display: none; }
+        .pill-btn {
+            background: rgba(28, 18, 46, 0.9);
+            border: 1px solid var(--card-border);
+            color: #d6ccf0;
+            padding: 9px 15px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .pill-btn.active {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border-color: #b794ff;
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(139, 92, 246, 0.42);
+        }
+
+        .filters-panel {
+            background: rgba(22, 14, 36, 0.86);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .filters-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .filter-select {
+            width: 100%;
+            background: #10091c;
+            border: 1px solid rgba(155, 108, 255, 0.28);
+            color: #fff;
+            border-radius: 11px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            outline: none;
+        }
+        .filters-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
+        .reset-filters-btn { background: none; border: none; color: #b388ff; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; }
+
+        .catalog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+        .catalog-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            position: relative;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+        }
+
+        .fav-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 3;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(14, 9, 24, 0.78);
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .fav-btn.active { color: #ff6b9d; border-color: rgba(255, 107, 157, 0.6); }
+
+        .catalog-img-wrap {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 15px;
+            background: #0b0713;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .catalog-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+        .card-brand { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; }
+        .card-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.25;
+            margin: 0 0 6px 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+        .card-price-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: auto; margin-bottom: 10px; }
+
+        .uah-badge {
+            background: rgba(0, 229, 255, 0.12);
+            border: 1px solid rgba(0, 229, 255, 0.4);
+            color: var(--blue);
+            padding: 2px 7px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .gold-badge {
+            background: rgba(255, 193, 7, 0.15);
+            border: 1px solid rgba(255, 215, 0, 0.48);
+            color: #ffd54f;
+            padding: 2px 7px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .card-actions { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 6px; }
+        .btn-add-cart {
+            background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+            color: #fff;
+            border: none;
+            border-radius: 11px;
+            padding: 8px 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-more-card {
+            background: rgba(255,255,255,0.05);
+            color: #e6ddff;
+            border: 1px solid rgba(179, 136, 255, 0.3);
+            border-radius: 11px;
+            padding: 8px 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ПЛИТКИ СМАКІВ */
+        .flavors-section { max-width: 380px; margin: 0 auto 18px; text-align: left; }
+        .flavors-title { font-size: 14px; font-weight: 800; margin-bottom: 8px; color: #e9e0ff; }
+        .flavor-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+        .flavor-tile {
+            background: #1b1626;
+            border: 1px solid rgba(255,255,255,0.16);
+            color: #e6e0f5;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .flavor-tile.active {
+            background: #4b8df8;
+            border-color: #8ab4ff;
+            color: #091124;
+            box-shadow: 0 4px 14px rgba(75, 141, 248, 0.45);
+        }
+        .flavor-tile.out-of-stock {
+            background: #130f1b;
+            border-color: rgba(255, 82, 82, 0.25);
+            color: rgba(200, 190, 220, 0.42);
+            text-decoration: line-through;
+            cursor: not-allowed;
+        }
+
+        /* КОШИК */
+        .cart-fab {
+            position: fixed;
+            right: 16px;
+            bottom: 84px;
+            z-index: 140;
+            background: linear-gradient(135deg, #7c4dff, #b388ff);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 11px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: 0 8px 24px rgba(124, 77, 255, 0.55);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+        .cart-fab.visible { display: flex; }
+
+        .cart-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0d0718;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            text-align: left;
+            gap: 8px;
+        }
+        .qty-controls { display: flex; align-items: center; gap: 6px; }
+        .qty-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: rgba(124,77,255,0.22);
+            color: #fff;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* АДМІНКА & ІНШІ ВКЛАДКИ */
+        .balance-card, .upgrader-container, .crash-container, .coinflip-container,
+        .admin-user-card, .add-user-box, .win-card, .inventory-item, .result-box, .modal-box {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+        }
+
+        .admin-section {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+        .admin-section h3 { margin: 0 0 10px 0; font-size: 15px; color: var(--gold); }
+        .admin-label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-weight: 700; }
+        .admin-input, .admin-select, .admin-textarea {
+            width: 100%;
+            background: #0c0716;
+            border: 1px solid var(--card-border);
+            color: #fff;
+            border-radius: 10px;
+            padding: 9px 11px;
+            font-size: 13px;
+            margin-bottom: 8px;
+            outline: none;
+        }
+        .admin-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .flavor-stock-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #0d0718;
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+        .stock-qty-input {
+            width: 64px;
+            background: #1a102b;
+            border: 1px solid var(--card-border);
+            color: #fff;
+            border-radius: 8px;
+            padding: 5px;
+            text-align: center;
+            font-weight: 700;
         }
 
         .balance-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(124, 77, 255, 0.3);
             border-radius: 16px;
-            padding: 14px 18px;
+            padding: 14px 16px;
             margin: 0 auto 16px auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            gap: 8px;
         }
+        .balance-info span { font-size: 12px; color: var(--text-muted); display: block; text-align: left; }
+        .balance-info b { font-size: 18px; color: var(--gold); }
 
-        .balance-info span {
-            font-size: 12px;
-            color: var(--text-muted);
-            display: block;
-            text-align: left;
-        }
+        .btn-pay-spin { background: var(--success); color: #fff; border: none; padding: 9px 12px; font-size: 12px; font-weight: 700; border-radius: 10px; cursor: pointer; }
 
-        .balance-info b {
-            font-size: 18px;
-            color: var(--gold);
-        }
-
-        .btn-pay-spin {
-            background: var(--success);
-            color: #fff;
-            border: none;
-            padding: 10px 14px;
-            font-size: 13px;
-            font-weight: 700;
-            border-radius: 10px;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0, 200, 83, 0.3);
-        }
-
-        .wheel-wrapper {
-            position: relative;
-            width: 300px;
-            height: 300px;
-            margin: 0 auto 20px auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .wheel-outer-ring {
-            position: absolute;
-            width: 300px;
-            height: 300px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #7c4dff, #00e5ff);
-            box-shadow: 0 0 30px var(--accent-glow);
-            padding: 6px;
-            box-sizing: border-box;
-        }
-
-        canvas#wheelCanvas {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            display: block;
-            background: #1a1d2d;
-            transition: transform 4.5s cubic-bezier(0.15, 0.85, 0.12, 1);
-        }
-
-        .pointer {
-            position: absolute;
-            top: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 14px solid transparent;
-            border-right: 14px solid transparent;
-            border-top: 26px solid var(--gold);
-            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
-            z-index: 10;
-        }
-
-        .wheel-center {
-            position: absolute;
-            width: 50px;
-            height: 50px;
-            background: var(--bg-dark);
-            border: 3px solid var(--gold);
-            border-radius: 50%;
-            z-index: 5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            box-shadow: 0 0 15px rgba(0,0,0,0.8);
-        }
+        .wheel-wrapper { position: relative; width: 290px; height: 290px; margin: 0 auto 18px auto; display: flex; align-items: center; justify-content: center; }
+        .wheel-outer-ring { position: absolute; width: 290px; height: 290px; border-radius: 50%; background: linear-gradient(135deg, #7c4dff, #00e5ff); box-shadow: 0 0 30px var(--accent-glow); padding: 6px; }
+        canvas#wheelCanvas { width: 100%; height: 100%; border-radius: 50%; display: block; transition: transform 4.5s cubic-bezier(0.15, 0.85, 0.12, 1); }
+        .pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid var(--gold); z-index: 10; }
+        .wheel-center { position: absolute; width: 48px; height: 48px; background: var(--bg-dark); border: 3px solid var(--gold); border-radius: 50%; z-index: 5; display: flex; align-items: center; justify-content: center; font-size: 20px; }
 
         .btn-primary {
             background: linear-gradient(135deg, #ffd700 0%, #ff8f00 100%);
             color: #1a1200;
             border: none;
-            padding: 16px 24px;
-            font-size: 16px;
+            padding: 14px 18px;
+            font-size: 14px;
             font-weight: 800;
             border-radius: 14px;
             cursor: pointer;
             width: 100%;
-            box-shadow: 0 8px 24px rgba(255, 215, 0, 0.3);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            transition: opacity 0.15s ease, transform 0.1s ease;
         }
-        .btn-primary:active:not(:disabled) { transform: scale(0.98); }
         .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        .result-box {
-            display: none;
-            background: var(--card-bg);
-            border: 2px solid var(--gold);
-            border-radius: 16px;
-            padding: 18px;
-            margin: 20px auto 0 auto;
-            max-width: 300px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
+        .result-box { display: none; border: 2px solid var(--gold); border-radius: 16px; padding: 16px; margin: 18px auto 0 auto; max-width: 320px; }
+        .btn-claim { background: var(--success); color: #fff; border: none; padding: 11px 14px; border-radius: 10px; font-weight: 700; width: 100%; cursor: pointer; }
 
-        .result-box h3 { margin: 0 0 6px 0; color: var(--gold); font-size: 20px; }
-        .result-box p { margin: 0 0 14px 0; font-size: 15px; font-weight: 600; color: #fff; }
+        .upgrader-container, .crash-container, .coinflip-container { border-radius: 20px; padding: 18px 14px; margin-bottom: 18px; }
+        .upgrader-wheel-wrap { position: relative; width: 210px; height: 210px; margin: 0 auto 16px auto; }
+        canvas#upgradeCanvas { width: 100%; height: 100%; }
+        .upgrader-center-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+        .upgrader-center-text span { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+        .upgrader-center-text b { font-size: 22px; color: var(--success); font-weight: 900; }
+        .upgrader-panel-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 14px; }
+        .upgrader-box { background: #0c0716; border: 1px solid var(--card-border); border-radius: 14px; padding: 10px; min-height: 86px; }
+        .upgrader-box label { font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 4px; font-weight: 700; }
+        .upgrader-box select, .upgrader-box input { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #fff; border-radius: 8px; padding: 6px; font-size: 12px; font-weight: 700; text-align: center; }
+        .upgrader-vs { font-weight: 900; color: var(--accent-bright); }
 
-        .btn-claim {
-            background: var(--success);
-            color: #fff;
-            border: none;
-            padding: 12px 16px;
-            font-size: 14px;
-            font-weight: 700;
-            border-radius: 10px;
-            cursor: pointer;
-            width: 100%;
-            box-shadow: 0 4px 12px rgba(0, 200, 83, 0.3);
-        }
-
-        /* АПГРЕЙДЕР */
-        .upgrader-container {
-            background: var(--card-bg);
-            border: 1px solid rgba(124, 77, 255, 0.35);
-            border-radius: 20px;
-            padding: 20px 16px;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-        }
-
-        .upgrader-wheel-wrap {
-            position: relative;
-            width: 220px;
-            height: 220px;
-            margin: 0 auto 18px auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        canvas#upgradeCanvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        .upgrader-center-text {
-            position: absolute;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-        }
-
-        .upgrader-center-text span {
-            font-size: 10px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            font-weight: 700;
-        }
-
-        .upgrader-center-text b {
-            font-size: 22px;
-            color: var(--success);
-            font-weight: 900;
-            text-shadow: 0 0 10px rgba(0, 200, 83, 0.4);
-        }
-
-        .upgrader-panel-grid {
-            display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            gap: 8px;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .upgrader-box {
-            background: #0b0d14;
-            border: 1px solid rgba(124, 77, 255, 0.25);
-            border-radius: 14px;
-            padding: 12px 10px;
-            text-align: center;
-            min-height: 85px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .upgrader-box label {
-            font-size: 10px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            font-weight: 700;
-            margin-bottom: 4px;
-            display: block;
-        }
-
-        .upgrader-box select, .upgrader-box input {
-            width: 100%;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: #fff;
-            font-size: 13px;
-            font-weight: 700;
-            text-align: center;
-            border-radius: 8px;
-            padding: 6px 4px;
-            outline: none;
-        }
-
-        .upgrader-box select option {
-            background: var(--bg-dark);
-            color: #fff;
-        }
-
-        .upgrader-vs {
-            font-size: 14px;
-            font-weight: 800;
-            color: var(--accent);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        /* МІНІ-ІГРА КРАШ (CRASH) */
-        .crash-container {
-            background: var(--card-bg);
-            border: 1px solid rgba(0, 229, 255, 0.45);
-            border-radius: 20px;
-            padding: 20px 16px;
-            margin-bottom: 20px;
-            box-shadow: 0 0 30px rgba(0, 229, 255, 0.18);
-        }
-
-        .crash-screen {
-            position: relative;
-            width: 100%;
-            height: 210px;
-            background: radial-gradient(circle at 50% 60%, #11182c 0%, #090b12 100%);
-            border-radius: 14px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid rgba(0, 229, 255, 0.2);
-            margin-bottom: 16px;
-            box-shadow: inset 0 0 25px rgba(0,0,0,0.85);
-        }
-
-        canvas#crashCanvas {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-
-        .crash-multiplier {
-            font-size: 46px;
-            font-weight: 900;
-            color: #00e5ff;
-            text-shadow: 0 0 24px rgba(0, 229, 255, 0.75);
-            z-index: 5;
-            transition: color 0.15s ease, text-shadow 0.15s ease;
-        }
-
-        .crash-status {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--text-muted);
-            margin-top: 4px;
-            z-index: 5;
-        }
-
-        .crash-controls {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .crash-input-row {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .crash-input-row input {
-            flex: 1;
-            background: #0b0d14;
-            border: 1px solid rgba(0, 229, 255, 0.25);
-            color: #fff;
-            padding: 12px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            text-align: center;
-            outline: none;
-        }
-
-        .crash-quick-bets {
-            display: flex;
-            gap: 6px;
-        }
-
-        .quick-bet-btn {
-            background: rgba(124, 77, 255, 0.2);
-            border: 1px solid rgba(124, 77, 255, 0.45);
-            color: #d1c4e9;
-            padding: 10px 10px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        /* МОНЕТКА (COINFLIP) */
-        .coinflip-container {
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 215, 0, 0.45);
-            border-radius: 20px;
-            padding: 20px 16px;
-            margin-bottom: 20px;
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.15);
-        }
-
-        .coin-scene {
-            width: 150px;
-            height: 150px;
-            margin: 15px auto 20px auto;
-            perspective: 1000px;
-        }
-
-        .coin {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-        }
-
-        .coin-face {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            backface-visibility: hidden;
-            border: 4px solid var(--gold);
-            font-weight: 900;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.6), 0 0 20px rgba(255,215,0,0.3);
-        }
-
-        .coin-ct {
-            background: radial-gradient(circle, #2979ff 0%, #0d47a1 100%);
-            color: #fff;
-        }
-
-        .coin-t {
-            background: radial-gradient(circle, #ff5252 0%, #b71c1c 100%);
-            color: #fff;
-            transform: rotateY(180deg);
-        }
-
-        .coin-side-select {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .side-btn {
-            flex: 1;
-            padding: 12px;
-            border-radius: 12px;
-            border: 2px solid rgba(255,255,255,0.15);
-            background: #0b0d14;
-            color: #fff;
-            font-weight: 800;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .side-btn.selected-ct {
-            border-color: #2979ff;
-            background: rgba(41, 121, 255, 0.25);
-            box-shadow: 0 0 15px rgba(41, 121, 255, 0.4);
-        }
-
-        .side-btn.selected-t {
-            border-color: #ff5252;
-            background: rgba(255, 82, 82, 0.25);
-            box-shadow: 0 0 15px rgba(255, 82, 82, 0.4);
-        }
-
-        /* МОДАЛКИ (ГОЛДА ТА ПРАВИЛА) */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0,0,0,0.78);
-            backdrop-filter: blur(6px);
-            z-index: 300;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .modal-overlay.active { display: flex; }
-
-        .modal-box {
-            background: var(--card-bg);
-            border: 2px solid var(--gold);
-            border-radius: 20px;
-            padding: 24px 20px;
-            width: 100%;
-            max-width: 340px;
-            text-align: center;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
-            animation: fadeIn 0.2s ease;
-        }
-
-        .modal-box h3 { margin: 0 0 8px 0; color: var(--gold); font-size: 20px; }
-        .modal-box p { color: var(--text-muted); font-size: 13px; margin-bottom: 16px; line-height: 1.5; text-align: left; }
-
-        .modal-box input {
-            width: 100%;
-            padding: 12px;
-            background: #0b0d14;
-            border: 1px solid rgba(255,255,255,0.2);
-            color: #fff;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            text-align: center;
-            margin-bottom: 12px;
-            outline: none;
-        }
-
-        .modal-calc-info {
-            background: rgba(255,215,0,0.1);
-            border: 1px dashed rgba(255,215,0,0.4);
-            padding: 10px;
-            border-radius: 10px;
-            font-size: 14px;
-            color: #ffd54f;
-            margin-bottom: 16px;
-            font-weight: bold;
-        }
-
-        /* ІНВЕНТАР */
-        .inventory-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 10px;
-        }
-        .inventory-item {
-            background: var(--card-bg);
-            border: 1px solid rgba(255,215,0,0.35);
-            border-radius: 16px;
-            padding: 14px 10px;
-            text-align: center;
-            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .inventory-item img {
-            width: 72px;
-            height: 72px;
-            object-fit: contain;
-            border-radius: 10px;
-            margin-bottom: 8px;
-            background: #0b0d14;
-        }
-        .inventory-item b { display: block; font-size: 13px; color: #fff; margin-bottom: 8px; }
-
-        .inventory-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            width: 100%;
-        }
-
-        .btn-inv-action {
-            background: var(--success);
-            color: #fff;
-            border: none;
-            padding: 7px 8px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 11px;
-            cursor: pointer;
-            width: 100%;
-            box-shadow: 0 3px 10px rgba(0,200,83,0.3);
-        }
-
-        .btn-inv-sell {
-            background: rgba(255, 82, 82, 0.15);
-            color: #ff5252;
-            border: 1px solid rgba(255, 82, 82, 0.4);
-            padding: 6px 8px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 11px;
-            cursor: pointer;
-            width: 100%;
-        }
-
-        .category-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-            width: 100%;
-            margin-top: 10px;
-        }
-
-        .category-btn {
-            background: linear-gradient(145deg, #1e2235, #151828);
-            border: 1px solid rgba(124, 77, 255, 0.45);
-            border-radius: 18px;
-            padding: 22px 12px;
-            color: #fff;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            transition: all 0.2s ease;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-        }
-
-        .category-btn:active {
-            transform: scale(0.96);
-            border-color: var(--accent);
-            box-shadow: 0 0 20px var(--accent-glow);
-        }
-
+        .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .category-btn { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px; padding: 22px 12px; color: #fff; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
         .category-btn .icon { font-size: 30px; }
 
-        .category-btn span:last-child {
-            background: linear-gradient(90deg, #b388ff, #00e5ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-size: 14px;
-            letter-spacing: 0.3px;
-        }
+        .crash-screen { position: relative; width: 100%; height: 200px; background: #0b0614; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 14px; border: 1px solid var(--card-border); }
+        canvas#crashCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .crash-multiplier { font-size: 44px; font-weight: 900; color: var(--blue); z-index: 2; }
+        .crash-status { font-size: 12px; color: var(--text-muted); z-index: 2; font-weight: 700; }
+        .crash-controls { display: flex; flex-direction: column; gap: 10px; }
+        .crash-input-row { display: flex; gap: 8px; }
+        .crash-input-row input { flex: 1; background: #0c0716; border: 1px solid var(--card-border); color: #fff; border-radius: 12px; padding: 11px; font-size: 15px; font-weight: 700; text-align: center; }
+        .crash-quick-bets { display: flex; gap: 6px; }
+        .quick-bet-btn { background: rgba(124,77,255,0.22); border: 1px solid var(--card-border); color: #e2d8ff; border-radius: 10px; padding: 0 10px; font-weight: 800; cursor: pointer; }
 
-        .category-btn.crash-card {
-            border: 1px solid rgba(0, 229, 255, 0.6);
-            box-shadow: 0 0 22px rgba(0, 229, 255, 0.22);
-        }
+        .coin-scene { width: 140px; height: 140px; margin: 14px auto 18px auto; perspective: 1000px; }
+        .coin { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; }
+        .coin-face { position: absolute; inset: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; backface-visibility: hidden; border: 4px solid var(--gold); font-weight: 900; }
+        .coin-ct { background: radial-gradient(circle, #2979ff 0%, #0d47a1 100%); }
+        .coin-t { background: radial-gradient(circle, #ff5252 0%, #b71c1c 100%); transform: rotateY(180deg); }
+        .coin-side-select { display: flex; gap: 10px; margin-bottom: 14px; }
+        .side-btn { flex: 1; padding: 11px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.15); background: #0c0716; color: #fff; font-weight: 800; cursor: pointer; }
+        .side-btn.selected-ct { border-color: #2979ff; background: rgba(41,121,255,0.25); }
+        .side-btn.selected-t { border-color: #ff5252; background: rgba(255,82,82,0.25); }
 
-        .category-btn.coin-card {
-            border: 1px solid rgba(255, 215, 0, 0.6);
-            box-shadow: 0 0 22px rgba(255, 215, 0, 0.22);
-        }
+        .inventory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .inventory-item { border-radius: 16px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; }
+        .inventory-item img { width: 70px; height: 70px; object-fit: contain; border-radius: 10px; margin-bottom: 8px; background: #0c0716; }
+        .inventory-actions { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 8px; }
+        .btn-inv-action { background: var(--success); color: #fff; border: none; padding: 7px; border-radius: 8px; font-weight: 700; font-size: 11px; cursor: pointer; }
+        .btn-inv-sell { background: rgba(255,82,82,0.16); color: #ff5252; border: 1px solid rgba(255,82,82,0.4); padding: 6px; border-radius: 8px; font-size: 11px; cursor: pointer; }
 
-        .products-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 18px;
-            text-align: left;
-        }
-
-        .back-btn {
-            background: rgba(124, 77, 255, 0.2);
-            border: 1px solid var(--accent);
-            color: #d1c4e9;
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            font-size: 20px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .products-list {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            width: 100%;
-        }
-
-        .product-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 16px;
-            padding: 12px;
-            display: flex;
-            gap: 14px;
-            align-items: center;
-            text-align: left;
-        }
-
-        .product-card img {
-            width: 72px;
-            height: 72px;
-            object-fit: contain;
-            border-radius: 12px;
-            background: #0b0d14;
-            flex-shrink: 0;
-        }
-
-        .product-info { flex: 1; min-width: 0; }
-
-        .product-info h3 {
-            margin: 0 0 6px 0;
-            font-size: 16px;
-            color: #fff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .price-row {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 8px;
-            flex-wrap: wrap;
-        }
-
-        .uah-badge {
-            display: inline-flex;
-            align-items: center;
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.12), rgba(0, 180, 216, 0.2));
-            border: 1px solid rgba(0, 229, 255, 0.45);
-            color: var(--blue);
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 800;
-        }
-
-        .price-or {
-            font-size: 11px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        .gold-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background: linear-gradient(135deg, rgba(255, 193, 7, 0.18), rgba(255, 152, 0, 0.25));
-            border: 1px solid rgba(255, 215, 0, 0.55);
-            color: #ffd54f;
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-            text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
-        }
-
-        .btn-order-small, .btn-chars {
-            background: rgba(124, 77, 255, 0.25);
-            color: #d1c4e9;
-            border: 1px solid var(--accent);
-            padding: 7px 12px;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-        }
-        .btn-chars {
-            background: rgba(0, 229, 255, 0.15);
-            color: #00e5ff;
-            border: 1px solid #00e5ff;
-        }
-
-        .product-detail {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--bg-dark);
-            z-index: 200;
-            overflow-y: auto;
-            padding: 20px 16px 40px;
-            animation: fadeIn 0.25s ease;
-        }
-
-        .product-detail.active { display: block; }
-
-        .detail-close {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            background: rgba(255,255,255,0.1);
-            border: none;
-            color: #fff;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            font-size: 22px;
-            cursor: pointer;
-            z-index: 10;
-        }
-
-        .detail-img {
-            width: 100%;
-            max-width: 320px;
-            height: 280px;
-            object-fit: contain;
-            border-radius: 20px;
-            background: #151828;
-            margin: 30px auto 20px;
-            display: block;
-            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
-        }
-
-        .detail-title {
-            font-size: 24px;
-            font-weight: 800;
-            margin: 0 0 10px 0;
-            background: linear-gradient(90deg, #fff, #b39ddb);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .detail-price-wrap {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-        }
-
-        .detail-desc {
-            color: var(--text-muted);
-            font-size: 15px;
-            line-height: 1.55;
-            margin-bottom: 28px;
-            text-align: left;
-            max-width: 340px;
-            margin-left: auto;
-            margin-right: auto;
-            white-space: pre-line;
-        }
-
-        .btn-order-big {
-            background: var(--accent-gradient);
-            color: #fff;
-            border: none;
-            padding: 16px 24px;
-            font-size: 17px;
-            font-weight: 700;
-            border-radius: 14px;
-            cursor: pointer;
-            width: 100%;
-            max-width: 320px;
-            box-shadow: 0 8px 24px var(--accent-glow);
-        }
-
-        .admin-user-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 14px;
-            padding: 14px;
-            margin-bottom: 12px;
-            text-align: left;
-        }
-        .admin-user-info b { display: block; font-size: 15px; color: #fff; }
-        .admin-user-info span { font-size: 12px; color: var(--text-muted); display: block; margin-top: 2px; }
-        
-        .admin-controls-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 10px;
-            padding-top: 8px;
-            border-top: 1px solid rgba(255,255,255,0.06);
-            gap: 6px;
-            font-size: 13px;
-        }
-        .admin-controls { display: flex; gap: 4px; align-items: center; }
-        .admin-btn {
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 12px;
-        }
+        .admin-user-card, .add-user-box, .win-card { border-radius: 14px; padding: 12px; margin-bottom: 10px; text-align: left; }
+        .admin-controls-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 6px; flex-wrap: wrap; }
+        .admin-controls { display: flex; gap: 4px; }
+        .admin-btn { background: var(--accent); color: #fff; border: none; padding: 5px 8px; border-radius: 7px; font-weight: 700; font-size: 12px; cursor: pointer; }
         .admin-btn.minus { background: var(--danger); }
-        
-        .add-user-box {
-            background: var(--card-bg);
-            border: 1px dashed var(--accent);
-            padding: 16px;
-            border-radius: 16px;
-            margin-bottom: 20px;
-            text-align: left;
-        }
-        .add-user-box input {
-            width: 100%;
-            padding: 10px 12px;
-            margin-top: 6px;
-            margin-bottom: 10px;
-            background: #0b0d14;
-            border: 1px solid rgba(255,255,255,0.15);
-            color: #fff;
-            border-radius: 10px;
-            font-size: 14px;
-        }
 
-        .wins-section {
-            margin-top: 28px;
-            text-align: left;
-        }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(6px); z-index: 300; align-items: center; justify-content: center; padding: 18px; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { border: 2px solid var(--gold); border-radius: 20px; padding: 20px; width: 100%; max-width: 360px; max-height: 86vh; overflow-y: auto; text-align: center; }
+        .modal-box h3 { margin: 0 0 8px 0; color: var(--gold); }
+        .modal-box input { width: 100%; padding: 11px; background: #0c0716; border: 1px solid var(--card-border); color: #fff; border-radius: 12px; font-size: 15px; font-weight: 700; text-align: center; margin-bottom: 10px; }
+        .modal-calc-info { background: rgba(255,215,0,0.1); border: 1px dashed rgba(255,215,0,0.4); padding: 9px; border-radius: 10px; color: #ffd54f; font-weight: 700; margin-bottom: 12px; }
 
-        .win-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 215, 0, 0.25);
-            border-radius: 12px;
-            padding: 12px 14px;
-            margin-bottom: 10px;
-            font-size: 13px;
-        }
-        .win-card b { color: var(--gold); }
+        .product-detail { display: none; position: fixed; inset: 0; background: var(--bg-dark); background-image: var(--bg-gradient); z-index: 220; overflow-y: auto; padding: 22px 16px 40px; }
+        .product-detail.active { display: block; }
+        .detail-close { position: fixed; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--card-border); background: rgba(24,15,38,0.9); color: #fff; font-size: 22px; cursor: pointer; }
+        .detail-img { width: 100%; max-width: 300px; height: 240px; object-fit: cover; border-radius: 18px; margin: 24px auto 16px; display: block; }
+        .detail-desc { color: var(--text-muted); font-size: 14px; line-height: 1.55; max-width: 380px; margin: 0 auto 14px; text-align: left; white-space: pre-line; }
 
-        .tab-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 70px;
-            background: rgba(15, 17, 26, 0.95);
-            backdrop-filter: blur(12px);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            border-top: 1px solid rgba(255,255,255,0.08);
-            z-index: 100;
-        }
-
-        .tab-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 11px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            padding: 6px 10px;
-        }
-
+        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; background: rgba(13, 8, 22, 0.95); backdrop-filter: blur(14px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--card-border); z-index: 120; }
+        .tab-btn { background: none; border: none; color: var(--text-muted); font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 8px; }
         .tab-btn span.icon { font-size: 20px; }
         .tab-btn.active { color: #fff; font-weight: 700; }
 
-        .empty-state {
-            color: var(--text-muted);
-            padding: 30px 20px;
-            font-size: 14px;
-        }
+        .btn-chars { background: rgba(0,229,255,0.14); color: var(--blue); border: 1px solid rgba(0,229,255,0.45); padding: 7px 11px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
+        .products-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; text-align: left; }
+        .back-btn { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(124,77,255,0.2); color: #fff; font-size: 18px; cursor: pointer; }
+        .empty-state { color: var(--text-muted); padding: 32px 16px; font-size: 14px; }
     </style>
 </head>
 <body>
 
-    <!-- ВЕРХНЯ ПАНЕЛЬ -->
     <div class="top-bar">
-        <div class="brand-title">Vape Bar | Mini App</div>
+        <div>
+            <div class="brand-title">VapeBar Hub</div>
+            <div class="brand-sub">Магазин · каталог · замовлення</div>
+        </div>
         <div id="globalGoldBadge" class="global-gold-badge">
             <span class="gold-icon">G</span><span id="headerGoldVal">0</span>
-            <button class="btn-gold-action" onclick="openAddGoldModal()" title="Купити голду">+</button>
-            <button class="btn-gold-action" style="background: var(--danger); color: #fff;" onclick="openSellGoldModal()" title="Продати голду">-</button>
+            <button class="btn-gold-action" onclick="openAddGoldModal()">+</button>
+            <button class="btn-gold-action" style="background: var(--danger); color: #fff;" onclick="openSellGoldModal()">-</button>
         </div>
     </div>
 
-    <!-- МОДАЛКА КУПІВЛІ ГОЛДИ -->
+    <button id="cartFab" class="cart-fab" onclick="openCartModal()">🛒 Кошик (<span id="cartCount">0</span>)</button>
+
+    <div id="cartModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>🛒 Ваш кошик</h3>
+            <div id="cartItemsList"></div>
+            <div id="cartSummary" class="modal-calc-info">Разом: 0 грн</div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="checkoutCart()">Оформити 🚀</button>
+                <button class="btn-primary" style="background: rgba(255,255,255,0.12); color: #fff; padding: 11px; font-size: 13px;" onclick="closeCartModal()">Закрити</button>
+            </div>
+        </div>
+    </div>
+
     <div id="addGoldModal" class="modal-overlay">
         <div class="modal-box">
             <h3>🪙 Купити голду</h3>
-            <p style="text-align: center;">Курс: <b>100 G = 38 грн</b></p>
-            <input type="number" id="buyGoldInput" value="500" min="50" step="50" placeholder="Скільки голди?" oninput="calcBuyGoldPrice()">
+            <p style="color: var(--text-muted); font-size: 13px;">Курс: <b>100 G = 38 грн</b></p>
+            <input type="number" id="buyGoldInput" value="500" min="50" step="50" oninput="calcBuyGoldPrice()">
             <div id="calcBuyResult" class="modal-calc-info">До сплати: 190 грн</div>
             <div style="display: flex; gap: 8px;">
-                <button class="btn-primary" style="padding: 10px; font-size: 14px;" onclick="submitBuyGold()">Купити 🚀</button>
-                <button class="btn-primary" style="background: rgba(255,255,255,0.1); color: #fff; padding: 10px; font-size: 14px; box-shadow: none;" onclick="closeAddGoldModal()">Скасувати</button>
+                <button class="btn-primary" style="padding: 10px; font-size: 13px;" onclick="submitBuyGold()">Купити 🚀</button>
+                <button class="btn-primary" style="background: rgba(255,255,255,0.12); color: #fff; padding: 10px; font-size: 13px;" onclick="closeAddGoldModal()">Скасувати</button>
             </div>
         </div>
     </div>
 
-    <!-- МОДАЛКА ПРОДАЖУ ГОЛДИ -->
     <div id="sellGoldModal" class="modal-overlay">
         <div class="modal-box">
             <h3>💸 Продати голду</h3>
-            <p style="text-align: center;">Курс: <b>100 G = 22 грн</b></p>
-            <input type="number" id="sellGoldInput" value="500" min="50" step="50" placeholder="Скільки голди продати?" oninput="calcSellGoldPrice()">
+            <p style="color: var(--text-muted); font-size: 13px;">Курс: <b>100 G = 22 грн</b></p>
+            <input type="number" id="sellGoldInput" value="500" min="50" step="50" oninput="calcSellGoldPrice()">
             <div id="calcSellResult" class="modal-calc-info">Ви отримаєте: 110 грн</div>
             <div style="display: flex; gap: 8px;">
-                <button class="btn-primary" style="background: var(--danger); color: #fff; padding: 10px; font-size: 14px;" onclick="submitSellGold()">Продати 🤝</button>
-                <button class="btn-primary" style="background: rgba(255,255,255,0.1); color: #fff; padding: 10px; font-size: 14px; box-shadow: none;" onclick="closeSellGoldModal()">Скасувати</button>
+                <button class="btn-primary" style="background: var(--danger); color: #fff; padding: 10px; font-size: 13px;" onclick="submitSellGold()">Продати 🤝</button>
+                <button class="btn-primary" style="background: rgba(255,255,255,0.12); color: #fff; padding: 10px; font-size: 13px;" onclick="closeSellGoldModal()">Скасувати</button>
             </div>
         </div>
     </div>
 
-    <!-- МОДАЛКА ПРАВИЛ КРАШУ -->
     <div id="crashRulesModal" class="modal-overlay">
         <div class="modal-box">
             <h3>🚀 Правила гри КРАШ</h3>
-            <p>
-                1. Зробіть ставку (мінімум <b>10 G</b>).<br>
-                2. Ракета починає зліт, а разом з нею росте ігровий множник (ікс).<br>
-                3. Ваша мета — встигнути натиснути кнопку <b>«Забрати»</b> до того, як ракета вибухне.<br>
-                4. Якщо встигнете — виграш зараховується на баланс (Ставка × Множник). Якщо ні — ставка згорає. Удачі! 🔥
-            </p>
-            <button class="btn-primary" style="padding: 12px; font-size: 14px;" onclick="closeCrashRules()">Зрозуміти & Почати 🚀</button>
+            <p style="text-align: left; color: var(--text-muted); font-size: 13px; line-height: 1.5;">1. Ставка від <b>10 G</b>.<br>2. Натисни <b>«Забрати»</b> до вибуху.</p>
+            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="closeCrashRules()">Зрозуміло 🚀</button>
         </div>
     </div>
 
-    <!-- МОДАЛКА ПРАВИЛ МОНЕТКИ -->
     <div id="coinRulesModal" class="modal-overlay">
         <div class="modal-box">
             <h3>🪙 Правила гри Монетка</h3>
-            <p>
-                1. Обери сторону: <b>Спецназ (Сині 🔵)</b> або <b>Терористи (Червоні 🔴)</b>.<br>
-                2. Введи суму ставки (мінімум <b>10 G</b>).<br>
-                3. Підкинь монетку та чекай результату обертання в 3D.<br>
-                4. Якщо вгадав сторону — отримуєш подвоєння виграшу з коефіцієнтом <b>x1.98</b>! 💰
-            </p>
-            <button class="btn-primary" style="padding: 12px; font-size: 14px;" onclick="closeCoinRules()">Зрозуміти & Почати 🚀</button>
+            <p style="text-align: left; color: var(--text-muted); font-size: 13px; line-height: 1.5;">1. Обери сторону (КТ або Т) та ставку від <b>10 G</b>.<br>2. Виграш — <b>x1.98</b>.</p>
+            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="closeCoinRules()">Зрозуміло 🚀</button>
         </div>
     </div>
 
-    <!-- АСОРТИМЕНТ (ПЕРША ВКЛАДКА) -->
+    <!-- МАГАЗИН -->
     <div id="shop-tab" class="tab-content active">
-        <h2>Асортимент</h2>
-        <div class="subtitle">Обери категорію</div>
-        
-        <div class="category-grid">
-            <button class="category-btn" onclick="openCategory('liquids')">
-                <span class="icon">💧</span>
-                <span>РІДИНИ</span>
-            </button>
-            <button class="category-btn" onclick="openCategory('cartridges')">
-                <span class="icon">🔋</span>
-                <span>КАРТРИДЖІ</span>
-            </button>
-            <button class="category-btn" onclick="openCategory('pods')">
-                <span class="icon">📱</span>
-                <span>ПОД СИСТЕМИ</span>
-            </button>
-            <button class="category-btn" onclick="openCategory('promo')">
-                <span class="icon">🔥</span>
-                <span>АКЦІЇ</span>
-            </button>
+        <div class="shop-controls">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input id="searchInput" class="search-input" type="text" placeholder="Пошук товарів..." oninput="renderCatalog()">
+            </div>
+            <div id="categoryPills" class="category-pills">
+                <button class="pill-btn active" data-cat="all" onclick="setCategoryFilter('all', this)">Усі товари</button>
+                <button class="pill-btn" data-cat="liquids" onclick="setCategoryFilter('liquids', this)">Рідини 🔥</button>
+                <button class="pill-btn" data-cat="pods" onclick="setCategoryFilter('pods', this)">Под-системи</button>
+                <button class="pill-btn" data-cat="cartridges" onclick="setCategoryFilter('cartridges', this)">Картриджі</button>
+                <button class="pill-btn" data-cat="promo" onclick="setCategoryFilter('promo', this)">Акції</button>
+                <button class="pill-btn" data-cat="favorites" onclick="setCategoryFilter('favorites', this)">Обране ♥</button>
+            </div>
+            <div class="filters-panel">
+                <div class="filters-row" id="filtersRow">
+                    <select id="brandFilter" class="filter-select" onchange="renderCatalog()"><option value="all">Виробник</option></select>
+                    <select id="volumeFilter" class="filter-select" onchange="renderCatalog()"><option value="all">Об'єм</option></select>
+                </div>
+                <div class="filters-meta">
+                    <span id="catalogCountLabel">Показано 0 товарів</span>
+                    <button class="reset-filters-btn" onclick="resetCatalogFilters()">Скинути</button>
+                </div>
+            </div>
         </div>
+        <div id="catalogGrid" class="catalog-grid"></div>
     </div>
 
     <!-- КОЛЕСО -->
     <div id="wheel-tab" class="tab-content">
         <h2>Колесо Фортуни</h2>
-        <div class="subtitle" style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 16px; flex-wrap: wrap;">
-            <span>Вартість прокруту:</span>
-            <span class="uah-badge">150 грн</span>
-            <span class="price-or">або</span>
-            <span class="gold-badge"><span class="gold-icon">G</span>500</span>
-        </div>
-
+        <div class="subtitle">Вартість прокруту: 150 грн або 500 G</div>
         <div class="balance-card">
-            <div class="balance-info">
-                <span>Ваші спроби:</span>
-                <b id="userSpins">...</b>
-            </div>
-            <div style="display: flex; gap: 8px;">
-                <button class="btn-pay-spin" style="background: var(--gold); color: #1a1200;" onclick="buySpinWithGold()">Купити за 500 G</button>
-                <button class="btn-pay-spin" onclick="requestSpin()">Купити за грн</button>
+            <div class="balance-info"><span>Ваші спроби:</span><b id="userSpins">...</b></div>
+            <div style="display: flex; gap: 6px;">
+                <button class="btn-pay-spin" style="background: var(--gold); color: #1a1200;" onclick="buySpinWithGold()">500 G</button>
+                <button class="btn-pay-spin" onclick="requestSpin()">За грн</button>
             </div>
         </div>
-
         <div class="wheel-wrapper">
             <div class="pointer"></div>
-            <div class="wheel-outer-ring">
-                <canvas id="wheelCanvas" width="500" height="500"></canvas>
-            </div>
+            <div class="wheel-outer-ring"><canvas id="wheelCanvas" width="500" height="500"></canvas></div>
             <div class="wheel-center">🔥</div>
         </div>
-
         <button id="spinBtn" class="btn-primary" onclick="spinWheel()" disabled>Завантаження...</button>
-
         <div id="resultBox" class="result-box">
             <h3>🎉 Твій виграш:</h3>
-            <p id="prizeDesc">Безкоштовна доставка</p>
-            <div class="result-btns">
-                <button class="btn-claim" onclick="claimPrizeManager()">Забрати у менеджера 🚀</button>
-            </div>
+            <p id="prizeDesc"></p>
+            <button class="btn-claim" onclick="claimPrizeManager()">Забрати у менеджера 🚀</button>
         </div>
     </div>
 
     <!-- АПГРЕЙДЕР -->
     <div id="upgrade-tab" class="tab-content">
         <h2>⚡ Upgrader</h2>
-        <div class="subtitle">Покращуй голду до скінів Standoff 2 (мін. ставка 10G)</div>
-
+        <div class="subtitle">Покращуй голду до скінів Standoff 2 (мін. 10G)</div>
         <div class="upgrader-container">
             <div class="upgrader-wheel-wrap">
                 <canvas id="upgradeCanvas" width="300" height="300"></canvas>
-                <div class="upgrader-center-text">
-                    <span>Шанс</span>
-                    <b id="upgradeChanceVal">0%</b>
-                </div>
+                <div class="upgrader-center-text"><span>Шанс</span><b id="upgradeChanceVal">0%</b></div>
             </div>
-
             <div class="upgrader-panel-grid">
                 <div class="upgrader-box">
-                    <label>Ставка (мін. 10 G)</label>
+                    <label>Ставка</label>
                     <select id="upgradeBetSource" onchange="onBetSourceChange()">
                         <option value="gold">Голда (G)</option>
-                        <option value="inventory">З інвентарю 📦</option>
+                        <option value="inventory">Інвентар 📦</option>
                     </select>
-                    <div id="betGoldWrap" style="margin-top: 6px;">
-                        <input type="number" id="upgradeBet" value="50" min="10" oninput="calculateUpgradeChance()">
-                    </div>
-                    <div id="betInvWrap" style="display:none; margin-top: 6px;">
-                        <select id="upgradeInvSelect" onchange="calculateUpgradeChance()"></select>
-                    </div>
+                    <div id="betGoldWrap" style="margin-top: 6px;"><input type="number" id="upgradeBet" value="50" min="10" oninput="calculateUpgradeChance()"></div>
+                    <div id="betInvWrap" style="display:none; margin-top: 6px;"><select id="upgradeInvSelect" onchange="calculateUpgradeChance()"></select></div>
                 </div>
-
                 <div class="upgrader-vs">VS</div>
-
                 <div class="upgrader-box">
-                    <label>СКІН STANDOFF 2</label>
-                    <select id="upgradeTarget" onchange="calculateUpgradeChance()" style="margin-top: 18px;"></select>
+                    <label>СКІН SO2</label>
+                    <select id="upgradeTarget" onchange="calculateUpgradeChance()" style="margin-top: 16px;"></select>
                 </div>
             </div>
-
             <button id="upgradeBtn" class="btn-primary" onclick="startUpgrade()">ПРОКАЧАТИ 🚀</button>
         </div>
     </div>
 
-    <!-- МЕНЮ МІНІ-ІГОР -->
+    <!-- МІНІ-ІГРИ -->
     <div id="games-tab" class="tab-content">
         <h2>🎮 Міні-ігри</h2>
         <div class="subtitle">Обери гру на голду</div>
-
         <div class="category-grid">
-            <button class="category-btn crash-card" onclick="openGame('crash')">
-                <span class="icon">🚀</span>
-                <span>КРАШ</span>
-            </button>
-            <button class="category-btn coin-card" onclick="openGame('coinflip')">
-                <span class="icon">🪙</span>
-                <span>МОНЕТКА</span>
-            </button>
+            <button class="category-btn" onclick="openGame('crash')"><span class="icon">🚀</span><span>КРАШ</span></button>
+            <button class="category-btn" onclick="openGame('coinflip')"><span class="icon">🪙</span><span>МОНЕТКА</span></button>
         </div>
     </div>
 
-    <!-- ГРА КРАШ -->
     <div id="crash-game-tab" class="tab-content">
         <div class="products-header">
             <button class="back-btn" onclick="backToGamesMenu()">←</button>
-            <div style="flex:1;">
-                <h2 style="font-size: 22px; margin: 0;">🚀 КРАШ</h2>
-                <div class="subtitle" style="margin: 0;">Мін. ставка: 10 G</div>
-            </div>
-            <button class="btn-chars" onclick="openCrashRulesModal()">❓ Правила</button>
+            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">🚀 КРАШ</h2></div>
+            <button class="btn-chars" onclick="openCrashRulesModal()">❓</button>
         </div>
-
         <div class="crash-container">
             <div class="crash-screen">
                 <canvas id="crashCanvas"></canvas>
                 <div id="crashMultiplier" class="crash-multiplier">1.00x</div>
                 <div id="crashStatus" class="crash-status">Очікування ставки...</div>
             </div>
-
             <div class="crash-controls">
                 <div class="crash-input-row">
-                    <input type="number" id="crashBetInput" value="50" min="10" placeholder="Ставка (G)">
+                    <input type="number" id="crashBetInput" value="50" min="10">
                     <div class="crash-quick-bets">
                         <button class="quick-bet-btn" onclick="setCrashBet(50)">50</button>
                         <button class="quick-bet-btn" onclick="setCrashBet(100)">100</button>
@@ -1250,46 +695,33 @@
         </div>
     </div>
 
-    <!-- ГРА МОНЕТКА (COINFLIP) -->
     <div id="coinflip-game-tab" class="tab-content">
         <div class="products-header">
             <button class="back-btn" onclick="backToGamesMenu()">←</button>
-            <div style="flex:1;">
-                <h2 style="font-size: 22px; margin: 0;">🪙 МОНЕТКА</h2>
-                <div class="subtitle" style="margin: 0;">Коефіцієнт x1.98 | Мін. 10 G</div>
-            </div>
-            <button class="btn-chars" onclick="openCoinRulesModal()">❓ Правила</button>
+            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">🪙 МОНЕТКА</h2></div>
+            <button class="btn-chars" onclick="openCoinRulesModal()">❓</button>
         </div>
-
         <div class="coinflip-container">
             <div class="coin-side-select">
-                <button id="sideCtBtn" class="side-btn selected-ct" onclick="selectCoinSide('ct')">🔵 Спецназ (КТ)</button>
-                <button id="sideTBtn" class="side-btn" onclick="selectCoinSide('t')">🔴 Терористи (Т)</button>
+                <button id="sideCtBtn" class="side-btn selected-ct" onclick="selectCoinSide('ct')">🔵 Спецназ</button>
+                <button id="sideTBtn" class="side-btn" onclick="selectCoinSide('t')">🔴 Терористи</button>
             </div>
-
             <div class="coin-scene">
                 <div id="coinElement" class="coin">
-                    <div class="coin-face coin-ct">
-                        <span style="font-size: 28px;">🛡️</span>
-                        <span style="font-size: 11px; margin-top: 4px;">СПЕЦНАЗ</span>
-                    </div>
-                    <div class="coin-face coin-t">
-                        <span style="font-size: 28px;">💣</span>
-                        <span style="font-size: 11px; margin-top: 4px;">ТЕРОРИСТИ</span>
-                    </div>
+                    <div class="coin-face coin-ct"><span style="font-size: 26px;">🛡️</span><span style="font-size: 11px;">КТ</span></div>
+                    <div class="coin-face coin-t"><span style="font-size: 26px;">💣</span><span style="font-size: 11px;">Т</span></div>
                 </div>
             </div>
-
             <div class="crash-controls">
                 <div class="crash-input-row">
-                    <input type="number" id="coinBetInput" value="50" min="10" placeholder="Ставка (G)">
+                    <input type="number" id="coinBetInput" value="50" min="10">
                     <div class="crash-quick-bets">
                         <button class="quick-bet-btn" onclick="setCoinBet(50)">50</button>
                         <button class="quick-bet-btn" onclick="setCoinBet(100)">100</button>
                         <button class="quick-bet-btn" onclick="doubleCoinBet()">x2</button>
                     </div>
                 </div>
-                <button id="coinActionBtn" class="btn-primary" onclick="flipCoin()" style="background: linear-gradient(135deg, #2979ff 0%, #00e5ff 100%); color: #fff;">ПІДКИНУТИ МОНЕТКУ 🪙</button>
+                <button id="coinActionBtn" class="btn-primary" onclick="flipCoin()" style="background: linear-gradient(135deg, #2979ff 0%, #00e5ff 100%); color: #fff;">ПІДКИНУТИ 🪙</button>
             </div>
         </div>
     </div>
@@ -1298,133 +730,144 @@
     <div id="inventory-tab" class="tab-content">
         <h2>📦 Мій інвентар</h2>
         <div class="subtitle">Твої виграні скіни Standoff 2</div>
-        <div id="userInventory" class="inventory-grid">
-            <div class="empty-state" style="grid-column: span 2;">Інвентар порожній</div>
-        </div>
-    </div>
-
-    <!-- РІДИНИ -->
-    <div id="liquids-tab" class="tab-content">
-        <div class="products-header">
-            <button class="back-btn" onclick="backToCategories()">←</button>
-            <div>
-                <h2 style="font-size: 22px; margin: 0;">Рідини</h2>
-                <div class="subtitle" style="margin: 0;">Обирай і замовляй</div>
-            </div>
-        </div>
-        <div class="products-list" id="liquidsList"></div>
-    </div>
-
-    <!-- КАРТРИДЖІ -->
-    <div id="cartridges-tab" class="tab-content">
-        <div class="products-header">
-            <button class="back-btn" onclick="backToCategories()">←</button>
-            <div>
-                <h2 style="font-size: 22px; margin: 0;">Картриджі</h2>
-                <div class="subtitle" style="margin: 0;">Обирай і замовляй</div>
-            </div>
-        </div>
-        <div class="products-list" id="cartridgesList"></div>
-    </div>
-
-    <!-- ПОД СИСТЕМИ -->
-    <div id="pods-tab" class="tab-content">
-        <div class="products-header">
-            <button class="back-btn" onclick="backToCategories()">←</button>
-            <div>
-                <h2 style="font-size: 22px; margin: 0;">Под-системи</h2>
-                <div class="subtitle" style="margin: 0;">Обирай і замовляй</div>
-            </div>
-        </div>
-        <div class="products-list" id="podsList"></div>
-    </div>
-
-    <!-- АКЦІЇ -->
-    <div id="promo-tab" class="tab-content">
-        <div class="products-header">
-            <button class="back-btn" onclick="backToCategories()">←</button>
-            <div><h2 style="font-size: 22px; margin: 0;">Акції</h2></div>
-        </div>
-        <div class="products-list">
-            <div class="product-card">
-                <img src="https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg" alt="Акція 3 банки">
-                <div class="product-info">
-                    <h3>🔥 МЕГА АКЦІЯ: 3 банки 30мл</h3>
-                    <div class="price-row">
-                        <span class="uah-badge">750 грн</span>
-                        <span class="price-or">або</span>
-                        <span class="gold-badge"><span class="gold-icon">G</span>2500</span>
-                    </div>
-                    <button class="btn-order-small" onclick="orderPromoBundle()">Замовити акцію</button>
-                </div>
-            </div>
-        </div>
+        <div id="userInventory" class="inventory-grid"></div>
     </div>
 
     <!-- АДМІН -->
     <div id="admin-tab" class="tab-content">
         <h2>👑 Адмін-панель</h2>
-        <div class="subtitle">Управління спробами та голдою</div>
-        
+
+        <div class="admin-section">
+            <h3>🛠️ Редактор існуючої позиції та смаків</h3>
+            <label class="admin-label">Оберіть товар</label>
+            <select id="adminProductSelect" class="admin-select" onchange="loadSelectedProductIntoEditor()"></select>
+
+            <div class="admin-grid-2">
+                <div>
+                    <label class="admin-label">Назва</label>
+                    <input id="editProdName" class="admin-input" type="text">
+                </div>
+                <div>
+                    <label class="admin-label">Виробник</label>
+                    <input id="editProdBrand" class="admin-input" type="text">
+                </div>
+            </div>
+            <div class="admin-grid-2">
+                <div>
+                    <label class="admin-label">Категорія</label>
+                    <select id="editProdCat" class="admin-select">
+                        <option value="liquids">Рідини</option>
+                        <option value="pods">Под-системи</option>
+                        <option value="cartridges">Картриджі</option>
+                        <option value="promo">Акції</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="admin-label">Об'єм</label>
+                    <input id="editProdVol" class="admin-input" type="text" placeholder="10ml / 15ml / 30ml або пусто">
+                </div>
+            </div>
+            <div class="admin-grid-2">
+                <div>
+                    <label class="admin-label">Ціна (грн)</label>
+                    <input id="editProdPrice" class="admin-input" type="number">
+                </div>
+                <div>
+                    <label class="admin-label">Ціна (G)</label>
+                    <input id="editProdGold" class="admin-input" type="number">
+                </div>
+            </div>
+            <label class="admin-label">URL фото</label>
+            <input id="editProdImg" class="admin-input" type="text">
+            <label class="admin-label">Опис</label>
+            <textarea id="editProdDesc" class="admin-textarea" rows="2"></textarea>
+
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <button class="admin-btn" style="flex:1; background:var(--success);" onclick="applyEditToSelectedProduct()">Застосувати до товару</button>
+                <button class="admin-btn minus" onclick="deleteSelectedProduct()">Видалити товар</button>
+            </div>
+
+            <div class="flavors-title" style="margin-top:10px;">Смаки (0 — перечеркнуто для клієнтів, 1+ — доступно):</div>
+            <div id="adminFlavorsList"></div>
+            <div style="display:flex; gap:6px; margin-top:8px;">
+                <input id="adminNewFlavorName" class="admin-input" style="margin:0; flex:1;" placeholder="Новий смак">
+                <input id="adminNewFlavorQty" class="stock-qty-input" type="number" min="0" value="3">
+                <button class="admin-btn" onclick="addFlavorToSelectedProduct()">+ Смак</button>
+            </div>
+            <button class="btn-primary" style="margin-top:10px; padding:11px; font-size:13px;" onclick="saveCatalogToDB()">Зберегти каталог в базу 💾</button>
+        </div>
+
+        <div class="admin-section">
+            <h3>➕ Створити нову позицію без коду</h3>
+            <input id="newProdName" class="admin-input" placeholder="Назва (напр. Chaser Mix 30ml)">
+            <div class="admin-grid-2">
+                <select id="newProdCat" class="admin-select">
+                    <option value="liquids">Рідини</option>
+                    <option value="pods">Под-системи</option>
+                    <option value="cartridges">Картриджі</option>
+                    <option value="promo">Акції</option>
+                </select>
+                <input id="newProdBrand" class="admin-input" placeholder="Виробник (Chaser)">
+            </div>
+            <div class="admin-grid-2">
+                <input id="newProdVol" class="admin-input" placeholder="Об'єм (30ml або пусто)">
+                <input id="newProdPrice" class="admin-input" type="number" placeholder="Ціна (грн)">
+            </div>
+            <div class="admin-grid-2">
+                <input id="newProdGold" class="admin-input" type="number" placeholder="Ціна G (необов'язково)">
+                <input id="newProdImg" class="admin-input" placeholder="URL фото">
+            </div>
+            <textarea id="newProdFlavors" class="admin-textarea" rows="3" placeholder="Смаки (по одному на рядок):&#10;Blueberry: 3&#10;Mint: 0"></textarea>
+            <textarea id="newProdDesc" class="admin-textarea" rows="2" placeholder="Опис товару"></textarea>
+            <button class="btn-primary" style="padding:11px; font-size:13px;" onclick="createNewCatalogProduct()">Додати позицію в магазин 🚀</button>
+        </div>
+
+        <div class="admin-section">
+            <h3>💾 Бекап / Імпорт каталогу (JSON)</h3>
+            <textarea id="catalogJsonBox" class="admin-textarea" rows="4"></textarea>
+            <div style="display:flex; gap:8px;">
+                <button class="admin-btn" style="flex:1;" onclick="exportCatalogJson()">Експорт</button>
+                <button class="admin-btn" style="flex:1; background:var(--success);" onclick="importCatalogJson()">Імпорт</button>
+                <button class="admin-btn" style="background:var(--danger);" onclick="resetCatalogToDefault()">Скинути до дефолту</button>
+            </div>
+        </div>
+
         <div class="add-user-box">
-            <b style="font-size: 14px; color: var(--gold);">➕ Масове нарахування по ID:</b>
-            <input type="text" id="newUserId" placeholder="Telegram ID гравця">
-            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-                <input type="number" id="newUserSpinsCount" value="1" min="0" placeholder="+ Спроби" style="margin:0;">
-                <input type="number" id="newUserGoldCount" value="500" min="0" placeholder="+ Голда (G)" style="margin:0;">
+            <b style="color: var(--gold);">➕ Нарахування по ID:</b>
+            <input type="text" id="newUserId" placeholder="Telegram ID гравця" style="width:100%; padding:10px; margin:6px 0; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
+            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                <input type="number" id="newUserSpinsCount" value="1" min="0" style="width:50%; padding:8px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
+                <input type="number" id="newUserGoldCount" value="500" min="0" style="width:50%; padding:8px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
             </div>
-            <button class="btn-primary" style="max-width: 100%; padding: 12px; font-size: 14px;" onclick="addNewUserRewards()">Нарахувати гравцю</button>
+            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="addNewUserRewards()">Нарахувати</button>
         </div>
-
-        <h3 style="text-align: left; font-size: 16px; margin-bottom: 12px; color: #fff;">Гравці:</h3>
-        <div id="adminUserList">
-            <p style="color: var(--text-muted);">Завантаження...</p>
-        </div>
-
-        <div class="wins-section">
-            <h3 style="font-size: 16px; margin-bottom: 12px; color: #fff;">Останні виграші:</h3>
-            <div id="adminWinsList">
-                <p style="color: var(--text-muted);">Виграшів ще немає</p>
-            </div>
-        </div>
+        <div id="adminUserList"></div>
     </div>
 
     <!-- ДЕТАЛЬ ТОВАРУ -->
     <div id="productDetail" class="product-detail">
         <button class="detail-close" onclick="closeProductDetail()">×</button>
         <img id="detailImg" class="detail-img" src="" alt="">
-        <h2 id="detailTitle" class="detail-title"></h2>
-        <div id="detailPriceWrap" class="detail-price-wrap"></div>
+        <h2 id="detailTitle"></h2>
+        <div id="detailPriceWrap" style="display:flex; gap:6px; justify-content:center; margin:10px 0 14px;"></div>
         <p id="detailDesc" class="detail-desc"></p>
-        <button class="btn-order-big" onclick="orderCurrentProduct()">Оформити замовлення</button>
+        <div id="detailFlavorsSection" class="flavors-section" style="display:none;">
+            <div class="flavors-title">Смаки:</div>
+            <div id="detailFlavorTiles" class="flavor-tiles"></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; max-width:340px; margin:0 auto;">
+            <button id="detailAddCartBtn" class="btn-primary" onclick="addCurrentProductToCart()">+ Додати в кошик</button>
+            <button class="btn-primary" style="background:linear-gradient(135deg,#6d28d9,#8b5cf6); color:#fff;" onclick="orderCurrentProduct()">Замовити одразу</button>
+        </div>
     </div>
 
-    <!-- TAB BAR -->
     <div class="tab-bar">
-        <button class="tab-btn active" onclick="switchTab('shop-tab', this)">
-            <span class="icon">💧</span>
-            <span>Магазин</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('wheel-tab', this)">
-            <span class="icon">🎡</span>
-            <span>Колесо</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('upgrade-tab', this)">
-            <span class="icon">⚡</span>
-            <span>Апгрейд</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('games-tab', this)">
-            <span class="icon">🎮</span>
-            <span>Ігри</span>
-        </button>
-        <button class="tab-btn" onclick="switchTab('inventory-tab', this)">
-            <span class="icon">📦</span>
-            <span>Інвентар</span>
-        </button>
-        <button id="adminTabBtn" class="tab-btn" onclick="switchTab('admin-tab', this)" style="display: none;">
-            <span class="icon">👑</span>
-            <span>Адмін</span>
-        </button>
+        <button class="tab-btn active" onclick="switchTab('shop-tab', this)"><span class="icon">💧</span><span>Магазин</span></button>
+        <button class="tab-btn" onclick="switchTab('wheel-tab', this)"><span class="icon">🎡</span><span>Колесо</span></button>
+        <button class="tab-btn" onclick="switchTab('upgrade-tab', this)"><span class="icon">⚡</span><span>Апгрейд</span></button>
+        <button class="tab-btn" onclick="switchTab('games-tab', this)"><span class="icon">🎮</span><span>Ігри</span></button>
+        <button class="tab-btn" onclick="switchTab('inventory-tab', this)"><span class="icon">📦</span><span>Інвентар</span></button>
+        <button id="adminTabBtn" class="tab-btn" onclick="switchTab('admin-tab', this)" style="display:none;"><span class="icon">👑</span><span>Адмін</span></button>
     </div>
 
     <script>
@@ -1441,292 +884,273 @@
         const telegramId = tgUser ? String(tgUser.id) : null;
         const username = tgUser?.username ? `@${tgUser.username}` : (tgUser?.first_name || "Клієнт");
 
-        let userSpins = 0;
-        let userGold = 0;
-        let userInventory = [];
-        let currentProduct = null;
-        let lastWonPrizeObj = null;
-        let isSpinning = false;
-        let isUpgrading = false;
+        let userSpins = 0, userGold = 0, userInventory = [];
+        let currentProduct = null, selectedFlavorName = null, lastWonPrizeObj = null;
+        let isSpinning = false, isUpgrading = false;
+        let activeCategory = 'all';
+        let favorites = JSON.parse(localStorage.getItem('vapebar_favs') || '[]');
+        let cart = [];
 
-        // ===== ТОВАРИ ДЛЯ МАГАЗИНУ =====
-        const liquids = [
-            { id: 1, name: "Chaser 10ml", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuR9NdbxBu7saLLUgnzP8yEsU1t1ANLJXLTOQc50rpmA&s=10", desc: "Класична лінійка, класичні смаки. 10 мл ідеально для тесту." },
-            { id: 2, name: "Chaser Black 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Лінійка змішаних смаків — для тих, хто хоче спробувати незвичайний смак!" },
-            { id: 3, name: "Chaser Nova 30ml", price: 260, goldPrice: 1000, img: "https://bambuk.org/content/uploads/images/catalog/chaser/chaser-nova/chaser-nova.jpg", desc: "Бюджетна лінійка компанії. Низька ціна, але висока якість!" },
-            { id: 4, name: "Chaser For Pods 30ml", price: 280, goldPrice: 1100, img: "https://drsmoke.org/image/cache/catalog/salt30ml/chaser-for-pods/nabor/new/grape-900x1200.jpg", desc: "Спеціально для под-систем. Яскравий смак і зручний формат." },
-            { id: 5, name: "Chaser Beat 30ml", price: 300, goldPrice: 1200, img: "https://drsmoke.org/image/cache/catalog/salt30ml/chaser-for-pods/nabor/new/grape-900x1200.jpg", desc: "Новинка 2026 року! Лімітована серія, лімітовані смаки, лімітована кількість!" },
-            { id: 6, name: "Hype 30ml", price: 270, goldPrice: 1050, img: "https://dartvaper.org.ua/files/products/nabor-hype-30-ml.600x600.jpg", desc: "Хороша та якісна рідина, ідеально підходить на кожен день." },
-            { id: 7, name: "Octobar 30ml", price: 270, goldPrice: 1050, img: "https://hookahcat.com.ua/image/cache/catalog/productphoto/3681/nabor-octobar-lush-ice-2-600x600.jpg", desc: "Хороша та якісна рідина, ідеально підходить на кожен день." },
-            { id: 8, name: "Monarch 30ml", price: 260, goldPrice: 1000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1ojZeUE9EC4xTN8t1pMpR7vqMheCFZYIP66Se7ajBoA&s", desc: "Бюджетно, але смачно." },
-            { id: 9, name: "Flavorlab FL350", price: 260, goldPrice: 1000, img: "https://terravapes.com.ua/image/cache/catalog/Dekang/fl350-salt-30ml/fl350-salt-30ml-02-1000x1000.jpg", desc: "Хороша та якісна рідина, ідеально підходить на кожен день." },
-            { id: 10, name: "Lucky 15ml", price: 170, goldPrice: 650, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaWF2waAZNmznYvpsXk4kzgbTKkPTENr_JN6v7h8D78Q&s=10", desc: "Для тих, хто хоче отримати максимум смаку." },
-            { id: 11, name: "Lucky 30ml", price: 290, goldPrice: 1150, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeUDK4UvfpnRQgJAb9fhpzZNuFYQYvVaSXN8WTOKj4Gx_MWl0LRo5E38w&s=10", desc: "Для тих, хто хоче отримати максимум смаку." },
-            { id: 12, name: "Blizz 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/esens1.600x600.jpg", desc: "Для справжніх гурманів." }
+        const LIQUID_BRANDS = ['Blizz', 'Chaser', 'Flavorlab', 'Hype', 'Lucky', 'Monarch', 'Octobar'];
+        const POD_CARTRIDGE_BRANDS = ['GeekVape', 'Lost Vape', 'OXVA', 'Vaporesso', 'Voopoo'];
+        const LIQUID_VOLUMES = ['10ml', '15ml', '30ml'];
+
+        const defaultCatalogItems = [
+            { id: 1, cat: 'liquids', brand: 'Chaser', volume: '10ml', name: "Chaser 10ml", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuR9NdbxBu7saLLUgnzP8yEsU1t1ANLJXLTOQc50rpmA&s=10", desc: "Класична лінійка, класичні смаки. 10 мл ідеально для тесту.", flavors: [{ name: "Mint", qty: 3 }, { name: "Berry", qty: 2 }] },
+            { id: 2, cat: 'liquids', brand: 'Chaser', volume: '30ml', name: "Chaser Black 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Лінійка змішаних смаків для незвичайних поєднань.", flavors: [{ name: "Blueberry Blackcurrant 🫐", qty: 3 }, { name: "Green tea", qty: 0 }, { name: "Raspberry", qty: 2 }, { name: "Summer tea", qty: 1 }, { name: "Peach gooseberry", qty: 0 }] },
+            { id: 3, cat: 'liquids', brand: 'Chaser', volume: '30ml', name: "Chaser Nova 30ml", price: 260, goldPrice: 1000, img: "https://bambuk.org/content/uploads/images/catalog/chaser/chaser-nova/chaser-nova.jpg", desc: "Бюджетна лінійка з хорошою якістю.", flavors: [{ name: "Lemon", qty: 2 }, { name: "Cola", qty: 0 }] },
+            { id: 4, cat: 'liquids', brand: 'Chaser', volume: '30ml', name: "Chaser For Pods 30ml", price: 280, goldPrice: 1100, img: "https://drsmoke.org/image/cache/catalog/salt30ml/chaser-for-pods/nabor/new/grape-900x1200.jpg", desc: "Спеціально для под-систем.", flavors: [{ name: "Grape", qty: 4 }, { name: "Ice Mint", qty: 1 }] },
+            { id: 5, cat: 'liquids', brand: 'Chaser', volume: '30ml', name: "Chaser Beat 30ml", price: 300, goldPrice: 1200, img: "https://drsmoke.org/image/cache/catalog/salt30ml/chaser-for-pods/nabor/new/grape-900x1200.jpg", desc: "Лімітована серія.", flavors: [{ name: "Energy", qty: 2 }, { name: "Cherry", qty: 0 }] },
+            { id: 6, cat: 'liquids', brand: 'Hype', volume: '30ml', name: "Hype 30ml", price: 270, goldPrice: 1050, img: "https://dartvaper.org.ua/files/products/nabor-hype-30-ml.600x600.jpg", desc: "Якісна рідина на кожен день.", flavors: [{ name: "Mango", qty: 3 }, { name: "Kiwi", qty: 2 }] },
+            { id: 7, cat: 'liquids', brand: 'Octobar', volume: '30ml', name: "Octobar 30ml", price: 270, goldPrice: 1050, img: "https://hookahcat.com.ua/image/cache/catalog/productphoto/3681/nabor-octobar-lush-ice-2-600x600.jpg", desc: "Насичена рідина на кожен день.", flavors: [{ name: "Lush Ice", qty: 3 }, { name: "Strawberry", qty: 1 }] },
+            { id: 8, cat: 'liquids', brand: 'Monarch', volume: '30ml', name: "Monarch 30ml", price: 260, goldPrice: 1000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1ojZeUE9EC4xTN8t1pMpR7vqMheCFZYIP66Se7ajBoA&s", desc: "Бюджетно та смачно.", flavors: [{ name: "Peach", qty: 2 }, { name: "Lime", qty: 0 }] },
+            { id: 9, cat: 'liquids', brand: 'Flavorlab', volume: '30ml', name: "Flavorlab FL350", price: 260, goldPrice: 1000, img: "https://terravapes.com.ua/image/cache/catalog/Dekang/fl350-salt-30ml/fl350-salt-30ml-02-1000x1000.jpg", desc: "Стабільний смак на кожен день.", flavors: [{ name: "Apple", qty: 3 }, { name: "Currant", qty: 2 }] },
+            { id: 10, cat: 'liquids', brand: 'Lucky', volume: '15ml', name: "Lucky 15ml", price: 170, goldPrice: 650, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaWF2waAZNmznYvpsXk4kzgbTKkPTENr_JN6v7h8D78Q&s=10", desc: "Компактний формат 15 мл.", flavors: [{ name: "Melon", qty: 2 }, { name: "Mint", qty: 1 }] },
+            { id: 11, cat: 'liquids', brand: 'Lucky', volume: '30ml', name: "Lucky 30ml", price: 290, goldPrice: 1150, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeUDK4UvfpnRQgJAb9fhpzZNuFYQYvVaSXN8WTOKj4Gx_MWl0LRo5E38w&s=10", desc: "Максимум смаку у 30 мл.", flavors: [{ name: "Pineapple", qty: 2 }, { name: "Berry", qty: 0 }] },
+            { id: 12, cat: 'liquids', brand: 'Blizz', volume: '30ml', name: "Blizz 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/esens1.600x600.jpg", desc: "Для поціновувачів.", flavors: [{ name: "Ice Berry", qty: 3 }, { name: "Citrus", qty: 1 }] },
+
+            { id: 101, cat: 'cartridges', brand: 'Vaporesso', volume: '', name: "Картридж Xros", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmFrnGqGK6xgK-XvyZMBQz5Or8754Zqr5B15Y57FG6X9IrCTDntvz_EuQW&s=10", desc: "0.4 / 0.6 / 0.8 Ом.", flavors: [{ name: "0.6 Ом", qty: 5 }, { name: "0.8 Ом", qty: 4 }, { name: "0.4 Ом", qty: 0 }] },
+            { id: 102, cat: 'cartridges', brand: 'Lost Vape', volume: '', name: "Картридж Lost Vape Ursa", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSN1MIGmNAgXnC41AK_7_v9nhHs1MnUB9Yy6V50dpX66Q&s=10", desc: "0.6 / 0.8 Ом.", flavors: [{ name: "0.6 Ом", qty: 3 }, { name: "0.8 Ом", qty: 2 }] },
+            { id: 103, cat: 'cartridges', brand: 'Voopoo', volume: '', name: "Картриджі Vopoo Argus", price: 140, goldPrice: 500, img: "https://content2.rozetka.com.ua/goods/images/big/591045284.jpg", desc: "Оригінальні картриджі Vopoo Argus.", flavors: [{ name: "0.7 Ом", qty: 2 }, { name: "1.0 Ом", qty: 0 }] },
+            { id: 104, cat: 'cartridges', brand: 'Voopoo', volume: '', name: "Картриджі Vopoo Vinci", price: 140, goldPrice: 500, img: "https://getvape.com.ua/image/cache/catalog/voopoo/voopoo-vinci-cartridge-08ohm-2ml-3-nf-00003328-1000x1000.jpg", desc: "Для лінійки Vopoo Vinci.", flavors: [{ name: "0.8 Ом", qty: 2 }] },
+            { id: 105, cat: 'cartridges', brand: 'OXVA', volume: '', name: "Картриджі Oxva NeXlim", price: 140, goldPrice: 500, img: "https://dymok.net.ua/images/stories/virtuemart/product/oxva_nexlim_cartridge4ml_1.webp", desc: "Картриджі Oxva NeXlim.", flavors: [{ name: "0.6 Ом", qty: 2 }, { name: "0.8 Ом", qty: 1 }] },
+            { id: 106, cat: 'cartridges', brand: 'OXVA', volume: '', name: "Картриджі Oxva Xlim", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbeF-_wnJbpNg0eROeNTXxuhJkmi3_2_gaUTQovpYohD4BCLHvKjzL4mg&s=10", desc: "Для лінійки Oxva Xlim.", flavors: [{ name: "0.6 Ом", qty: 4 }, { name: "0.8 Ом", qty: 3 }] },
+            { id: 107, cat: 'cartridges', brand: 'GeekVape', volume: '', name: "Картриджі GeekVape Q", price: 120, goldPrice: 450, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJjU54yUxwlqA1dDrsBpz9BRnUt9eYq0WPsGA2w3iavg&s=10", desc: "Хороша ціна і якість.", flavors: [{ name: "0.6 Ом", qty: 3 }, { name: "0.8 Ом", qty: 2 }] },
+
+            { id: 201, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Deliciu Mate", price: 590, goldPrice: 2250, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYrsLSjViFoV1RqU7RPiKVSjMX0bJ4Xq7vqgZU7_nD_g&s=10", desc: "26 Вт, 1 картридж у комплекті.", flavors: [{ name: "Black", qty: 2 }, { name: "Silver", qty: 0 }] },
+            { id: 202, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros Mini", price: 630, goldPrice: 2500, img: "https://getvape.com.ua/image/catalog/vaporesso/vaporesso-xros-mini-black-pod-chorniy-nf-00004790.jpg", desc: "16 Вт, металевий корпус.", flavors: [{ name: "Black", qty: 2 }, { name: "Space Grey", qty: 1 }] },
+            { id: 203, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros 6 Mini", price: 870, goldPrice: 3500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTye-X1Y4lW8HV0rc1IywVbyAl1IR5L1d8VzCwAPBmxYw&s=10", desc: "30 Вт.", flavors: [{ name: "Black", qty: 2 }] },
+            { id: 204, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros 5 Nano", price: 1099, goldPrice: 4500, img: "https://uvape.com.ua/image/cache/catalog/podsystem/vaporesso/xros_5_nano/xros-5-nano-glav-700x700.jpg", desc: "30 Вт, сенсорний екран.", flavors: [{ name: "Black", qty: 1 }] },
+            { id: 205, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros 6", price: 1190, goldPrice: 5000, img: "https://hookahcat.com.ua/image/cache/catalog/productphoto/7180/vaporesso-xros-6-cosmic-black-1-600x600.jpg", desc: "30 Вт, екран.", flavors: [{ name: "Cosmic Black", qty: 2 }] },
+            { id: 206, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros Pro 2", price: 1270, goldPrice: 5350, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCpxoIVaMdUATqydee8lSf3iMELYKc-Zd9X4H3LYOCkQ&s=10", desc: "30 Вт, екран.", flavors: [{ name: "Black", qty: 1 }] },
+
+            { id: 901, cat: 'promo', brand: 'Chaser', volume: '30ml', name: "🔥 МЕГА АКЦІЯ: 3 банки 30мл", price: 750, goldPrice: 2500, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Комплект з 3 банок по 30 мл за вигідною ціною.", flavors: [{ name: "Мікс на вибір", qty: 3 }] }
         ];
 
-        const cartridges = [
-            { id: 101, name: "Картридж Xros", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmFrnGqGK6xgK-XvyZMBQz5Or8754Zqr5B15Y57FG6X9IrCTDntvz_EuQW&s=10", desc: "В наявності 3мл 0.6ом, 3мл 0.8ом, 3мл 0.4ом" },
-            { id: 102, name: "Картридж Lost Vape Ursa", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSN1MIGmNAgXnC41AK_7_v9nhHs1MnUB9Yy6V50dpX66Q&s=10", desc: "В наявності 0.8ом, 0.6ом" },
-            { id: 103, name: "Картриджі Vopoo Argus", price: 140, goldPrice: 500, img: "https://content2.rozetka.com.ua/goods/images/big/591045284.jpg", desc: "Якісні картриджі для Vopoo Argus. В наявності різні опори." },
-            { id: 104, name: "Картриджі Vopoo Vinci", price: 140, goldPrice: 500, img: "https://getvape.com.ua/image/cache/catalog/voopoo/voopoo-vinci-cartridge-08ohm-2ml-3-nf-00003328-1000x1000.jpg", desc: "Оригінальні картриджі для Vopoo Vinci." },
-            { id: 105, name: "Картриджі Oxva NeXlim", price: 140, goldPrice: 500, img: "https://dymok.net.ua/images/stories/virtuemart/product/oxva_nexlim_cartridge4ml_1.webp", desc: "Картриджі для Oxva NeXlim. Об’єм 4 мл." },
-            { id: 106, name: "Картриджі Oxva Xlim", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbeF-_wnJbpNg0eROeNTXxuhJkmi3_2_gaUTQovpYohD4BCLHvKjzL4mg&s=10", desc: "Картриджі для лінійки Oxva Xlim." },
-            { id: 107, name: "Картриджі GeekVape Q", price: 120, goldPrice: 450, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJjU54yUxwlqA1dDrsBpz9BRnUt9eYq0WPsGA2w3iavg&s=10", desc: "Картриджі GeekVape Q. Хороша ціна і якість." }
-        ];
+        let catalogItems = JSON.parse(JSON.stringify(defaultCatalogItems));
 
-        const pods = [
-            { id: 201, name: "Deliciu Mate", price: 590, goldPrice: 2250, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYrsLSjViFoV1RqU7RPiKVSjMX0bJ4Xq7vqgZU7_nD_g&s=10", desc: "26 ватт\n800mAh акумулятор\n1 картридж в комплекті" },
-            { id: 202, name: "Xros Mini", price: 630, goldPrice: 2500, img: "https://getvape.com.ua/image/catalog/vaporesso/vaporesso-xros-mini-black-pod-chorniy-nf-00004790.jpg", desc: "16 ватт\n1000mAh акумулятор\n1 картридж в комплекті" },
-            { id: 203, name: "Xros 6 Mini", price: 870, goldPrice: 3500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTye-X1Y4lW8HV0rc1IywVbyAl1IR5L1d8VzCwAPBmxYw&s=10", desc: "30 ватт\n1600mAh акумулятор\n1 картридж в комплекті" },
-            { id: 204, name: "Xros 5 Nano", price: 1099, goldPrice: 4500, img: "https://uvape.com.ua/image/cache/catalog/podsystem/vaporesso/xros_5_nano/xros-5-nano-glav-700x700.jpg", desc: "30 ватт\nСЕНСОРНИЙ екран\n1600mAh акумулятор" },
-            { id: 205, name: "Xros 6", price: 1190, goldPrice: 5000, img: "https://hookahcat.com.ua/image/cache/catalog/productphoto/7180/vaporesso-xros-6-cosmic-black-1-600x600.jpg", desc: "30 ватт\nекранчик\n1800mAh акумулятор" },
-            { id: 206, name: "Xros Pro 2", price: 1270, goldPrice: 5350, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCpxoIVaMdUATqydee8lSf3iMELYKc-Zd9X4H3LYOCkQ&s=10", desc: "30 ватт\nекранчик\n2000mAh акумулятор" }
-        ];
+        function syncFilterOptionsForCategory() {
+            const brandSelect = document.getElementById('brandFilter');
+            const volSelect = document.getElementById('volumeFilter');
+            const filtersRow = document.getElementById('filtersRow');
+            const prevBrand = brandSelect.value, prevVol = volSelect.value;
 
-        // ===== ГЕНЕРАТОР 300+ РЕАЛЬНИХ СКІНІВ STANDOFF 2 ВІД 0 ДО 3000G =====
-        const standoffSkins = (() => {
-            const weapons = [
-                "G22", "USP", "P350", "Desert Eagle", "Five-Seven", "TEC-9", "Berettas",
-                "UMP45", "MP7", "P90", "MP5", "MAC-10", "VAL",
-                "AKR", "AKR12", "M4", "M4A1", "M16", "FAMAS", "FN FAL", "AUG",
-                "AWM", "M40", "M110", "SM1014", "FABM", "SPAS", "M60",
-                "Karambit", "M9 Bayonet", "Butterfly", "Kunai", "Stiletto", "Fang", "JК"
-            ];
-            const patterns = [
-                "Carbon", "Relic", "Necromancer", "Dragon", "Treasure Hunter", "Genesis", "Sport",
-                "Samurai", "Scratch", "Gecko", "Phoenix", "Beast", "Cyber", "Venom", "Fury",
-                "Pixel", "Aurora", "Acid", "Nebula", "Railgun", "Predator", "Ghoul", "Gear",
-                "Zombie", "Monster", "Poison", "Scale", "Lizard", "Shark", "Tropic",
-                "Inferno", "Frost", "Vortex", "Shadow", "Gold Trim", "Blaze", "Neon", "Phantom",
-                "Viper", "Scorpion", "Griffin", "Hydra", "Kraken", "Titan", "Mirage", "Eclipse",
-                "Claw", "Universe", "Cold Flame", "Luxury", "Jury", "Seamless", "Grim", "Starfall"
-            ];
-            const imagesPool = [
-                "https://wiki.standoff2.com/images/thumb/G22_Carbon.png/300px-G22_Carbon.png",
-                "https://wiki.standoff2.com/images/thumb/P350_Neon.png/300px-P350_Neon.png",
-                "https://wiki.standoff2.com/images/thumb/Tec9_Scale.png/300px-Tec9_Scale.png",
-                "https://wiki.standoff2.com/images/thumb/Mp7_Graffiti.png/300px-Mp7_Graffiti.png",
-                "https://wiki.standoff2.com/images/thumb/Ump45_Beast.png/300px-Ump45_Beast.png",
-                "https://wiki.standoff2.com/images/thumb/Akr12_Railgun.png/300px-Akr12_Railgun.png",
-                "https://wiki.standoff2.com/images/thumb/M4_Samurai.png/300px-M4_Samurai.png",
-                "https://wiki.standoff2.com/images/thumb/Famas_Tempest.png/300px-Famas_Tempest.png",
-                "https://wiki.standoff2.com/images/thumb/Awm_Gear.png/300px-Awm_Gear.png",
-                "https://wiki.standoff2.com/images/thumb/Deagle_Predator.png/300px-Deagle_Predator.png",
-                "https://wiki.standoff2.com/images/thumb/M4a1_Necromancer.png/300px-M4a1_Necromancer.png",
-                "https://wiki.standoff2.com/images/thumb/Akr_Treasure_Hunter.png/300px-Akr_Treasure_Hunter.png",
-                "https://wiki.standoff2.com/images/thumb/Awm_Dragon.png/300px-Awm_Dragon.png",
-                "https://wiki.standoff2.com/images/thumb/Karambit_Claw.png/300px-Karambit_Claw.png",
-                "https://wiki.standoff2.com/images/thumb/M9_Universe.png/300px-M9_Universe.png",
-                "https://wiki.standoff2.com/images/thumb/Butterfly_Cold_Flame.png/300px-Butterfly_Cold_Flame.png",
-                "https://wiki.standoff2.com/images/thumb/Kunai_Luxury.png/300px-Kunai_Luxury.png"
-            ];
+            let brands = [], showVolume = false, volumes = [];
+            if (activeCategory === 'liquids') { brands = LIQUID_BRANDS; showVolume = true; volumes = LIQUID_VOLUMES; }
+            else if (activeCategory === 'pods' || activeCategory === 'cartridges') { brands = POD_CARTRIDGE_BRANDS; showVolume = false; }
+            else if (activeCategory === 'promo') { brands = [...new Set(catalogItems.filter(i => i.cat === 'promo').map(i => i.brand))].sort(); showVolume = true; volumes = LIQUID_VOLUMES; }
+            else { brands = [...new Set([...LIQUID_BRANDS, ...POD_CARTRIDGE_BRANDS])].sort(); showVolume = true; volumes = LIQUID_VOLUMES; }
 
-            const list = [];
-            const used = new Set();
+            brandSelect.innerHTML = `<option value="all">Виробник</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join('');
+            brandSelect.value = brands.includes(prevBrand) ? prevBrand : 'all';
 
-            // Ручні елітні позиції
-            const manual = [
-                { name: "Sticker | Phoenix", goldPrice: 15, img: "https://standoff2.com/assets/images/stickers/phoenix.png" },
-                { name: "Graffiti | Standoff", goldPrice: 28, img: "https://standoff2.com/assets/images/graffiti/standoff.png" },
-                { name: "Charm | Gold Bullet", goldPrice: 65, img: "https://standoff2.com/assets/images/charms/bullet.png" },
-                { name: "Karambit | Claw", goldPrice: 2150, img: "https://wiki.standoff2.com/images/thumb/Karambit_Claw.png/300px-Karambit_Claw.png" },
-                { name: "M9 Bayonet | Universe", goldPrice: 2500, img: "https://wiki.standoff2.com/images/thumb/M9_Universe.png/300px-M9_Universe.png" },
-                { name: "Butterfly | Cold Flame", goldPrice: 2900, img: "https://wiki.standoff2.com/images/thumb/Butterfly_Cold_Flame.png/300px-Butterfly_Cold_Flame.png" },
-                { name: "Kunai | Luxury", goldPrice: 3000, img: "https://wiki.standoff2.com/images/thumb/Kunai_Luxury.png/300px-Kunai_Luxury.png" }
-            ];
-            manual.forEach(m => { list.push(m); used.add(m.name); });
+            if (showVolume) {
+                volSelect.style.display = '';
+                filtersRow.style.gridTemplateColumns = '1fr 1fr';
+                volSelect.innerHTML = `<option value="all">Об'єм</option>` + volumes.map(v => `<option value="${v}">${v}</option>`).join('');
+                volSelect.value = volumes.includes(prevVol) ? prevVol : 'all';
+            } else {
+                volSelect.value = 'all';
+                volSelect.style.display = 'none';
+                filtersRow.style.gridTemplateColumns = '1fr';
+            }
+        }
 
-            let seed = 1337;
-            function rnd() {
-                seed = (seed * 1664525 + 1013904223) % 4294967296;
-                return seed / 4294967296;
+        function setCategoryFilter(cat, btn) {
+            activeCategory = cat;
+            document.querySelectorAll('.pill-btn').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            syncFilterOptionsForCategory();
+            renderCatalog();
+        }
+
+        function resetCatalogFilters() {
+            activeCategory = 'all';
+            document.getElementById('searchInput').value = '';
+            document.querySelectorAll('.pill-btn').forEach((el, idx) => el.classList.toggle('active', idx === 0));
+            syncFilterOptionsForCategory();
+            document.getElementById('brandFilter').value = 'all';
+            document.getElementById('volumeFilter').value = 'all';
+            renderCatalog();
+        }
+
+        function toggleFavorite(id) {
+            if (favorites.includes(id)) favorites = favorites.filter(x => x !== id);
+            else favorites.push(id);
+            localStorage.setItem('vapebar_favs', JSON.stringify(favorites));
+            renderCatalog();
+        }
+
+        function hasAvailableStock(item) {
+            if (!item.flavors || !item.flavors.length) return true;
+            return item.flavors.some(f => Number(f.qty) > 0);
+        }
+
+        function renderCatalog() {
+            const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            const brand = document.getElementById('brandFilter').value;
+            const vol = document.getElementById('volumeFilter').value;
+
+            const filtered = catalogItems.filter(item => {
+                if (activeCategory === 'favorites' && !favorites.includes(item.id)) return false;
+                if (activeCategory !== 'all' && activeCategory !== 'favorites' && item.cat !== activeCategory) return false;
+                if (brand !== 'all' && item.brand !== brand) return false;
+                if (vol !== 'all' && item.volume !== vol) return false;
+                if (q && !(`${item.name} ${item.brand} ${item.volume}`.toLowerCase().includes(q))) return false;
+                return true;
+            });
+
+            document.getElementById('catalogCountLabel').textContent = `Показано ${filtered.length} із ${catalogItems.length}`;
+            const grid = document.getElementById('catalogGrid');
+            grid.innerHTML = '';
+
+            if (!filtered.length) return grid.innerHTML = `<div class="empty-state" style="grid-column:span 2;">Нічого не знайдено</div>`;
+
+            filtered.forEach(item => {
+                const isFav = favorites.includes(item.id);
+                const inStock = hasAvailableStock(item);
+                const card = document.createElement('div');
+                card.className = 'catalog-card';
+                card.innerHTML = `
+                    <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(${item.id})">${isFav ? '♥' : '♡'}</button>
+                    <div class="catalog-img-wrap"><img src="${item.img}" alt="${item.name}" loading="lazy"></div>
+                    <div class="card-brand">${item.brand}</div>
+                    <h3 class="card-title">${item.name}</h3>
+                    ${item.volume ? `<div class="card-meta">${item.volume}</div>` : ''}
+                    <div class="card-price-row">
+                        <span class="uah-badge">${item.price} грн</span>
+                        ${item.goldPrice ? `<span class="gold-badge">G ${item.goldPrice}</span>` : ''}
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-add-cart" onclick="openProductDetailById(${item.id})">${inStock ? 'Обрати смак' : 'Немає'}</button>
+                        <button class="btn-more-card" onclick="openProductDetailById(${item.id})">Детальніше</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openProductDetailById(id) {
+            const item = catalogItems.find(x => x.id === id);
+            if (!item) return;
+            currentProduct = item;
+            selectedFlavorName = null;
+
+            document.getElementById('detailImg').src = item.img;
+            document.getElementById('detailTitle').textContent = item.name;
+            document.getElementById('detailPriceWrap').innerHTML = `
+                <span class="uah-badge">${item.price} грн</span>
+                ${item.goldPrice ? `<span class="gold-badge">G ${item.goldPrice}</span>` : ''}
+            `;
+            document.getElementById('detailDesc').textContent = `${item.brand}${item.volume ? ' · ' + item.volume : ''}\n\n${item.desc || ''}`;
+
+            const sec = document.getElementById('detailFlavorsSection');
+            const tiles = document.getElementById('detailFlavorTiles');
+            tiles.innerHTML = '';
+
+            if (item.flavors && item.flavors.length) {
+                sec.style.display = 'block';
+                const firstAvailable = item.flavors.find(f => Number(f.qty) > 0);
+                if (firstAvailable) selectedFlavorName = firstAvailable.name;
+
+                item.flavors.forEach(f => {
+                    const qty = Number(f.qty) || 0;
+                    const btn = document.createElement('button');
+                    btn.className = 'flavor-tile' + (qty <= 0 ? ' out-of-stock' : (f.name === selectedFlavorName ? ' active' : ''));
+                    btn.textContent = f.name;
+                    btn.disabled = qty <= 0;
+                    btn.onclick = () => {
+                        if (qty <= 0) return;
+                        selectedFlavorName = f.name;
+                        tiles.querySelectorAll('.flavor-tile').forEach(el => el.classList.remove('active'));
+                        btn.classList.add('active');
+                    };
+                    tiles.appendChild(btn);
+                });
+            } else {
+                sec.style.display = 'none';
             }
 
-            while (list.length < 320) {
-                const w = weapons[Math.floor(rnd() * weapons.length)];
-                const p = patterns[Math.floor(rnd() * patterns.length)];
-                const isST = rnd() > 0.8;
-                const name = `${isST ? "StatTrack™ " : ""}${w} | ${p}`;
-                if (used.has(name)) continue;
-                used.add(name);
-
-                let price;
-                const tier = rnd();
-                if (tier < 0.4) {
-                    price = 10 + Math.floor(rnd() * 240); // 10 - 250 G
-                } else if (tier < 0.75) {
-                    price = 255 + Math.floor(rnd() * 950); // 255 - 1200 G
-                } else {
-                    price = 1205 + Math.floor(rnd() * 1795); // 1205 - 3000 G
-                }
-
-                const img = imagesPool[Math.floor(rnd() * imagesPool.length)];
-                list.push({ name, goldPrice: price, img });
-            }
-
-            return list.sort((a, b) => a.goldPrice - b.goldPrice);
-        })();
-
-        function formatPriceBlock(uahPrice, goldPrice) {
-            let html = `<span class="uah-badge">${uahPrice} грн</span>`;
-            if (goldPrice) {
-                html += `<span class="price-or">або</span><span class="gold-badge"><span class="gold-icon">G</span>${goldPrice}</span>`;
-            }
-            return html;
+            const addBtn = document.getElementById('detailAddCartBtn');
+            addBtn.disabled = !hasAvailableStock(item);
+            addBtn.textContent = hasAvailableStock(item) ? '+ Додати в кошик' : 'Немає в наявності';
+            document.getElementById('productDetail').classList.add('active');
         }
 
-        // ===== МОДАЛКИ ГОЛДИ ТА ПРАВИЛ =====
-        function openAddGoldModal() {
-            document.getElementById('addGoldModal').classList.add('active');
-            calcBuyGoldPrice();
+        function closeProductDetail() { document.getElementById('productDetail').classList.remove('active'); currentProduct = null; }
+
+        function addCurrentProductToCart() {
+            if (!currentProduct) return;
+            if (currentProduct.flavors?.length && !selectedFlavorName) return alert("Оберіть смак у наявності");
+            const key = `${currentProduct.id}__${selectedFlavorName || ''}`;
+            const existing = cart.find(x => x.key === key);
+            if (existing) existing.qty += 1;
+            else cart.push({ ...currentProduct, key, flavor: selectedFlavorName, qty: 1 });
+            updateCartUI();
+            closeProductDetail();
         }
-        function closeAddGoldModal() {
-            document.getElementById('addGoldModal').classList.remove('active');
-        }
-        function calcBuyGoldPrice() {
-            const goldVal = parseInt(document.getElementById('buyGoldInput').value) || 0;
-            const uahCost = Math.round((goldVal / 100) * 38);
-            document.getElementById('calcBuyResult').innerText = `До сплати: ${uahCost} грн`;
-        }
-        function submitBuyGold() {
-            const goldVal = parseInt(document.getElementById('buyGoldInput').value) || 0;
-            if (goldVal <= 0) { alert("Введіть кількість голди!"); return; }
-            const uahCost = Math.round((goldVal / 100) * 38);
-            const text = encodeURIComponent(`Привіт! Хочу купити голду.\nКількість: ${goldVal} G\nСума до сплати: ${uahCost} грн\nМій нік: ${username} (ID: ${telegramId})`);
+
+        function orderCurrentProduct() {
+            if (!currentProduct) return;
+            const flavorText = selectedFlavorName ? ` (${selectedFlavorName})` : '';
+            const text = encodeURIComponent(`Доброго дня! Хочу замовити: ${currentProduct.name}${flavorText} — ${currentProduct.price} грн. Нік: ${username}`);
             tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${text}`);
-            closeAddGoldModal();
         }
 
-        function openSellGoldModal() {
-            document.getElementById('sellGoldModal').classList.add('active');
-            calcSellGoldPrice();
+        function changeCartQty(key, delta) {
+            const entry = cart.find(x => x.key === key);
+            if (!entry) return;
+            entry.qty += delta;
+            if (entry.qty <= 0) cart = cart.filter(x => x.key !== key);
+            updateCartUI();
+            renderCartModal();
         }
-        function closeSellGoldModal() {
-            document.getElementById('sellGoldModal').classList.remove('active');
+        function updateCartUI() {
+            const total = cart.reduce((s, i) => s + i.qty, 0);
+            document.getElementById('cartCount').textContent = total;
+            document.getElementById('cartFab').classList.toggle('visible', total > 0);
         }
-        function calcSellGoldPrice() {
-            const goldVal = parseInt(document.getElementById('sellGoldInput').value) || 0;
-            const uahGet = Math.round((goldVal / 100) * 22);
-            document.getElementById('calcSellResult').innerText = `Ви отримаєте: ${uahGet} грн`;
+        function openCartModal() { renderCartModal(); document.getElementById('cartModal').classList.add('active'); }
+        function closeCartModal() { document.getElementById('cartModal').classList.remove('active'); }
+        function renderCartModal() {
+            const list = document.getElementById('cartItemsList'); list.innerHTML = '';
+            let sum = 0;
+            cart.forEach(i => {
+                sum += i.price * i.qty;
+                const row = document.createElement('div'); row.className = 'cart-item-row';
+                row.innerHTML = `<div style="min-width:0;"><div style="font-size:13px;font-weight:700;">${i.name}</div><div style="font-size:11px;color:var(--text-muted);">${i.flavor ? i.flavor + ' · ' : ''}${i.price} грн × ${i.qty}</div></div>
+                    <div class="qty-controls"><button class="qty-btn" onclick="changeCartQty('${i.key}',-1)">-</button><span>${i.qty}</span><button class="qty-btn" onclick="changeCartQty('${i.key}',1)">+</button></div>`;
+                list.appendChild(row);
+            });
+            document.getElementById('cartSummary').textContent = `Разом: ${sum} грн`;
         }
-        function submitSellGold() {
-            const goldVal = parseInt(document.getElementById('sellGoldInput').value) || 0;
-            if (goldVal <= 0) { alert("Введіть кількість голди для продажу!"); return; }
-            if (userGold < goldVal) { alert("У вас немає стільки голди на балансі!"); return; }
-            const uahGet = Math.round((goldVal / 100) * 22);
-            const text = encodeURIComponent(`Привіт! Хочу ПРОДАТИ голду.\nКількість: ${goldVal} G\nСума до виплати мені: ${uahGet} грн\nМій нік: ${username} (ID: ${telegramId})`);
-            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${text}`);
-            closeSellGoldModal();
+        function checkoutCart() {
+            if (!cart.length) return;
+            const lines = cart.map(i => `• ${i.name}${i.flavor ? ` [${i.flavor}]` : ''} (${i.qty} шт.) — ${i.price * i.qty} грн`).join('\n');
+            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Замовлення:\n\n${lines}\n\nРазом: ${total} грн\nНік: ${username} (ID: ${telegramId})`)}`);
         }
 
-        function openCrashRulesModal() { document.getElementById('crashRulesModal').classList.add('active'); }
-        function closeCrashRules() { document.getElementById('crashRulesModal').classList.remove('active'); }
-
-        function openCoinRulesModal() { document.getElementById('coinRulesModal').classList.add('active'); }
-        function closeCoinRules() { document.getElementById('coinRulesModal').classList.remove('active'); }
-
-        // ===== JSONBIN =====
         async function loadDatabase() {
             try {
-                const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
-                    headers: { "X-Master-Key": MASTER_KEY }
-                });
-                if (!res.ok) throw new Error("Помилка завантаження");
+                const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, { headers: { "X-Master-Key": MASTER_KEY } });
+                if (!res.ok) throw new Error();
                 const data = await res.json();
-                return data.record || { users: {}, wins: [] };
-            } catch (e) {
-                console.error(e);
-                return { users: {}, wins: [] };
-            }
+                return data.record || { users: {}, wins: [], catalog: null };
+            } catch { return { users: {}, wins: [], catalog: null }; }
         }
-
         async function saveDatabase(db) {
             try {
                 const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
                     method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-Master-Key": MASTER_KEY
-                    },
+                    headers: { "Content-Type": "application/json", "X-Master-Key": MASTER_KEY },
                     body: JSON.stringify(db)
                 });
                 return res.ok;
-            } catch (e) {
-                console.error(e);
-                return false;
-            }
+            } catch { return false; }
         }
-
-        // ===== INIT =====
-        async function initApp() {
-            if (!telegramId) {
-                document.getElementById('userSpins').innerText = "0";
-                document.getElementById('headerGoldVal').innerText = "0";
-                document.getElementById('spinBtn').innerText = "Відкрийте в Telegram";
-                return;
-            }
-
-            const db = await loadDatabase();
-
-            if (!db.users[telegramId]) {
-                db.users[telegramId] = { name: username, spins: 0, gold: 0, inventory: [] };
-                await saveDatabase(db);
-            } else {
-                db.users[telegramId].name = username;
-                if (db.users[telegramId].gold === undefined) db.users[telegramId].gold = 0;
-                if (!db.users[telegramId].inventory) db.users[telegramId].inventory = [];
-                await saveDatabase(db);
-            }
-
-            userSpins = Number(db.users[telegramId].spins) || 0;
-            userGold = Number(db.users[telegramId].gold) || 0;
-            userInventory = db.users[telegramId].inventory || [];
-            
-            updateUIState();
-            populateUpgradeSelect();
-            populateInventorySelect();
-
-            if (telegramId === ADMIN_ID) {
-                document.getElementById('adminTabBtn').style.display = "flex";
-            }
-        }
-
-        initApp();
-
-        function updateUIState() {
-            document.getElementById('userSpins').innerText = userSpins;
-            document.getElementById('headerGoldVal').innerText = userGold;
-
-            const spinBtn = document.getElementById('spinBtn');
-            if (userSpins <= 0) {
-                spinBtn.disabled = true;
-                spinBtn.innerText = "Немає спроб (потрібно купити)";
-            } else {
-                spinBtn.disabled = false;
-                spinBtn.innerText = `Крутити колесо (${userSpins} ост.)`;
-            }
-            renderInventory();
-            populateInventorySelect();
-        }
-
-        async function buySpinWithGold() {
-            if (!telegramId) return;
-            if (userGold < 500) {
-                alert("Недостатньо голди на балансі! Потрібно 500 G.");
-                return;
-            }
-
-            userGold -= 500;
-            userSpins += 1;
-            updateUIState();
-            await syncUserToDB();
-
-            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-            alert("Успішно! Ви купили 1 спробу за 500 G 🎉");
-        }
-
         async function syncUserToDB() {
+            if (!telegramId) return;
             const db = await loadDatabase();
             if (db.users[telegramId]) {
                 db.users[telegramId].gold = userGold;
@@ -1736,859 +1160,387 @@
             }
         }
 
-        // ===== АПГРЕЙДЕР =====
-        function populateUpgradeSelect() {
-            const select = document.getElementById('upgradeTarget');
-            select.innerHTML = "";
-            standoffSkins.forEach(skin => {
-                const opt = document.createElement('option');
-                opt.value = skin.goldPrice;
-                opt.textContent = `${skin.name} — ${skin.goldPrice} G`;
-                opt.dataset.name = skin.name;
-                opt.dataset.img = skin.img;
-                select.appendChild(opt);
-            });
-            calculateUpgradeChance();
+        function updateUIState() {
+            document.getElementById('userSpins').textContent = userSpins;
+            document.getElementById('headerGoldVal').textContent = userGold;
+            const spinBtn = document.getElementById('spinBtn');
+            spinBtn.disabled = userSpins <= 0;
+            spinBtn.textContent = userSpins <= 0 ? "Немає спроб" : `Крутити колесо (${userSpins} ост.)`;
+            renderInventory();
+            populateInventorySelect();
         }
 
-        function populateInventorySelect() {
-            const select = document.getElementById('upgradeInvSelect');
-            select.innerHTML = "";
-            if (!userInventory || userInventory.length === 0) {
-                select.innerHTML = `<option value="">Інвентар порожній</option>`;
+        async function initApp() {
+            const db = await loadDatabase();
+            if (Array.isArray(db.catalog) && db.catalog.length) catalogItems = db.catalog;
+            syncFilterOptionsForCategory();
+            renderCatalog();
+
+            if (!telegramId) {
+                document.getElementById('userSpins').textContent = "0";
+                document.getElementById('spinBtn').textContent = "Відкрийте в Telegram";
                 return;
             }
-            userInventory.forEach((item, idx) => {
-                const opt = document.createElement('option');
-                opt.value = idx;
-                opt.textContent = `${item.name} (~${item.price} G)`;
-                select.appendChild(opt);
-            });
-            calculateUpgradeChance();
-        }
-
-        function onBetSourceChange() {
-            const source = document.getElementById('upgradeBetSource').value;
-            if (source === 'gold') {
-                document.getElementById('betGoldWrap').style.display = 'block';
-                document.getElementById('betInvWrap').style.display = 'none';
-            } else {
-                document.getElementById('betGoldWrap').style.display = 'none';
-                document.getElementById('betInvWrap').style.display = 'block';
-            }
-            calculateUpgradeChance();
-        }
-
-        function getBetValue() {
-            const source = document.getElementById('upgradeBetSource').value;
-            if (source === 'gold') {
-                return parseFloat(document.getElementById('upgradeBet').value) || 0;
-            } else {
-                const idx = parseInt(document.getElementById('upgradeInvSelect').value);
-                if (isNaN(idx) || !userInventory[idx]) return 0;
-                return userInventory[idx].price;
-            }
-        }
-
-        function drawUpgradeWheel(chancePercent, needleAngle = 0) {
-            const canvas = document.getElementById("upgradeCanvas");
-            if (!canvas) return;
-            const ctx = canvas.getContext("2d");
-            const cx = canvas.width / 2;
-            const cy = canvas.height / 2;
-            const radius = 100;
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
-            ctx.lineWidth = 14;
-            ctx.strokeStyle = "#ff5252";
-            ctx.stroke();
-
-            if (chancePercent > 0) {
-                const startAngle = -Math.PI / 2;
-                const endAngle = startAngle + (2 * Math.PI * (chancePercent / 100));
-
-                ctx.beginPath();
-                ctx.arc(cx, cy, radius, startAngle, endAngle);
-                ctx.lineWidth = 14;
-                ctx.strokeStyle = "#00c853";
-                ctx.lineCap = "round";
-                ctx.stroke();
-            }
-
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.rotate(needleAngle);
-
-            ctx.beginPath();
-            ctx.moveTo(0, -radius - 18);
-            ctx.lineTo(-6, -radius - 2);
-            ctx.lineTo(6, -radius - 2);
-            ctx.closePath();
-            ctx.fillStyle = "#ffd700";
-            ctx.shadowColor = "rgba(0,0,0,0.9)";
-            ctx.shadowBlur = 10;
-            ctx.fill();
-            ctx.restore();
-        }
-
-        function calculateUpgradeChance() {
-            const bet = getBetValue();
-            const targetSelect = document.getElementById('upgradeTarget');
-            const targetPrice = parseFloat(targetSelect.value) || 1;
-
-            if (bet >= targetPrice || bet < 10) {
-                document.getElementById('upgradeChanceVal').innerText = "0%";
-                drawUpgradeWheel(0, 0);
-                return;
-            }
-
-            let rawChance = (bet / targetPrice) * 100;
-            let chance = rawChance * 0.8;
-            if (chance > 88) chance = 88;
-            if (chance < 0.2) chance = 0.2;
-
-            document.getElementById('upgradeChanceVal').innerText = chance.toFixed(1) + "%";
-            drawUpgradeWheel(chance, 0);
-        }
-
-        async function startUpgrade() {
-            if (isUpgrading) return;
-            const source = document.getElementById('upgradeBetSource').value;
-            const bet = getBetValue();
-            const targetSelect = document.getElementById('upgradeTarget');
-            const targetPrice = parseFloat(targetSelect.value) || 0;
-            const targetName = targetSelect.options[targetSelect.selectedIndex].dataset.name;
-            const targetImg = targetSelect.options[targetSelect.selectedIndex].dataset.img;
-
-            if (bet < 10) { alert("Мінімальна ставка в апгрейдері — 10 G!"); return; }
-            if (source === 'gold' && userGold < bet) { alert("У тебе немає стільки голди!"); return; }
-            if (bet >= targetPrice) { alert("Ставка має бути меншою за вартість цільового скіна!"); return; }
-
-            isUpgrading = true;
-            document.getElementById('upgradeBtn').disabled = true;
-
-            if (source === 'gold') {
-                userGold -= bet;
-            } else {
-                let invIndexToRemove = parseInt(document.getElementById('upgradeInvSelect').value);
-                userInventory.splice(invIndexToRemove, 1);
-            }
+            if (!db.users[telegramId]) db.users[telegramId] = { name: username, spins: 0, gold: 0, inventory: [] };
+            db.users[telegramId].name = username;
+            await saveDatabase(db);
+            userSpins = Number(db.users[telegramId].spins) || 0;
+            userGold = Number(db.users[telegramId].gold) || 0;
+            userInventory = db.users[telegramId].inventory || [];
             updateUIState();
+            populateUpgradeSelect();
+            if (telegramId === ADMIN_ID) document.getElementById('adminTabBtn').style.display = "flex";
+        }
+        initApp();
 
-            let rawChance = (bet / targetPrice) * 100;
-            let chance = rawChance * 0.8;
-            if (chance > 88) chance = 88;
+        // Адмін-панель: редагування, смаки, створення, JSON
+        function renderAdminPanel() {
+            const sel = document.getElementById('adminProductSelect');
+            const prev = sel.value;
+            sel.innerHTML = catalogItems.map(i => `<option value="${i.id}">${i.name} (${i.brand})</option>`).join('');
+            if (prev && catalogItems.some(i => String(i.id) === String(prev))) sel.value = prev;
+            loadSelectedProductIntoEditor();
+            exportCatalogJson();
 
-            let roll = Math.random() * 100;
-            let isWin = roll <= chance;
-
-            let targetAngleDeg;
-            if (isWin) {
-                let randomWinPercent = Math.random() * (chance * 0.9);
-                targetAngleDeg = (randomWinPercent / 100) * 360;
-            } else {
-                let randomLosePercent = chance + (Math.random() * (100 - chance));
-                targetAngleDeg = (randomLosePercent / 100) * 360;
-            }
-
-            let totalRotations = 360 * 6 + targetAngleDeg;
-            let startTime = null;
-            let duration = 4000;
-
-            function animateNeedle(timestamp) {
-                if (!startTime) startTime = timestamp;
-                let progress = (timestamp - startTime) / duration;
-                if (progress > 1) progress = 1;
-
-                let easeOut = 1 - Math.pow(1 - progress, 3);
-                let currentAnimAngle = (totalRotations * easeOut) * (Math.PI / 180);
-
-                drawUpgradeWheel(chance, currentAnimAngle);
-
-                if (progress < 1) {
-                    requestAnimationFrame(animateNeedle);
-                } else {
-                    isUpgrading = false;
-                    document.getElementById('upgradeBtn').disabled = false;
-
-                    if (isWin) {
-                        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-                        userInventory.push({ name: targetName, price: targetPrice, img: targetImg });
-                        alert(`🎉 ВІТАЮ! Апгрейд успішний!\nСкін [${targetName}] додано до твого Інвентарю 📦!`);
-                    } else {
-                        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
-                        alert("😢 На жаль, апгрейд не вдався. Ставка згоріла!");
-                    }
-
-                    syncUserToDB();
-                    updateUIState();
-                    calculateUpgradeChance();
-                }
-            }
-            requestAnimationFrame(animateNeedle);
+            loadDatabase().then(db => {
+                const box = document.getElementById('adminUserList'); box.innerHTML = '';
+                Object.keys(db.users || {}).forEach(id => {
+                    const u = db.users[id];
+                    const d = document.createElement('div'); d.className = 'admin-user-card';
+                    d.innerHTML = `<b>${u.name}</b> (ID: ${id})<br>Спроби: <b>${u.spins||0}</b> | Голда: <b>${u.gold||0} G</b>
+                        <div class="admin-controls-row">
+                            <div class="admin-controls"><button class="admin-btn minus" onclick="modUser('${id}','spins',-1)">-1</button><button class="admin-btn" onclick="modUser('${id}','spins',1)">+1</button></div>
+                            <div class="admin-controls"><button class="admin-btn minus" onclick="modUser('${id}','gold',-100)">-100G</button><button class="admin-btn" onclick="modUser('${id}','gold',100)">+100G</button></div>
+                        </div>`;
+                    box.appendChild(d);
+                });
+            });
         }
 
-        // ===== НАВІГАЦІЯ МІНІ-ІГОР =====
-        function openGame(gameName) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            if (gameName === 'crash') {
-                document.getElementById('crash-game-tab').classList.add('active');
-                setTimeout(() => {
-                    drawCrashGraph(1.00, false);
-                    openCrashRulesModal();
-                }, 50);
-            } else if (gameName === 'coinflip') {
-                document.getElementById('coinflip-game-tab').classList.add('active');
-                setTimeout(() => openCoinRulesModal(), 50);
-            }
+        function loadSelectedProductIntoEditor() {
+            const id = Number(document.getElementById('adminProductSelect').value);
+            const item = catalogItems.find(i => i.id === id);
+            if (!item) return;
+            document.getElementById('editProdName').value = item.name || '';
+            document.getElementById('editProdBrand').value = item.brand || '';
+            document.getElementById('editProdCat').value = item.cat || 'liquids';
+            document.getElementById('editProdVol').value = item.volume || '';
+            document.getElementById('editProdPrice').value = item.price || 0;
+            document.getElementById('editProdGold').value = item.goldPrice || 0;
+            document.getElementById('editProdImg').value = item.img || '';
+            document.getElementById('editProdDesc').value = item.desc || '';
+            renderAdminFlavorsEditor();
         }
 
-        function backToGamesMenu() {
-            if (crashState === 'PLAYING') {
-                alert("Спочатку дограй поточний раунд!");
-                return;
-            }
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.getElementById('games-tab').classList.add('active');
-        }
+        window.applyEditToSelectedProduct = function() {
+            const id = Number(document.getElementById('adminProductSelect').value);
+            const item = catalogItems.find(i => i.id === id);
+            if (!item) return;
+            item.name = document.getElementById('editProdName').value.trim() || item.name;
+            item.brand = document.getElementById('editProdBrand').value.trim() || item.brand;
+            item.cat = document.getElementById('editProdCat').value;
+            item.volume = document.getElementById('editProdVol').value.trim();
+            item.price = parseInt(document.getElementById('editProdPrice').value, 10) || 0;
+            item.goldPrice = parseInt(document.getElementById('editProdGold').value, 10) || 0;
+            item.img = document.getElementById('editProdImg').value.trim() || item.img;
+            item.desc = document.getElementById('editProdDesc').value.trim();
+            renderCatalog();
+            exportCatalogJson();
+            alert("Зміни застосовано локально. Не забудь натиснути «Зберегти каталог в базу»!");
+        };
 
-        // ===== МІНІ-ІГРА МОНЕТКА (COINFLIP) =====
-        let selectedCoinSide = 'ct'; // 'ct' або 't'
-        let isCoinFlipping = false;
-        let currentCoinAngle = 0; // Накопичувальний кут для нескінченної анімації
+        window.deleteSelectedProduct = async function() {
+            const id = Number(document.getElementById('adminProductSelect').value);
+            if (!confirm("Видалити цей товар?")) return;
+            catalogItems = catalogItems.filter(i => i.id !== id);
+            await saveCatalogToDB();
+            renderAdminPanel();
+        };
 
-        function selectCoinSide(side) {
-            if (isCoinFlipping) return;
-            selectedCoinSide = side;
-            const ctBtn = document.getElementById('sideCtBtn');
-            const tBtn = document.getElementById('sideTBtn');
-            if (side === 'ct') {
-                ctBtn.className = "side-btn selected-ct";
-                tBtn.className = "side-btn";
-            } else {
-                ctBtn.className = "side-btn";
-                tBtn.className = "side-btn selected-t";
-            }
-        }
-
-        function setCoinBet(val) {
-            if (isCoinFlipping) return;
-            document.getElementById('coinBetInput').value = val;
-        }
-
-        function doubleCoinBet() {
-            if (isCoinFlipping) return;
-            const inp = document.getElementById('coinBetInput');
-            const cur = parseInt(inp.value) || 10;
-            inp.value = Math.min(userGold || cur * 2, cur * 2);
-        }
-
-        async function flipCoin() {
-            if (isCoinFlipping) return;
-            const betVal = parseInt(document.getElementById('coinBetInput').value) || 0;
-            if (betVal < 10) { alert("Мінімальна ставка в монетці — 10 G!"); return; }
-            if (userGold < betVal) { alert("Недостатньо голди на балансі!"); return; }
-
-            isCoinFlipping = true;
-            userGold -= betVal;
-            updateUIState();
-            syncUserToDB();
-
-            const btn = document.getElementById('coinActionBtn');
-            btn.disabled = true;
-            btn.innerText = "МОНЕТКА ЛЕТИТЬ... 🪙";
-
-            const winningSide = Math.random() < 0.5 ? 'ct' : 't';
-            const coinEl = document.getElementById('coinElement');
-
-            // Розрахунок кута для зупинки на потрібній стороні (CT = 0 mod 360, T = 180 mod 360)
-            const targetMod = winningSide === 'ct' ? 0 : 180;
-            const extraTurns = 360 * 6; // 6 повних обертів
-            const currentMod = currentCoinAngle % 360;
-            const diff = (targetMod - currentMod + 360) % 360;
-            currentCoinAngle += extraTurns + diff;
-
-            coinEl.style.transition = "transform 1.6s cubic-bezier(0.15, 0.85, 0.12, 1)";
-            coinEl.style.transform = `rotateY(${currentCoinAngle}deg)`;
-
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
-
-            setTimeout(async () => {
-                isCoinFlipping = false;
-                btn.disabled = false;
-                btn.innerText = "ПІДКИНУТИ МОНЕТКУ 🪙";
-
-                const isWin = (selectedCoinSide === winningSide);
-                if (isWin) {
-                    const winAmount = Math.floor(betVal * 1.98);
-                    userGold += winAmount;
-                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-                    alert(`🎉 ВІТАЮ! Ви виграли ${winAmount} G (x1.98)!`);
-                } else {
-                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
-                    alert(`😢 На жаль, випали ${winningSide === 'ct' ? 'Спецназ 🔵' : 'Терористи 🔴'}. Ставка згоріла.`);
-                }
-
-                updateUIState();
-                syncUserToDB();
-            }, 1700);
-        }
-
-        // ===== МІНІ-ІГРА КРАШ (ЗБІЛЬШЕНИЙ ШАНС 1.3X ВЗРИВУ) =====
-        let crashState = 'IDLE'; // IDLE, PLAYING, CASHED, CRASHED
-        let crashBet = 0;
-        let crashMultiplier = 1.00;
-        let crashTarget = 1.00;
-        let crashAnimId = null;
-        let crashStartTime = 0;
-
-        function generateCrashPoint() {
-            const r = Math.random();
-            // Підвищений шанс миттєвого або раннього інста-крашу до 1.30x (~18% випадків)
-            if (r < 0.18) return Number((1.00 + Math.random() * 0.30).toFixed(2));
-            // 32% шанс на діапазон 1.31x - 1.85x
-            if (r < 0.50) return Number((1.31 + Math.random() * 0.54).toFixed(2));
-            // 30% шанс на робочий діапазон 1.86x - 3.50x
-            if (r < 0.80) return Number((1.86 + Math.random() * 1.64).toFixed(2));
-            // 20% шанс на жирний занос 3.51x - 12.50x
-            return Number((3.51 + Math.random() * 8.99).toFixed(2));
-        }
-
-        function drawCrashGraph(progressMultiplier, isCrash = false) {
-            const canvas = document.getElementById("crashCanvas");
-            if (!canvas) return;
-            const ctx = canvas.getContext("2d");
-            
-            if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
-                canvas.width = canvas.clientWidth;
-                canvas.height = canvas.clientHeight;
-            }
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            const w = canvas.width;
-            const h = canvas.height;
-
-            ctx.strokeStyle = "rgba(0, 229, 255, 0.06)";
-            ctx.lineWidth = 1;
-            for (let gx = 40; gx < w; gx += 40) {
-                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
-            }
-            for (let gy = 40; gy < h; gy += 40) {
-                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-            }
-
-            const norm = Math.min(1, (progressMultiplier - 1) / 3.5);
-            const currentX = 20 + norm * (w - 50);
-            const currentY = (h - 20) - norm * (h - 45);
-
-            const grad = ctx.createLinearGradient(0, currentY, 0, h);
-            grad.addColorStop(0, isCrash ? "rgba(255, 82, 82, 0.28)" : "rgba(0, 229, 255, 0.28)");
-            grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-
-            ctx.beginPath();
-            ctx.moveTo(20, h - 20);
-            ctx.quadraticCurveTo(20 + (currentX - 20) * 0.55, h - 20, currentX, currentY);
-            ctx.lineTo(currentX, h - 20);
-            ctx.closePath();
-            ctx.fillStyle = grad;
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(20, h - 20);
-            ctx.quadraticCurveTo(20 + (currentX - 20) * 0.55, h - 20, currentX, currentY);
-            
-            ctx.strokeStyle = isCrash ? '#ff5252' : '#00e5ff';
-            ctx.lineWidth = 3.5;
-            ctx.shadowColor = isCrash ? 'rgba(255, 82, 82, 0.9)' : 'rgba(0, 229, 255, 0.9)';
-            ctx.shadowBlur = 14;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(currentX, currentY, 6, 0, 2 * Math.PI);
-            ctx.fillStyle = isCrash ? '#ff5252' : '#ffffff';
-            ctx.fill();
-            ctx.shadowBlur = 0;
-        }
-
-        function triggerCrashLoss(finalMult) {
-            crashMultiplier = finalMult;
-            crashState = 'CRASHED';
-
-            const multEl = document.getElementById('crashMultiplier');
-            multEl.innerText = crashMultiplier.toFixed(2) + "x";
-            multEl.style.color = "#ff5252";
-            multEl.style.textShadow = "0 0 24px rgba(255, 82, 82, 0.85)";
-            document.getElementById('crashStatus').innerText = `💥 КРАШ на ${crashMultiplier.toFixed(2)}x! Ставка згоріла`;
-
-            drawCrashGraph(crashMultiplier, true);
-
-            const btn = document.getElementById('crashActionBtn');
-            btn.disabled = false;
-            btn.innerText = "Зробити ставку 🚀";
-            btn.style.background = "linear-gradient(135deg, #ffd700 0%, #ff8f00 100%)";
-            btn.style.color = "#1a1200";
-            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
-        }
-
-        function handleCrashAction() {
-            if (crashState === 'IDLE' || crashState === 'CASHED' || crashState === 'CRASHED') {
-                const betVal = Math.floor(parseFloat(document.getElementById('crashBetInput').value) || 0);
-                if (betVal < 10) { alert("Мінімальна ставка в Краші — 10 G!"); return; }
-                if (userGold < betVal) { alert("Недостатньо голди на балансі!"); return; }
-
-                crashBet = betVal;
-                userGold -= crashBet;
-                updateUIState();
-                syncUserToDB();
-
-                crashTarget = generateCrashPoint();
-                crashMultiplier = 1.00;
-
-                if (crashTarget <= 1.00) {
-                    triggerCrashLoss(1.00);
-                    return;
-                }
-
-                crashState = 'PLAYING';
-                crashStartTime = performance.now();
-
-                const btn = document.getElementById('crashActionBtn');
-                btn.disabled = true;
-                btn.innerText = "ЗЛІТ... 🚀";
-                btn.style.background = "var(--success)";
-                btn.style.color = "#fff";
-
-                setTimeout(() => {
-                    if (crashState === 'PLAYING') {
-                        btn.disabled = false;
-                        btn.innerText = `ЗАБРАТИ (${Math.floor(crashBet * crashMultiplier)} G) 💰`;
-                    }
-                }, 220);
-
-                const multEl = document.getElementById('crashMultiplier');
-                multEl.style.color = "#00e5ff";
-                multEl.style.textShadow = "0 0 24px rgba(0, 229, 255, 0.75)";
-                document.getElementById('crashStatus').innerText = "Летімо! Тисни забрати 🚀";
-
-                function updateCrash(now) {
-                    if (crashState !== 'PLAYING') return;
-
-                    let elapsed = (now - crashStartTime) / 1000;
-                    crashMultiplier = 1.00 + (elapsed * 0.25) + Math.pow(elapsed * 0.58, 2.0);
-
-                    if (crashMultiplier >= crashTarget) {
-                        triggerCrashLoss(crashTarget);
-                        return;
-                    }
-
-                    multEl.innerText = crashMultiplier.toFixed(2) + "x";
-                    if (!btn.disabled) {
-                        btn.innerText = `ЗАБРАТИ (${Math.floor(crashBet * crashMultiplier)} G) 💰`;
-                    }
-                    drawCrashGraph(crashMultiplier, false);
-
-                    crashAnimId = requestAnimationFrame(updateCrash);
-                }
-
-                crashAnimId = requestAnimationFrame(updateCrash);
-
-            } else if (crashState === 'PLAYING') {
-                if (performance.now() - crashStartTime < 220) return;
-
-                cancelAnimationFrame(crashAnimId);
-                crashState = 'CASHED';
-
-                let winAmount = Math.floor(crashBet * crashMultiplier);
-                userGold += winAmount;
-                updateUIState();
-                syncUserToDB();
-
-                const multEl = document.getElementById('crashMultiplier');
-                multEl.style.color = "#00c853";
-                multEl.style.textShadow = "0 0 24px rgba(0, 200, 83, 0.85)";
-                document.getElementById('crashStatus').innerText = `✅ Забрано на ${crashMultiplier.toFixed(2)}x (+${winAmount} G)`;
-
-                const btn = document.getElementById('crashActionBtn');
-                btn.disabled = false;
-                btn.innerText = "Зробити ставку 🚀";
-                btn.style.background = "linear-gradient(135deg, #ffd700 0%, #ff8f00 100%)";
-                btn.style.color = "#1a1200";
-
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-            }
-        }
-
-        // ===== ІНВЕНТАР =====
-        function renderInventory() {
-            const container = document.getElementById('userInventory');
-            container.innerHTML = "";
-            if (!userInventory || userInventory.length === 0) {
-                container.innerHTML = "<div class='empty-state' style='grid-column: span 2;'>Інвентар порожній</div>";
-                return;
-            }
-
-            userInventory.forEach((item, index) => {
-                const div = document.createElement('div');
-                div.className = "inventory-item";
-                div.innerHTML = `
-                    <img src="${item.img || 'https://wiki.standoff2.com/images/thumb/G22_Carbon.png/300px-G22_Carbon.png'}" alt="${item.name}">
-                    <b>${item.name}</b>
-                    <div class="inventory-actions">
-                        <button class="btn-inv-action" onclick="withdrawInventoryItem('${item.name}')">Вивести товар 🚀</button>
-                        <button class="btn-inv-sell" onclick="sellInventoryItem(${index})">Продати (~${item.price} G)</button>
+        function renderAdminFlavorsEditor() {
+            const id = Number(document.getElementById('adminProductSelect').value);
+            const item = catalogItems.find(i => i.id === id);
+            const box = document.getElementById('adminFlavorsList');
+            box.innerHTML = '';
+            if (!item) return;
+            item.flavors = item.flavors || [];
+            item.flavors.forEach((f, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flavor-stock-row';
+                row.innerHTML = `
+                    <span style="font-weight:700; ${Number(f.qty)<=0?'text-decoration:line-through;opacity:0.55;':''}">${f.name}</span>
+                    <div style="display:flex;align-items:center;gap:4px;">
+                        <button class="admin-btn minus" onclick="stepFlavorQty(${id},${idx},-1)">-</button>
+                        <input class="stock-qty-input" type="number" min="0" value="${Number(f.qty)||0}" onchange="setFlavorQty(${id},${idx},this.value)">
+                        <button class="admin-btn" onclick="stepFlavorQty(${id},${idx},1)">+</button>
+                        <button class="admin-btn minus" onclick="removeFlavor(${id},${idx})">×</button>
                     </div>
                 `;
-                container.appendChild(div);
+                box.appendChild(row);
             });
         }
 
-        async function sellInventoryItem(index) {
-            const item = userInventory[index];
-            userGold += item.price;
-            userInventory.splice(index, 1);
-            updateUIState();
-            await syncUserToDB();
-            alert(`Предмет [${item.name}] продано за ${item.price} G!`);
-        }
+        window.stepFlavorQty = function(prodId, idx, delta) {
+            const item = catalogItems.find(i => i.id === prodId);
+            if (!item) return;
+            item.flavors[idx].qty = Math.max(0, (Number(item.flavors[idx].qty) || 0) + delta);
+            renderAdminFlavorsEditor();
+        };
+        window.setFlavorQty = function(prodId, idx, val) {
+            const item = catalogItems.find(i => i.id === prodId);
+            if (!item) return;
+            item.flavors[idx].qty = Math.max(0, parseInt(val, 10) || 0);
+            renderAdminFlavorsEditor();
+        };
+        window.removeFlavor = function(prodId, idx) {
+            const item = catalogItems.find(i => i.id === prodId);
+            if (!item) return;
+            item.flavors.splice(idx, 1);
+            renderAdminFlavorsEditor();
+        };
+        window.addFlavorToSelectedProduct = function() {
+            const id = Number(document.getElementById('adminProductSelect').value);
+            const item = catalogItems.find(i => i.id === id);
+            const name = document.getElementById('adminNewFlavorName').value.trim();
+            const qty = Math.max(0, parseInt(document.getElementById('adminNewFlavorQty').value, 10) || 0);
+            if (!item || !name) return;
+            item.flavors = item.flavors || [];
+            item.flavors.push({ name, qty });
+            document.getElementById('adminNewFlavorName').value = '';
+            renderAdminFlavorsEditor();
+        };
 
-        function withdrawInventoryItem(name) {
-            const text = encodeURIComponent(`Привіт! Мій нік: ${username} (ID: ${telegramId}). Хочу вивести предмет з інвентарю: [ ${name} ] 👇`);
-            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${text}`);
-        }
+        window.createNewCatalogProduct = async function() {
+            const name = document.getElementById('newProdName').value.trim();
+            const cat = document.getElementById('newProdCat').value;
+            const brand = document.getElementById('newProdBrand').value.trim() || 'Інше';
+            const volume = document.getElementById('newProdVol').value.trim();
+            const price = parseInt(document.getElementById('newProdPrice').value, 10) || 0;
+            const goldPrice = parseInt(document.getElementById('newProdGold').value, 10) || 0;
+            const img = document.getElementById('newProdImg').value.trim() || "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg";
+            const desc = document.getElementById('newProdDesc').value.trim();
+            const flavorsRaw = document.getElementById('newProdFlavors').value.trim();
 
-        // ===== АДМІН-ПАНЕЛЬ =====
-        async function renderAdminPanel() {
+            if (!name || price <= 0) return alert("Вкажіть назву і ціну");
+
+            const flavors = flavorsRaw ? flavorsRaw.split('\n').map(line => {
+                const parts = line.split(':');
+                const fname = (parts[0] || '').trim();
+                const fqty = Math.max(0, parseInt(parts[1], 10) || 0);
+                return fname ? { name: fname, qty: fqty } : null;
+            }).filter(Boolean) : [];
+
+            const newItem = { id: Date.now(), cat, brand, volume, name, price, goldPrice, img, desc, flavors };
+            catalogItems.unshift(newItem);
+            await saveCatalogToDB();
+
+            document.getElementById('newProdName').value = '';
+            document.getElementById('newProdFlavors').value = '';
+            document.getElementById('newProdDesc').value = '';
+            syncFilterOptionsForCategory();
+            renderCatalog();
+            renderAdminPanel();
+            alert("Позицію додано!");
+        };
+
+        window.saveCatalogToDB = async function() {
             const db = await loadDatabase();
-            const container = document.getElementById('adminUserList');
-            const winsContainer = document.getElementById('adminWinsList');
-
-            container.innerHTML = "";
-            const keys = Object.keys(db.users || {});
-            if (keys.length === 0) {
-                container.innerHTML = "<p style='color: var(--text-muted);'>База порожня</p>";
-            } else {
-                keys.forEach(id => {
-                    const u = db.users[id];
-                    const card = document.createElement('div');
-                    card.className = "admin-user-card";
-                    card.innerHTML = `
-                        <div class="admin-user-info">
-                            <b>${u.name || "Гравець"}</b>
-                            <span>ID: ${id}</span>
-                            <span>Спроби колеса: <b>${u.spins || 0}</b> | Голда: <b style="color:var(--gold);">${u.gold || 0} G</b></span>
-                        </div>
-                        <div class="admin-controls-row">
-                            <span style="font-size:12px; color:var(--text-muted);">Колесо:</span>
-                            <div class="admin-controls">
-                                <button class="admin-btn minus" onclick="changeUserValue('${id}', 'spins', -1)">-1 спр</button>
-                                <button class="admin-btn" onclick="changeUserValue('${id}', 'spins', 1)">+1 спр</button>
-                            </div>
-                            <span style="font-size:12px; color:var(--text-muted); margin-left: 6px;">Голда:</span>
-                            <div class="admin-controls">
-                                <button class="admin-btn minus" onclick="changeUserValue('${id}', 'gold', -100)">-100G</button>
-                                <button class="admin-btn" onclick="changeUserValue('${id}', 'gold', 100)">+100G</button>
-                            </div>
-                        </div>
-                    `;
-                    container.appendChild(card);
-                });
-            }
-
-            winsContainer.innerHTML = "";
-            const wins = (db.wins || []).slice().reverse().slice(0, 30);
-            if (wins.length === 0) {
-                winsContainer.innerHTML = "<p style='color: var(--text-muted);'>Виграшів ще немає</p>";
-            } else {
-                wins.forEach(w => {
-                    const date = w.date ? new Date(w.date).toLocaleString("uk-UA") : "";
-                    const card = document.createElement('div');
-                    card.className = "win-card";
-                    card.innerHTML = `
-                        <div><b>${w.name}</b> (ID: ${w.userId})</div>
-                        <div style="margin-top:4px;">Приз: <b>${w.prize}</b></div>
-                        <div style="color: var(--text-muted); font-size: 11px; margin-top:4px;">${date}</div>
-                    `;
-                    winsContainer.appendChild(card);
-                });
-            }
-        }
-
-        window.changeUserValue = async function(targetId, field, delta) {
-            const db = await loadDatabase();
-            if (!db.users[targetId]) return;
-            db.users[targetId][field] = Math.max(0, (db.users[targetId][field] || 0) + delta);
+            db.catalog = catalogItems;
             const ok = await saveDatabase(db);
-            if (ok) {
+            exportCatalogJson();
+            renderCatalog();
+            alert(ok ? "Каталог збережено в базі!" : "Помилка збереження");
+        };
+
+        window.exportCatalogJson = function() {
+            document.getElementById('catalogJsonBox').value = JSON.stringify(catalogItems, null, 2);
+        };
+        window.importCatalogJson = async function() {
+            try {
+                const parsed = JSON.parse(document.getElementById('catalogJsonBox').value);
+                if (!Array.isArray(parsed)) throw new Error();
+                catalogItems = parsed;
+                await saveCatalogToDB();
+                syncFilterOptionsForCategory();
+                renderCatalog();
                 renderAdminPanel();
-                if (targetId === telegramId) {
-                    userSpins = db.users[targetId].spins;
-                    userGold = db.users[targetId].gold;
-                    updateUIState();
-                }
-            } else { alert("Помилка збереження"); }
-        }
+            } catch { alert("Некоректний JSON"); }
+        };
+        window.resetCatalogToDefault = async function() {
+            if (!confirm("Повернути стандартний каталог?")) return;
+            catalogItems = JSON.parse(JSON.stringify(defaultCatalogItems));
+            await saveCatalogToDB();
+            syncFilterOptionsForCategory();
+            renderCatalog();
+            renderAdminPanel();
+        };
 
-        window.addNewUserRewards = async function() {
-            const targetId = document.getElementById('newUserId').value.trim();
-            const spinsCount = parseInt(document.getElementById('newUserSpinsCount').value) || 0;
-            const goldCount = parseInt(document.getElementById('newUserGoldCount').value) || 0;
+        // Модалки, навігація, колесо, апгрейдер, ігри, інвентар
+        function openAddGoldModal() { document.getElementById('addGoldModal').classList.add('active'); calcBuyGoldPrice(); }
+        function closeAddGoldModal() { document.getElementById('addGoldModal').classList.remove('active'); }
+        function calcBuyGoldPrice() { const g = parseInt(document.getElementById('buyGoldInput').value) || 0; document.getElementById('calcBuyResult').textContent = `До сплати: ${Math.round((g/100)*38)} грн`; }
+        function submitBuyGold() { const g = parseInt(document.getElementById('buyGoldInput').value) || 0; if (g<=0) return; tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Купити голду: ${g} G, ID: ${telegramId}`)}`); closeAddGoldModal(); }
 
-            if (!targetId) { alert("Введи Telegram ID гравця!"); return; }
+        function openSellGoldModal() { document.getElementById('sellGoldModal').classList.add('active'); calcSellGoldPrice(); }
+        function closeSellGoldModal() { document.getElementById('sellGoldModal').classList.remove('active'); }
+        function calcSellGoldPrice() { const g = parseInt(document.getElementById('sellGoldInput').value) || 0; document.getElementById('calcSellResult').textContent = `Ви отримаєте: ${Math.round((g/100)*22)} грн`; }
+        function submitSellGold() { const g = parseInt(document.getElementById('sellGoldInput').value) || 0; if (g<=0 || userGold<g) return alert("Недостатньо голди"); tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Продати голду: ${g} G, ID: ${telegramId}`)}`); closeSellGoldModal(); }
 
-            const db = await loadDatabase();
-            if (!db.users[targetId]) {
-                db.users[targetId] = { name: "Гравець (ручний)", spins: 0, gold: 0, inventory: [] };
-            }
-            db.users[targetId].spins = (db.users[targetId].spins || 0) + spinsCount;
-            db.users[targetId].gold = (db.users[targetId].gold || 0) + goldCount;
+        function openCrashRulesModal() { document.getElementById('crashRulesModal').classList.add('active'); }
+        function closeCrashRules() { document.getElementById('crashRulesModal').classList.remove('active'); }
+        function openCoinRulesModal() { document.getElementById('coinRulesModal').classList.add('active'); }
+        function closeCoinRules() { document.getElementById('coinRulesModal').classList.remove('active'); }
 
-            const ok = await saveDatabase(db);
-            if (ok) {
-                renderAdminPanel();
-                document.getElementById('newUserId').value = "";
-                alert(`Успішно нараховано для ID: ${targetId} (+${spinsCount} спроб, +${goldCount} G)`);
-                if (targetId === telegramId) {
-                    userSpins = db.users[targetId].spins;
-                    userGold = db.users[targetId].gold;
-                    updateUIState();
-                }
-            } else { alert("Помилка збереження"); }
-        }
-
-        // ===== КОЛЕСО ФОРТУНИ =====
-        const prizes = [
-            { label: "Безкоштовна\nдоставка", fullText: "Безкоштовна доставка", price: 300, color: "#2979ff", weight: 35 },
-            { label: "Рідина\n10 ml", fullText: "Рідина 10 ml", price: 500, color: "#00bfa5", weight: 35 },
-            { label: "Рідина\n15 ml", fullText: "Рідина 15 ml", price: 650, color: "#7c4dff", weight: 20 },
-            { label: "Рідина\n30 ml", fullText: "Рідина 30 ml", price: 1000, color: "#ff6d00", weight: 8 },
-            { label: "2x 30 ml\nДЖЕКПОТ", fullText: "ДЖЕКПОТ: 2 флакони по 30 ml", price: 2000, color: "#d50000", weight: 2 }
-        ];
-
-        const canvas = document.getElementById("wheelCanvas");
-        const ctx = canvas.getContext("2d");
-        const numSectors = prizes.length;
-        const arcSize = (2 * Math.PI) / numSectors;
-        let currentRotation = 0;
-
-        function drawWheel() {
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-            const radius = canvas.width / 2;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            for (let i = 0; i < numSectors; i++) {
-                const angle = i * arcSize - Math.PI / 2 - arcSize / 2;
-                ctx.beginPath();
-                ctx.moveTo(centerX, centerY);
-                ctx.arc(centerX, centerY, radius, angle, angle + arcSize);
-                ctx.closePath();
-                ctx.fillStyle = prizes[i].color;
-                ctx.fill();
-                ctx.lineWidth = 4;
-                ctx.strokeStyle = "#0f111a";
-                ctx.stroke();
-
-                ctx.save();
-                ctx.translate(centerX, centerY);
-                ctx.rotate(angle + arcSize / 2);
-                ctx.textAlign = "right";
-                ctx.fillStyle = "#ffffff";
-                ctx.font = "bold 22px -apple-system, sans-serif";
-                ctx.shadowColor = "rgba(0,0,0,0.8)";
-                ctx.shadowBlur = 6;
-                const lines = prizes[i].label.split("\n");
-                lines.forEach((line, idx) => {
-                    const yOffset = (idx - (lines.length - 1) / 2) * 26;
-                    ctx.fillText(line, radius - 30, yOffset + 6);
-                });
-                ctx.restore();
-            }
-        }
-        drawWheel();
-
-        function getWeightedRandomIndex() {
-            const totalWeight = prizes.reduce((sum, item) => sum + item.weight, 0);
-            let random = Math.random() * totalWeight;
-            for (let i = 0; i < prizes.length; i++) {
-                if (random < prizes[i].weight) return i;
-                random -= prizes[i].weight;
-            }
-            return 0;
-        }
-
-        async function spinWheel() {
-            if (isSpinning || userSpins <= 0 || !telegramId) return;
-
-            isSpinning = true;
-            document.getElementById("resultBox").style.display = "none";
-
-            userSpins--;
-            updateUIState();
-            await syncUserToDB();
-
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
-
-            const winningIndex = getWeightedRandomIndex();
-            lastWonPrizeObj = prizes[winningIndex];
-
-            const sectorAngleDeg = 360 / numSectors;
-            const targetOffset = (360 - (winningIndex * sectorAngleDeg)) % 360;
-            const randomJitter = (Math.random() - 0.5) * (sectorAngleDeg * 0.6);
-            const currentMod = currentRotation % 360;
-            const extraSpins = 360 * 6;
-            const delta = extraSpins + ((targetOffset - currentMod + 360) % 360) + randomJitter;
-
-            currentRotation += delta;
-            canvas.style.transform = `rotate(${currentRotation}deg)`;
-
-            setTimeout(async () => {
-                isSpinning = false;
-                updateUIState();
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-
-                document.getElementById("prizeDesc").innerText = lastWonPrizeObj.fullText;
-                document.getElementById("resultBox").style.display = "block";
-
-                const db2 = await loadDatabase();
-                if (!db2.wins) db2.wins = [];
-                db2.wins.push({
-                    userId: telegramId,
-                    name: username,
-                    prize: lastWonPrizeObj.fullText,
-                    date: new Date().toISOString()
-                });
-                if (db2.wins.length > 100) db2.wins = db2.wins.slice(-100);
-                await saveDatabase(db2);
-            }, 4600);
-        }
-
-        function requestSpin() {
-            const text = encodeURIComponent(`Привіт! Хочу купити 1 прокрут Колеса Фортуни за грн (150 грн). Мій профіль: ${username} (ID: ${telegramId})`);
-            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${text}`);
-        }
-
-        function claimPrizeManager() {
-            if (!lastWonPrizeObj) return;
-            const text = encodeURIComponent(`Привіт! Мій нік: ${username} (ID: ${telegramId}). Я виграв у Колесі Фортуни приз: [ ${lastWonPrizeObj.fullText} ]. Ось мій скріншот 👇`);
-            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${text}`);
-        }
-
-        // ===== НАВІГАЦІЯ ТА МАГАЗИН =====
         function switchTab(tabId, btn) {
-            if (crashState === 'PLAYING' && tabId !== 'games-tab') {
-                alert("Спочатку заверши раунд у Краші!");
-                return;
-            }
+            if (crashState === 'PLAYING' && tabId !== 'games-tab') return alert("Спочатку заверши раунд у Краші!");
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             if (btn) btn.classList.add('active');
-
-            const goldBadge = document.getElementById('globalGoldBadge');
-            const hiddenTabs = ['liquids-tab', 'cartridges-tab', 'pods-tab', 'promo-tab'];
-            if (hiddenTabs.includes(tabId)) {
-                goldBadge.style.display = "none";
-            } else {
-                goldBadge.style.display = "flex";
-            }
-
             if (tabId === 'upgrade-tab') calculateUpgradeChance();
             if (tabId === 'admin-tab') renderAdminPanel();
         }
 
-        function openCategory(cat) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.getElementById('globalGoldBadge').style.display = "none";
-
-            if (cat === 'liquids') {
-                renderProductsList('liquidsList', liquids);
-                document.getElementById('liquids-tab').classList.add('active');
-            } else if (cat === 'cartridges') {
-                renderProductsList('cartridgesList', cartridges);
-                document.getElementById('cartridges-tab').classList.add('active');
-            } else if (cat === 'pods') {
-                renderProductsList('podsList', pods);
-                document.getElementById('pods-tab').classList.add('active');
-            } else if (cat === 'promo') {
-                document.getElementById('promo-tab').classList.add('active');
-            }
-        }
-
-        function backToCategories() {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.getElementById('shop-tab').classList.add('active');
-            document.getElementById('globalGoldBadge').style.display = "flex";
-        }
-
-        function renderProductsList(containerId, items) {
-            const container = document.getElementById(containerId);
-            container.innerHTML = '';
-            items.forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'product-card';
-                card.innerHTML = `
-                    <img src="${item.img}" alt="${item.name}" loading="lazy">
-                    <div class="product-info">
-                        <h3>${item.name}</h3>
-                        <div class="price-row">
-                            ${formatPriceBlock(item.price, item.goldPrice)}
-                        </div>
-                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                            <button class="btn-chars" onclick="openProductDetailById(${item.id}, '${containerId}')">Характеристики</button>
-                            <button class="btn-order-small" onclick="orderProduct('${item.name}')">Оформити</button>
-                        </div>
-                    </div>
-                `;
-                container.appendChild(card);
+        const prizes = [
+            { label: "Безкоштовна\nдоставка", fullText: "Безкоштовна доставка", color: "#2979ff", weight: 35 },
+            { label: "Рідина\n10 ml", fullText: "Рідина 10 ml", color: "#00bfa5", weight: 35 },
+            { label: "Рідина\n15 ml", fullText: "Рідина 15 ml", color: "#7c4dff", weight: 20 },
+            { label: "Рідина\n30 ml", fullText: "Рідина 30 ml", color: "#ff6d00", weight: 8 },
+            { label: "2x 30 ml\nДЖЕКПОТ", fullText: "ДЖЕКПОТ: 2x 30 ml", color: "#d50000", weight: 2 }
+        ];
+        const wheelCanvas = document.getElementById("wheelCanvas"), wCtx = wheelCanvas.getContext("2d");
+        let currentRotation = 0;
+        function drawWheel() {
+            const cx = wheelCanvas.width / 2, cy = wheelCanvas.height / 2, r = cx, arc = (2 * Math.PI) / prizes.length;
+            wCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+            prizes.forEach((p, i) => {
+                const a = i * arc - Math.PI / 2 - arc / 2;
+                wCtx.beginPath(); wCtx.moveTo(cx, cy); wCtx.arc(cx, cy, r, a, a + arc); wCtx.closePath();
+                wCtx.fillStyle = p.color; wCtx.fill(); wCtx.lineWidth = 4; wCtx.strokeStyle = "#0f111a"; wCtx.stroke();
+                wCtx.save(); wCtx.translate(cx, cy); wCtx.rotate(a + arc / 2); wCtx.textAlign = "right"; wCtx.fillStyle = "#fff"; wCtx.font = "bold 22px sans-serif";
+                p.label.split("\n").forEach((line, idx) => wCtx.fillText(line, r - 28, (idx - 0.5) * 26 + 6)); wCtx.restore();
             });
         }
-
-        function openProductDetailById(id, listType) {
-            let items = [];
-            if (listType === 'liquidsList') items = liquids;
-            else if (listType === 'cartridgesList') items = cartridges;
-            else if (listType === 'podsList') items = pods;
-
-            const item = items.find(p => p.id === id);
-            if (item) openProductDetail(item);
+        drawWheel();
+        async function buySpinWithGold() { if (userGold < 500) return alert("Потрібно 500 G"); userGold -= 500; userSpins += 1; updateUIState(); await syncUserToDB(); }
+        function requestSpin() { tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Купити прокрут за 150 грн, ID: ${telegramId}`)}`); }
+        async function spinWheel() {
+            if (isSpinning || userSpins <= 0 || !telegramId) return;
+            isSpinning = true; document.getElementById("resultBox").style.display = "none";
+            userSpins--; updateUIState(); await syncUserToDB();
+            const totalW = prizes.reduce((s, x) => s + x.weight, 0);
+            let rnd = Math.random() * totalW, idx = 0;
+            for (let i = 0; i < prizes.length; i++) { if (rnd < prizes[i].weight) { idx = i; break; } rnd -= prizes[i].weight; }
+            lastWonPrizeObj = prizes[idx];
+            const deg = 360 / prizes.length, target = (360 - idx * deg) % 360;
+            currentRotation += 360 * 6 + ((target - (currentRotation % 360) + 360) % 360);
+            wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
+            setTimeout(async () => {
+                isSpinning = false; updateUIState();
+                document.getElementById("prizeDesc").textContent = lastWonPrizeObj.fullText;
+                document.getElementById("resultBox").style.display = "block";
+                const db = await loadDatabase(); db.wins = db.wins || [];
+                db.wins.push({ userId: telegramId, name: username, prize: lastWonPrizeObj.fullText, date: new Date().toISOString() });
+                await saveDatabase(db);
+            }, 4600);
         }
+        function claimPrizeManager() { if (lastWonPrizeObj) tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Приз у колесі: ${lastWonPrizeObj.fullText}, ID: ${telegramId}`)}`); }
 
-        function openProductDetail(item) {
-            currentProduct = item;
-            document.getElementById('detailImg').src = item.img;
-            document.getElementById('detailTitle').innerText = item.name;
-            
-            let priceHtml = `<span class="uah-badge">${item.price} грн</span>`;
-            if (item.goldPrice) {
-                priceHtml += `<span class="price-or">або</span><span class="gold-badge"><span class="gold-icon">G</span>${item.goldPrice}</span>`;
+        const standoffSkins = [
+            { name: "Sticker | Phoenix", goldPrice: 15, img: "https://wiki.standoff2.com/images/thumb/G22_Carbon.png/300px-G22_Carbon.png" },
+            { name: "AKR | Treasure Hunter", goldPrice: 320, img: "https://wiki.standoff2.com/images/thumb/Akr_Treasure_Hunter.png/300px-Akr_Treasure_Hunter.png" },
+            { name: "M4A1 | Necromancer", goldPrice: 780, img: "https://wiki.standoff2.com/images/thumb/M4a1_Necromancer.png/300px-M4a1_Necromancer.png" },
+            { name: "Karambit | Claw", goldPrice: 2150, img: "https://wiki.standoff2.com/images/thumb/Karambit_Claw.png/300px-Karambit_Claw.png" },
+            { name: "Butterfly | Cold Flame", goldPrice: 2900, img: "https://wiki.standoff2.com/images/thumb/Butterfly_Cold_Flame.png/300px-Butterfly_Cold_Flame.png" }
+        ];
+        function populateUpgradeSelect() { const s = document.getElementById('upgradeTarget'); s.innerHTML = ''; standoffSkins.forEach(sk => { const o = document.createElement('option'); o.value = sk.goldPrice; o.textContent = `${sk.name} (${sk.goldPrice} G)`; o.dataset.name = sk.name; o.dataset.img = sk.img; s.appendChild(o); }); calculateUpgradeChance(); }
+        function populateInventorySelect() { const s = document.getElementById('upgradeInvSelect'); s.innerHTML = ''; if (!userInventory.length) return s.innerHTML = `<option value="">Порожньо</option>`; userInventory.forEach((it, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${it.name} (${it.price} G)`; s.appendChild(o); }); }
+        function onBetSourceChange() { const src = document.getElementById('upgradeBetSource').value; document.getElementById('betGoldWrap').style.display = src === 'gold' ? 'block' : 'none'; document.getElementById('betInvWrap').style.display = src === 'inventory' ? 'block' : 'none'; calculateUpgradeChance(); }
+        function getBetValue() { if (document.getElementById('upgradeBetSource').value === 'gold') return parseFloat(document.getElementById('upgradeBet').value) || 0; return userInventory[parseInt(document.getElementById('upgradeInvSelect').value)]?.price || 0; }
+        function drawUpgradeWheel(chance, needleAngle = 0) {
+            const c = document.getElementById('upgradeCanvas'); if (!c) return;
+            const ctx = c.getContext('2d'), cx = c.width / 2, cy = c.height / 2, r = 100;
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.lineWidth = 14; ctx.strokeStyle = '#ff5252'; ctx.stroke();
+            if (chance > 0) { ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (chance / 100)); ctx.lineWidth = 14; ctx.strokeStyle = '#00c853'; ctx.stroke(); }
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(needleAngle); ctx.beginPath(); ctx.moveTo(0, -r - 16); ctx.lineTo(-6, -r - 2); ctx.lineTo(6, -r - 2); ctx.closePath(); ctx.fillStyle = '#ffd700'; ctx.fill(); ctx.restore();
+        }
+        function calculateUpgradeChance() {
+            const bet = getBetValue(), target = parseFloat(document.getElementById('upgradeTarget').value) || 1;
+            if (bet < 10 || bet >= target) { document.getElementById('upgradeChanceVal').textContent = '0%'; return drawUpgradeWheel(0); }
+            const chance = Math.min(88, Math.max(0.2, (bet / target) * 80));
+            document.getElementById('upgradeChanceVal').textContent = chance.toFixed(1) + '%'; drawUpgradeWheel(chance);
+        }
+        async function startUpgrade() {
+            if (isUpgrading) return;
+            const src = document.getElementById('upgradeBetSource').value, bet = getBetValue(), sel = document.getElementById('upgradeTarget'), target = parseFloat(sel.value) || 0;
+            if (bet < 10 || bet >= target) return alert("Некоректна ставка");
+            if (src === 'gold' && userGold < bet) return alert("Недостатньо голди");
+            isUpgrading = true;
+            if (src === 'gold') userGold -= bet; else userInventory.splice(parseInt(document.getElementById('upgradeInvSelect').value), 1);
+            updateUIState();
+            const chance = Math.min(88, Math.max(0.2, (bet / target) * 80)), isWin = Math.random() * 100 <= chance;
+            const totalDeg = 360 * 6 + Math.random() * 360, start = performance.now(), dur = 3500;
+            function frame(now) {
+                const p = Math.min(1, (now - start) / dur);
+                drawUpgradeWheel(chance, (totalDeg * (1 - Math.pow(1 - p, 3))) * Math.PI / 180);
+                if (p < 1) return requestAnimationFrame(frame);
+                isUpgrading = false;
+                if (isWin) { const opt = sel.options[sel.selectedIndex]; userInventory.push({ name: opt.dataset.name, price: target, img: opt.dataset.img }); alert(`🎉 Виграно: ${opt.dataset.name}!`); }
+                else alert("😢 Апгрейд не вдався");
+                updateUIState(); syncUserToDB();
             }
-            document.getElementById('detailPriceWrap').innerHTML = priceHtml;
-            document.getElementById('detailDesc').innerText = item.desc;
-            document.getElementById('productDetail').classList.add('active');
+            requestAnimationFrame(frame);
         }
 
-        function closeProductDetail() {
-            document.getElementById('productDetail').classList.remove('active');
-            currentProduct = null;
+        let selectedCoinSide = 'ct', isCoinFlipping = false, currentCoinAngle = 0;
+        function openGame(g) { document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.getElementById(g === 'crash' ? 'crash-game-tab' : 'coinflip-game-tab').classList.add('active'); if (g === 'crash') { drawCrashGraph(1, false); openCrashRulesModal(); } else openCoinRulesModal(); }
+        function backToGamesMenu() { if (crashState === 'PLAYING') return alert("Дограйте раунд"); document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.getElementById('games-tab').classList.add('active'); }
+        function selectCoinSide(s) { selectedCoinSide = s; document.getElementById('sideCtBtn').className = 'side-btn' + (s === 'ct' ? ' selected-ct' : ''); document.getElementById('sideTBtn').className = 'side-btn' + (s === 't' ? ' selected-t' : ''); }
+        function setCoinBet(v) { document.getElementById('coinBetInput').value = v; }
+        function doubleCoinBet() { const el = document.getElementById('coinBetInput'); el.value = (parseInt(el.value) || 10) * 2; }
+        async function flipCoin() {
+            if (isCoinFlipping) return;
+            const bet = parseInt(document.getElementById('coinBetInput').value) || 0;
+            if (bet < 10 || userGold < bet) return alert("Перевірте баланс і ставку");
+            isCoinFlipping = true; userGold -= bet; updateUIState(); syncUserToDB();
+            const winSide = Math.random() < 0.5 ? 'ct' : 't';
+            currentCoinAngle += 360 * 6 + ((winSide === 'ct' ? 0 : 180) - (currentCoinAngle % 360) + 360) % 360;
+            const el = document.getElementById('coinElement'); el.style.transition = 'transform 1.5s cubic-bezier(0.15, 0.85, 0.12, 1)'; el.style.transform = `rotateY(${currentCoinAngle}deg)`;
+            setTimeout(() => { isCoinFlipping = false; if (selectedCoinSide === winSide) { const w = Math.floor(bet * 1.98); userGold += w; alert(`🎉 Виграш ${w} G!`); } else alert("😢 Програш"); updateUIState(); syncUserToDB(); }, 1600);
         }
 
-        function orderProduct(name) {
-            const text = encodeURIComponent(`Доброго дня, хотів/ла зробити замовлення!\n\nТовар: ${name}\nМій нік: ${username}`);
-            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${text}`);
+        let crashState = 'IDLE', crashBet = 0, crashMultiplier = 1, crashTarget = 1, crashAnimId = null, crashStart = 0;
+        function setCrashBet(v) { document.getElementById('crashBetInput').value = v; }
+        function doubleCrashBet() { const el = document.getElementById('crashBetInput'); el.value = (parseInt(el.value) || 10) * 2; }
+        function drawCrashGraph(mult, isCrash) { const c = document.getElementById('crashCanvas'); if (!c) return; const ctx = c.getContext('2d'); c.width = c.clientWidth; c.height = c.clientHeight; const norm = Math.min(1, (mult - 1) / 3.5), x = 20 + norm * (c.width - 40), y = c.height - 20 - norm * (c.height - 40); ctx.clearRect(0, 0, c.width, c.height); ctx.beginPath(); ctx.moveTo(20, c.height - 20); ctx.lineTo(x, y); ctx.strokeStyle = isCrash ? '#ff5252' : '#00e5ff'; ctx.lineWidth = 3.5; ctx.stroke(); }
+        function handleCrashAction() {
+            const btn = document.getElementById('crashActionBtn'), multEl = document.getElementById('crashMultiplier');
+            if (crashState !== 'PLAYING') {
+                const bet = parseInt(document.getElementById('crashBetInput').value) || 0;
+                if (bet < 10 || userGold < bet) return alert("Перевірте баланс і ставку");
+                crashBet = bet; userGold -= bet; updateUIState(); syncUserToDB();
+                crashTarget = Number((1 + Math.random() * 3.2).toFixed(2)); crashState = 'PLAYING'; crashStart = performance.now();
+                btn.textContent = 'ЗАБРАТИ 💰'; btn.style.background = 'var(--success)'; btn.style.color = '#fff';
+                function tick(now) {
+                    if (crashState !== 'PLAYING') return;
+                    const el = (now - crashStart) / 1000;
+                    crashMultiplier = 1 + el * 0.35 + Math.pow(el * 0.45, 2);
+                    if (crashMultiplier >= crashTarget) { crashState = 'CRASHED'; multEl.textContent = crashTarget.toFixed(2) + 'x'; multEl.style.color = '#ff5252'; document.getElementById('crashStatus').textContent = `💥 КРАШ на ${crashTarget.toFixed(2)}x`; drawCrashGraph(crashTarget, true); btn.textContent = 'Зробити ставку 🚀'; btn.style.background = ''; btn.style.color = '#1a1200'; return; }
+                    multEl.textContent = crashMultiplier.toFixed(2) + 'x'; multEl.style.color = '#00e5ff'; drawCrashGraph(crashMultiplier, false); crashAnimId = requestAnimationFrame(tick);
+                }
+                crashAnimId = requestAnimationFrame(tick);
+            } else {
+                cancelAnimationFrame(crashAnimId); crashState = 'CASHED';
+                const win = Math.floor(crashBet * crashMultiplier); userGold += win; updateUIState(); syncUserToDB();
+                document.getElementById('crashStatus').textContent = `✅ Забрано +${win} G`; btn.textContent = 'Зробити ставку 🚀'; btn.style.background = ''; btn.style.color = '#1a1200';
+            }
         }
 
-        function orderPromoBundle() {
-            const text = encodeURIComponent(`Привіт! Хочу замовити акцію: [ 3 банки 30мл за 750 грн / 2500 голди ]. Мій нік: ${username} (ID: ${telegramId})`);
-            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${text}`);
-        }
-
-        function orderCurrentProduct() {
-            if (currentProduct) orderProduct(currentProduct.name);
-        }
+        function renderInventory() { const box = document.getElementById('userInventory'); box.innerHTML = ''; if (!userInventory.length) return box.innerHTML = `<div class="empty-state" style="grid-column:span 2;">Інвентар порожній</div>`; userInventory.forEach((it, i) => { const d = document.createElement('div'); d.className = 'inventory-item'; d.innerHTML = `<img src="${it.img}" alt="${it.name}"><b>${it.name}</b><div class="inventory-actions"><button class="btn-inv-action" onclick="tg.openTelegramLink('https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent('Вивести: '+it.name)}')">Вивести</button><button class="btn-inv-sell" onclick="sellInv(${i})">Продати (${it.price} G)</button></div>`; box.appendChild(d); }); }
+        async function sellInv(i) { userGold += userInventory[i].price; userInventory.splice(i, 1); updateUIState(); await syncUserToDB(); }
+        window.modUser = async function(id, f, delta) { const db = await loadDatabase(); if (!db.users[id]) return; db.users[id][f] = Math.max(0, (db.users[id][f]||0) + delta); await saveDatabase(db); renderAdminPanel(); };
+        window.addNewUserRewards = async function() { const id = document.getElementById('newUserId').value.trim(); if (!id) return; const s = parseInt(document.getElementById('newUserSpinsCount').value)||0, g = parseInt(document.getElementById('newUserGoldCount').value)||0; const db = await loadDatabase(); db.users[id] = db.users[id] || { name:'Гравець', spins:0, gold:0, inventory:[] }; db.users[id].spins += s; db.users[id].gold += g; await saveDatabase(db); renderAdminPanel(); };
     </script>
 </body>
 </html>
