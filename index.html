@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>VapeBar — Магазин, Апгрейдер, Міні-ігри & Інвентар</title>
+    <title>VapeBar Store — Магазин, Ігри & Інвентар</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
             --bg-dark: #090611;
             --bg-gradient: radial-gradient(circle at 50% -10%, #2a114b 0%, #12091f 45%, #08060d 100%);
             --card-bg: rgba(24, 15, 38, 0.88);
-            --card-border: rgba(155, 108, 255, 0.22);
+            --card-border: rgba(155, 108, 255, 0.24);
             --accent: #7c4dff;
             --accent-bright: #9d5cff;
             --accent-glow: rgba(124, 77, 255, 0.38);
@@ -20,6 +20,7 @@
             --danger: #ff5252;
             --success: #00c853;
             --blue: #00e5ff;
+            --neon-blue: #38bdf8;
         }
 
         * { box-sizing: border-box; }
@@ -50,9 +51,9 @@
         }
 
         .brand-title {
-            font-size: 18px;
+            font-size: 19px;
             font-weight: 800;
-            background: linear-gradient(90deg, #b388ff, #d9b8ff);
+            background: linear-gradient(90deg, #b388ff, #5ce1ff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             line-height: 1.1;
@@ -107,7 +108,7 @@
             margin: 0 0 4px 0;
             font-size: 24px;
             font-weight: 800;
-            background: linear-gradient(90deg, #fff, #c9adff);
+            background: linear-gradient(90deg, #fff, #9dd6ff, #c9adff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -143,10 +144,10 @@
             flex-shrink: 0;
         }
         .pill-btn.active {
-            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-            border-color: #b794ff;
+            background: linear-gradient(135deg, #5b6cff, #8b5cf6);
+            border-color: #8ce9ff;
             color: #fff;
-            box-shadow: 0 6px 18px rgba(139, 92, 246, 0.42);
+            box-shadow: 0 6px 18px rgba(91, 108, 255, 0.45);
         }
 
         .filters-panel {
@@ -171,7 +172,7 @@
             outline: none;
         }
         .filters-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
-        .reset-filters-btn { background: none; border: none; color: #b388ff; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; }
+        .reset-filters-btn { background: none; border: none; color: #7cd8ff; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; }
 
         .catalog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
         .catalog-card {
@@ -215,7 +216,8 @@
         }
         .catalog-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
 
-        .card-brand { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; }
+        .card-brand { font-size: 11px; color: var(--text-muted); font-weight: 700; margin-bottom: 2px; }
+        .card-brand.promo-tag { color: #ff80ab; }
         .card-title {
             font-size: 14px;
             font-weight: 800;
@@ -232,7 +234,7 @@
 
         .uah-badge {
             background: rgba(0, 229, 255, 0.12);
-            border: 1px solid rgba(0, 229, 255, 0.4);
+            border: 1px solid rgba(0, 229, 255, 0.45);
             color: var(--blue);
             padding: 2px 7px;
             border-radius: 7px;
@@ -249,54 +251,55 @@
             font-weight: 800;
         }
 
-        .card-actions { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 6px; }
-        .btn-add-cart {
-            background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+        .btn-card-wide {
+            width: 100%;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #06b6d4 150%);
             color: #fff;
-            border: none;
-            border-radius: 11px;
-            padding: 8px 6px;
-            font-size: 12px;
-            font-weight: 700;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 12px;
+            padding: 10px 8px;
+            font-size: 12.5px;
+            font-weight: 800;
             cursor: pointer;
+            box-shadow: 0 4px 16px rgba(79, 70, 229, 0.35);
+            transition: transform 0.12s ease, box-shadow 0.15s ease;
         }
-        .btn-more-card {
-            background: rgba(255,255,255,0.05);
-            color: #e6ddff;
-            border: 1px solid rgba(179, 136, 255, 0.3);
-            border-radius: 11px;
-            padding: 8px 6px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
+        .btn-card-wide:active { transform: scale(0.97); }
+        .btn-card-wide.empty {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(255,255,255,0.14);
+            color: var(--text-muted);
+            box-shadow: none;
         }
 
-        /* ПЛИТКИ СМАКІВ */
+        /* ПЛИТКИ СМАКІВ / КОЛЬОРІВ / ОПОРУ */
         .flavors-section { max-width: 380px; margin: 0 auto 18px; text-align: left; }
-        .flavors-title { font-size: 14px; font-weight: 800; margin-bottom: 8px; color: #e9e0ff; }
+        .flavors-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: #e9e0ff; }
         .flavor-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
         .flavor-tile {
-            background: #1b1626;
-            border: 1px solid rgba(255,255,255,0.16);
-            color: #e6e0f5;
-            padding: 9px 12px;
-            border-radius: 10px;
+            background: rgba(14, 24, 52, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.65);
+            color: #dff6ff;
+            padding: 9px 13px;
+            border-radius: 11px;
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.28), inset 0 0 8px rgba(0, 229, 255, 0.14);
             transition: all 0.15s ease;
         }
         .flavor-tile.active {
-            background: #4b8df8;
-            border-color: #8ab4ff;
-            color: #091124;
-            box-shadow: 0 4px 14px rgba(75, 141, 248, 0.45);
+            background: linear-gradient(135deg, #00e5ff, #3b82f6);
+            border-color: #b8f6ff;
+            color: #061226;
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.78);
         }
         .flavor-tile.out-of-stock {
             background: #130f1b;
-            border-color: rgba(255, 82, 82, 0.25);
-            color: rgba(200, 190, 220, 0.42);
+            border-color: rgba(255, 82, 82, 0.24);
+            color: rgba(200, 190, 220, 0.38);
             text-decoration: line-through;
+            box-shadow: none;
             cursor: not-allowed;
         }
 
@@ -306,14 +309,14 @@
             right: 16px;
             bottom: 84px;
             z-index: 140;
-            background: linear-gradient(135deg, #7c4dff, #b388ff);
+            background: linear-gradient(135deg, #5b6cff, #9d5cff);
             color: #fff;
-            border: none;
+            border: 1px solid rgba(56, 189, 248, 0.5);
             border-radius: 999px;
             padding: 11px 16px;
             font-size: 13px;
             font-weight: 800;
-            box-shadow: 0 8px 24px rgba(124, 77, 255, 0.55);
+            box-shadow: 0 8px 24px rgba(91, 108, 255, 0.55);
             cursor: pointer;
             display: none;
             align-items: center;
@@ -344,6 +347,58 @@
             font-weight: 800;
             cursor: pointer;
         }
+
+        /* ІГРИ + ШИРОКИЙ АПГРЕЙДЕР */
+        .games-bento-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .game-tile {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(155deg, rgba(46, 20, 92, 0.92), rgba(14, 24, 62, 0.95));
+            border: 1px solid rgba(129, 140, 248, 0.42);
+            border-radius: 22px;
+            padding: 20px 14px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 12px 28px rgba(10, 8, 28, 0.6), inset 0 1px 0 rgba(255,255,255,0.14);
+            transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .game-tile:hover {
+            border-color: rgba(56, 189, 248, 0.75);
+            box-shadow: 0 14px 32px rgba(56, 189, 248, 0.22);
+        }
+        .game-tile:active { transform: scale(0.97); }
+        .game-tile.featured-wide {
+            grid-column: span 2;
+            padding: 26px 20px;
+            background:
+                radial-gradient(circle at 85% 20%, rgba(0, 229, 255, 0.28), transparent 52%),
+                radial-gradient(circle at 15% 85%, rgba(168, 85, 247, 0.34), transparent 55%),
+                linear-gradient(135deg, #271052 0%, #151b4d 55%, #0e2a4a 100%);
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            box-shadow: 0 14px 34px rgba(59, 130, 246, 0.28), inset 0 0 22px rgba(139, 92, 246, 0.2);
+        }
+        .game-tile .glyph {
+            font-size: 32px;
+            filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55));
+        }
+        .game-tile.featured-wide .glyph { font-size: 40px; }
+        .game-tile .title { font-size: 16px; font-weight: 900; letter-spacing: 0.4px; }
+        .game-tile.featured-wide .title {
+            font-size: 20px;
+            background: linear-gradient(90deg, #ffffff, #7ce8ff, #d8b4fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .game-tile .desc { font-size: 12px; color: #b9c4eb; }
 
         /* АДМІНКА & ІНШІ ВКЛАДКИ */
         .balance-card, .upgrader-container, .crash-container, .coinflip-container,
@@ -398,10 +453,7 @@
             font-weight: 700;
             outline: none;
         }
-        .flavor-name-input.zero-stock {
-            text-decoration: line-through;
-            opacity: 0.6;
-        }
+        .flavor-name-input.zero-stock { text-decoration: line-through; opacity: 0.6; }
         .stock-qty-input {
             width: 58px;
             background: #1a102b;
@@ -412,13 +464,7 @@
             text-align: center;
             font-weight: 700;
         }
-        .sync-status {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 8px;
-            text-align: center;
-            min-height: 18px;
-        }
+        .sync-status { font-size: 12px; color: var(--text-muted); margin-top: 8px; text-align: center; min-height: 18px; }
 
         .balance-card {
             border-radius: 16px;
@@ -441,9 +487,9 @@
         .wheel-center { position: absolute; width: 48px; height: 48px; background: var(--bg-dark); border: 3px solid var(--gold); border-radius: 50%; z-index: 5; display: flex; align-items: center; justify-content: center; font-size: 20px; }
 
         .btn-primary {
-            background: linear-gradient(135deg, #ffd700 0%, #ff8f00 100%);
-            color: #1a1200;
-            border: none;
+            background: linear-gradient(135deg, #5b6cff 0%, #8b5cf6 55%, #00e5ff 180%);
+            color: #fff;
+            border: 1px solid rgba(56, 189, 248, 0.4);
             padding: 14px 18px;
             font-size: 14px;
             font-weight: 800;
@@ -451,6 +497,7 @@
             cursor: pointer;
             width: 100%;
             text-transform: uppercase;
+            box-shadow: 0 8px 22px rgba(91, 108, 255, 0.35);
         }
         .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -462,16 +509,12 @@
         canvas#upgradeCanvas { width: 100%; height: 100%; }
         .upgrader-center-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
         .upgrader-center-text span { font-size: 10px; color: var(--text-muted); font-weight: 700; }
-        .upgrader-center-text b { font-size: 22px; color: var(--success); font-weight: 900; }
+        .upgrader-center-text b { font-size: 22px; color: var(--blue); font-weight: 900; }
         .upgrader-panel-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 14px; }
         .upgrader-box { background: #0c0716; border: 1px solid var(--card-border); border-radius: 14px; padding: 10px; min-height: 86px; }
         .upgrader-box label { font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 4px; font-weight: 700; }
         .upgrader-box select, .upgrader-box input { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #fff; border-radius: 8px; padding: 6px; font-size: 12px; font-weight: 700; text-align: center; }
-        .upgrader-vs { font-weight: 900; color: var(--accent-bright); }
-
-        .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .category-btn { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px; padding: 22px 12px; color: #fff; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-        .category-btn .icon { font-size: 30px; }
+        .upgrader-vs { font-weight: 900; color: var(--blue); }
 
         .crash-screen { position: relative; width: 100%; height: 200px; background: #0b0614; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 14px; border: 1px solid var(--card-border); }
         canvas#crashCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -522,7 +565,7 @@
         .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; background: rgba(13, 8, 22, 0.95); backdrop-filter: blur(14px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--card-border); z-index: 120; }
         .tab-btn { background: none; border: none; color: var(--text-muted); font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 8px; }
         .tab-btn span.icon { font-size: 20px; }
-        .tab-btn.active { color: #fff; font-weight: 700; }
+        .tab-btn.active { color: #7ce8ff; font-weight: 700; }
 
         .btn-chars { background: rgba(0,229,255,0.14); color: var(--blue); border: 1px solid rgba(0,229,255,0.45); padding: 7px 11px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
         .products-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; text-align: left; }
@@ -534,7 +577,7 @@
 
     <div class="top-bar">
         <div>
-            <div class="brand-title">VapeBar Hub</div>
+            <div class="brand-title">VapeBar Store</div>
             <div class="brand-sub">Магазин · каталог · замовлення</div>
         </div>
         <div id="globalGoldBadge" class="global-gold-badge">
@@ -587,9 +630,9 @@
 
     <div id="crashRulesModal" class="modal-overlay">
         <div class="modal-box">
-            <h3>🚀 Правила гри КРАШ</h3>
+            <h3>☄️ Правила гри КРАШ</h3>
             <p style="text-align: left; color: var(--text-muted); font-size: 13px; line-height: 1.5;">1. Ставка від <b>10 G</b>.<br>2. Натисни <b>«Забрати»</b> до вибуху.</p>
-            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="closeCrashRules()">Зрозуміло 🚀</button>
+            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="closeCrashRules()">Зрозуміло ✨</button>
         </div>
     </div>
 
@@ -597,7 +640,7 @@
         <div class="modal-box">
             <h3>🪙 Правила гри Монетка</h3>
             <p style="text-align: left; color: var(--text-muted); font-size: 13px; line-height: 1.5;">1. Обери сторону (КТ або Т) та ставку від <b>10 G</b>.<br>2. Виграш — <b>x1.98</b>.</p>
-            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="closeCoinRules()">Зрозуміло 🚀</button>
+            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="closeCoinRules()">Зрозуміло ✨</button>
         </div>
     </div>
 
@@ -610,10 +653,10 @@
             </div>
             <div id="categoryPills" class="category-pills">
                 <button class="pill-btn active" data-cat="all" onclick="setCategoryFilter('all', this)">Усі товари</button>
-                <button class="pill-btn" data-cat="liquids" onclick="setCategoryFilter('liquids', this)">Рідини 🔥</button>
-                <button class="pill-btn" data-cat="pods" onclick="setCategoryFilter('pods', this)">Под-системи</button>
-                <button class="pill-btn" data-cat="cartridges" onclick="setCategoryFilter('cartridges', this)">Картриджі</button>
-                <button class="pill-btn" data-cat="promo" onclick="setCategoryFilter('promo', this)">Акції</button>
+                <button class="pill-btn" data-cat="liquids" onclick="setCategoryFilter('liquids', this)">Рідини 🧪</button>
+                <button class="pill-btn" data-cat="pods" onclick="setCategoryFilter('pods', this)">Под-системи 🔋</button>
+                <button class="pill-btn" data-cat="cartridges" onclick="setCategoryFilter('cartridges', this)">Картриджі 🧬</button>
+                <button class="pill-btn" data-cat="promo" onclick="setCategoryFilter('promo', this)">Акції 💎</button>
                 <button class="pill-btn" data-cat="favorites" onclick="setCategoryFilter('favorites', this)">Обране ♥</button>
             </div>
             <div class="filters-panel">
@@ -644,19 +687,45 @@
         <div class="wheel-wrapper">
             <div class="pointer"></div>
             <div class="wheel-outer-ring"><canvas id="wheelCanvas" width="500" height="500"></canvas></div>
-            <div class="wheel-center">🔥</div>
+            <div class="wheel-center">🔮</div>
         </div>
         <button id="spinBtn" class="btn-primary" onclick="spinWheel()" disabled>Завантаження...</button>
         <div id="resultBox" class="result-box">
             <h3>🎉 Твій виграш:</h3>
             <p id="prizeDesc"></p>
-            <button class="btn-claim" onclick="claimPrizeManager()">Забрати у менеджера 🚀</button>
+            <button class="btn-claim" onclick="claimPrizeManager()">Забрати у менеджера ✨</button>
+        </div>
+    </div>
+
+    <!-- ІГРИ -->
+    <div id="games-tab" class="tab-content">
+        <h2>🌌 Ігрова арена</h2>
+        <div class="subtitle">Апгрейдер і міні-ігри на голду</div>
+        <div class="games-bento-grid">
+            <button class="game-tile featured-wide" onclick="openGame('upgrade')">
+                <span class="glyph">🧬⚡</span>
+                <span class="title">АПГРЕЙДЕР</span>
+                <span class="desc">Прокачуй голду та інвентар у топові скіни Standoff 2</span>
+            </button>
+            <button class="game-tile" onclick="openGame('crash')">
+                <span class="glyph">☄️</span>
+                <span class="title">КРАШ</span>
+                <span class="desc">Лови кеф</span>
+            </button>
+            <button class="game-tile" onclick="openGame('coinflip')">
+                <span class="glyph">🪙</span>
+                <span class="title">МОНЕТКА</span>
+                <span class="desc">x1.98 шанс</span>
+            </button>
         </div>
     </div>
 
     <!-- АПГРЕЙДЕР -->
-    <div id="upgrade-tab" class="tab-content">
-        <h2>⚡ Upgrader</h2>
+    <div id="upgrade-game-tab" class="tab-content">
+        <div class="products-header">
+            <button class="back-btn" onclick="backToGamesMenu()">←</button>
+            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">🧬 АПГРЕЙДЕР</h2></div>
+        </div>
         <div class="subtitle">Покращуй голду до скінів Standoff 2 (мін. 10G)</div>
         <div class="upgrader-container">
             <div class="upgrader-wheel-wrap">
@@ -679,24 +748,14 @@
                     <select id="upgradeTarget" onchange="calculateUpgradeChance()" style="margin-top: 16px;"></select>
                 </div>
             </div>
-            <button id="upgradeBtn" class="btn-primary" onclick="startUpgrade()">ПРОКАЧАТИ 🚀</button>
-        </div>
-    </div>
-
-    <!-- МІНІ-ІГРИ -->
-    <div id="games-tab" class="tab-content">
-        <h2>🎮 Міні-ігри</h2>
-        <div class="subtitle">Обери гру на голду</div>
-        <div class="category-grid">
-            <button class="category-btn" onclick="openGame('crash')"><span class="icon">🚀</span><span>КРАШ</span></button>
-            <button class="category-btn" onclick="openGame('coinflip')"><span class="icon">🪙</span><span>МОНЕТКА</span></button>
+            <button id="upgradeBtn" class="btn-primary" onclick="startUpgrade()">ПРОКАЧАТИ 🔮</button>
         </div>
     </div>
 
     <div id="crash-game-tab" class="tab-content">
         <div class="products-header">
             <button class="back-btn" onclick="backToGamesMenu()">←</button>
-            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">🚀 КРАШ</h2></div>
+            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">☄️ КРАШ</h2></div>
             <button class="btn-chars" onclick="openCrashRulesModal()">❓</button>
         </div>
         <div class="crash-container">
@@ -714,7 +773,7 @@
                         <button class="quick-bet-btn" onclick="doubleCrashBet()">x2</button>
                     </div>
                 </div>
-                <button id="crashActionBtn" class="btn-primary" onclick="handleCrashAction()">Зробити ставку 🚀</button>
+                <button id="crashActionBtn" class="btn-primary" onclick="handleCrashAction()">Зробити ставку ☄️</button>
             </div>
         </div>
     </div>
@@ -727,8 +786,8 @@
         </div>
         <div class="coinflip-container">
             <div class="coin-side-select">
-                <button id="sideCtBtn" class="side-btn selected-ct" onclick="selectCoinSide('ct')">🔵 Спецназ</button>
-                <button id="sideTBtn" class="side-btn" onclick="selectCoinSide('t')">🔴 Терористи</button>
+                <button id="sideCtBtn" class="side-btn selected-ct" onclick="selectCoinSide('ct')">💠 Спецназ</button>
+                <button id="sideTBtn" class="side-btn" onclick="selectCoinSide('t')">🔺 Терористи</button>
             </div>
             <div class="coin-scene">
                 <div id="coinElement" class="coin">
@@ -745,7 +804,7 @@
                         <button class="quick-bet-btn" onclick="doubleCoinBet()">x2</button>
                     </div>
                 </div>
-                <button id="coinActionBtn" class="btn-primary" onclick="flipCoin()" style="background: linear-gradient(135deg, #2979ff 0%, #00e5ff 100%); color: #fff;">ПІДКИНУТИ 🪙</button>
+                <button id="coinActionBtn" class="btn-primary" onclick="flipCoin()">ПІДКИНУТИ 🪙</button>
             </div>
         </div>
     </div>
@@ -762,7 +821,7 @@
         <h2>👑 Адмін-панель</h2>
 
         <div class="admin-section">
-            <h3>🛠️ Редактор існуючої позиції та смаків</h3>
+            <h3>🛠️ Редактор існуючої позиції та варіантів</h3>
             <label class="admin-label">Оберіть товар</label>
             <select id="adminProductSelect" class="admin-select" onchange="loadSelectedProductIntoEditor()"></select>
 
@@ -772,7 +831,7 @@
                     <input id="editProdName" class="admin-input" type="text">
                 </div>
                 <div>
-                    <label class="admin-label">Виробник</label>
+                    <label class="admin-label">Виробник / Статус</label>
                     <input id="editProdBrand" class="admin-input" type="text">
                 </div>
             </div>
@@ -811,12 +870,12 @@
                 <button type="button" class="admin-btn minus" onclick="deleteSelectedProduct()">Видалити товар</button>
             </div>
 
-            <div class="flavors-title" style="margin-top:10px;">Смаки (0 — перечеркнуто для клієнтів, 1+ — доступно):</div>
+            <div id="adminVariantsTitle" class="flavors-title" style="margin-top:10px;">Смаки:</div>
             <div id="adminFlavorsList"></div>
             <div style="display:flex; gap:6px; margin-top:8px;">
-                <input id="adminNewFlavorName" class="admin-input" style="margin:0; flex:1;" placeholder="Новий смак">
+                <input id="adminNewFlavorName" class="admin-input" style="margin:0; flex:1;" placeholder="Новий варіант">
                 <input id="adminNewFlavorQty" class="stock-qty-input" type="number" min="0" value="3">
-                <button type="button" class="admin-btn" onclick="addFlavorToSelectedProduct()">+ Смак</button>
+                <button type="button" class="admin-btn" onclick="addFlavorToSelectedProduct()">+ Додати</button>
             </div>
             <button type="button" class="btn-primary" style="margin-top:10px; padding:11px; font-size:13px;" onclick="saveCatalogToDB(true)">Зберегти каталог в базу 💾</button>
             <div id="catalogSyncStatus" class="sync-status"></div>
@@ -832,7 +891,7 @@
                     <option value="cartridges">Картриджі</option>
                     <option value="promo">Акції</option>
                 </select>
-                <input id="newProdBrand" class="admin-input" placeholder="Виробник (Chaser)">
+                <input id="newProdBrand" class="admin-input" placeholder="Виробник (для акції можна Акція)">
             </div>
             <div class="admin-grid-2">
                 <input id="newProdVol" class="admin-input" placeholder="Об'єм (30ml або пусто)">
@@ -842,7 +901,7 @@
                 <input id="newProdGold" class="admin-input" type="number" placeholder="Ціна G (необов'язково)">
                 <input id="newProdImg" class="admin-input" placeholder="URL фото">
             </div>
-            <textarea id="newProdFlavors" class="admin-textarea" rows="3" placeholder="Смаки (по одному на рядок):&#10;Blueberry: 3&#10;Mint: 0"></textarea>
+            <textarea id="newProdFlavors" class="admin-textarea" rows="3" placeholder="Варіанти (по одному на рядок):&#10;Blueberry: 3&#10;Mint: 0"></textarea>
             <textarea id="newProdDesc" class="admin-textarea" rows="2" placeholder="Опис товару"></textarea>
             <button type="button" class="btn-primary" style="padding:11px; font-size:13px;" onclick="createNewCatalogProduct()">Додати позицію в магазин 🚀</button>
         </div>
@@ -877,7 +936,7 @@
         <div id="detailPriceWrap" style="display:flex; gap:6px; justify-content:center; margin:10px 0 14px;"></div>
         <p id="detailDesc" class="detail-desc"></p>
         <div id="detailFlavorsSection" class="flavors-section" style="display:none;">
-            <div class="flavors-title">Смаки:</div>
+            <div id="detailFlavorsTitle" class="flavors-title">Смаки:</div>
             <div id="detailFlavorTiles" class="flavor-tiles"></div>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px; max-width:340px; margin:0 auto;">
@@ -889,8 +948,7 @@
     <div class="tab-bar">
         <button class="tab-btn active" onclick="switchTab('shop-tab', this)"><span class="icon">💧</span><span>Магазин</span></button>
         <button class="tab-btn" onclick="switchTab('wheel-tab', this)"><span class="icon">🎡</span><span>Колесо</span></button>
-        <button class="tab-btn" onclick="switchTab('upgrade-tab', this)"><span class="icon">⚡</span><span>Апгрейд</span></button>
-        <button class="tab-btn" onclick="switchTab('games-tab', this)"><span class="icon">🎮</span><span>Ігри</span></button>
+        <button class="tab-btn" onclick="switchTab('games-tab', this)"><span class="icon">🌌</span><span>Ігри</span></button>
         <button class="tab-btn" onclick="switchTab('inventory-tab', this)"><span class="icon">📦</span><span>Інвентар</span></button>
         <button id="adminTabBtn" class="tab-btn" onclick="switchTab('admin-tab', this)" style="display:none;"><span class="icon">👑</span><span>Адмін</span></button>
     </div>
@@ -949,7 +1007,7 @@
             { id: 205, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros 6", price: 1190, goldPrice: 5000, img: "https://hookahcat.com.ua/image/cache/catalog/productphoto/7180/vaporesso-xros-6-cosmic-black-1-600x600.jpg", desc: "30 Вт, екран.", flavors: [{ name: "Cosmic Black", qty: 2 }] },
             { id: 206, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros Pro 2", price: 1270, goldPrice: 5350, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCpxoIVaMdUATqydee8lSf3iMELYKc-Zd9X4H3LYOCkQ&s=10", desc: "30 Вт, екран.", flavors: [{ name: "Black", qty: 1 }] },
 
-            { id: 901, cat: 'promo', brand: 'Chaser', volume: '30ml', name: "🔥 МЕГА АКЦІЯ: 3 банки 30мл", price: 750, goldPrice: 2500, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Комплект з 3 банок по 30 мл за вигідною ціною.", flavors: [{ name: "Мікс на вибір", qty: 3 }] }
+            { id: 901, cat: 'promo', brand: 'Акція', volume: '30ml', name: "💎 МЕГА АКЦІЯ: 3 банки 30мл", price: 750, goldPrice: 2500, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Комплект з 3 банок по 30 мл за вигідною ціною.", flavors: [{ name: "Мікс на вибір", qty: 3 }] }
         ];
 
         let catalogItems = JSON.parse(JSON.stringify(defaultCatalogItems));
@@ -965,6 +1023,20 @@
             el.style.color = color;
         }
 
+        function getVariantLabel(cat) {
+            if (cat === 'pods') return { title: 'Кольори:', cta: 'Обрати колір' };
+            if (cat === 'cartridges') return { title: 'Опір:', cta: 'Обрати опір' };
+            return { title: 'Смаки:', cta: 'Обрати смак' };
+        }
+
+        function getSortedFlavors(flavors) {
+            return (Array.isArray(flavors) ? [...flavors] : []).sort((a, b) => {
+                const aIn = (Number(a.qty) || 0) > 0 ? 1 : 0;
+                const bIn = (Number(b.qty) || 0) > 0 ? 1 : 0;
+                return bIn - aIn;
+            });
+        }
+
         function syncFilterOptionsForCategory() {
             const brandSelect = document.getElementById('brandFilter');
             const volSelect = document.getElementById('volumeFilter');
@@ -974,8 +1046,8 @@
             let brands = [], showVolume = false, volumes = [];
             if (activeCategory === 'liquids') { brands = LIQUID_BRANDS; showVolume = true; volumes = LIQUID_VOLUMES; }
             else if (activeCategory === 'pods' || activeCategory === 'cartridges') { brands = POD_CARTRIDGE_BRANDS; showVolume = false; }
-            else if (activeCategory === 'promo') { brands = [...new Set(catalogItems.filter(i => i.cat === 'promo').map(i => i.brand))].sort(); showVolume = true; volumes = LIQUID_VOLUMES; }
-            else { brands = [...new Set([...LIQUID_BRANDS, ...POD_CARTRIDGE_BRANDS])].sort(); showVolume = true; volumes = LIQUID_VOLUMES; }
+            else if (activeCategory === 'promo') { brands = ['Акція']; showVolume = true; volumes = LIQUID_VOLUMES; }
+            else { brands = [...new Set([...LIQUID_BRANDS, ...POD_CARTRIDGE_BRANDS, 'Акція'])]; showVolume = true; volumes = LIQUID_VOLUMES; }
 
             brandSelect.innerHTML = `<option value="all">Виробник</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join('');
             brandSelect.value = brands.includes(prevBrand) ? prevBrand : 'all';
@@ -1028,11 +1100,12 @@
             const vol = document.getElementById('volumeFilter').value;
 
             const filtered = catalogItems.filter(item => {
+                const displayBrand = item.cat === 'promo' ? 'Акція' : item.brand;
                 if (activeCategory === 'favorites' && !favorites.includes(item.id)) return false;
                 if (activeCategory !== 'all' && activeCategory !== 'favorites' && item.cat !== activeCategory) return false;
-                if (brand !== 'all' && item.brand !== brand) return false;
+                if (brand !== 'all' && displayBrand !== brand) return false;
                 if (vol !== 'all' && item.volume !== vol) return false;
-                if (q && !(`${item.name} ${item.brand} ${item.volume}`.toLowerCase().includes(q))) return false;
+                if (q && !(`${item.name} ${displayBrand} ${item.volume}`.toLowerCase().includes(q))) return false;
                 return true;
             });
 
@@ -1048,22 +1121,22 @@
             filtered.forEach(item => {
                 const isFav = favorites.includes(item.id);
                 const inStock = hasAvailableStock(item);
+                const isPromo = item.cat === 'promo';
+                const displayBrand = isPromo ? 'Акція' : item.brand;
+                const ctaText = inStock ? getVariantLabel(item.cat).cta : 'Немає в наявності';
                 const card = document.createElement('div');
                 card.className = 'catalog-card';
                 card.innerHTML = `
                     <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(${item.id})">${isFav ? '♥' : '♡'}</button>
                     <div class="catalog-img-wrap"><img src="${escapeAttr(item.img)}" alt="${escapeAttr(item.name)}" loading="lazy"></div>
-                    <div class="card-brand">${escapeAttr(item.brand)}</div>
+                    <div class="card-brand ${isPromo ? 'promo-tag' : ''}">${escapeAttr(displayBrand)}</div>
                     <h3 class="card-title">${escapeAttr(item.name)}</h3>
                     ${item.volume ? `<div class="card-meta">${escapeAttr(item.volume)}</div>` : ''}
                     <div class="card-price-row">
                         <span class="uah-badge">${item.price} грн</span>
                         ${item.goldPrice ? `<span class="gold-badge">G ${item.goldPrice}</span>` : ''}
                     </div>
-                    <div class="card-actions">
-                        <button class="btn-add-cart" onclick="openProductDetailById(${item.id})">${inStock ? 'Обрати смак' : 'Немає'}</button>
-                        <button class="btn-more-card" onclick="openProductDetailById(${item.id})">Детальніше</button>
-                    </div>
+                    <button class="btn-card-wide ${inStock ? '' : 'empty'}" onclick="openProductDetailById(${item.id})">${ctaText}</button>
                 `;
                 grid.appendChild(card);
             });
@@ -1075,24 +1148,30 @@
             currentProduct = item;
             selectedFlavorName = null;
 
+            const isPromo = item.cat === 'promo';
+            const displayBrand = isPromo ? 'Акція' : item.brand;
+            const labels = getVariantLabel(item.cat);
+
             document.getElementById('detailImg').src = item.img;
             document.getElementById('detailTitle').textContent = item.name;
             document.getElementById('detailPriceWrap').innerHTML = `
                 <span class="uah-badge">${item.price} грн</span>
                 ${item.goldPrice ? `<span class="gold-badge">G ${item.goldPrice}</span>` : ''}
             `;
-            document.getElementById('detailDesc').textContent = `${item.brand}${item.volume ? ' · ' + item.volume : ''}\n\n${item.desc || ''}`;
+            document.getElementById('detailDesc').textContent = `${displayBrand}${item.volume ? ' · ' + item.volume : ''}\n\n${item.desc || ''}`;
 
             const sec = document.getElementById('detailFlavorsSection');
             const tiles = document.getElementById('detailFlavorTiles');
+            document.getElementById('detailFlavorsTitle').textContent = labels.title;
             tiles.innerHTML = '';
 
-            if (item.flavors && item.flavors.length) {
+            const sortedFlavors = getSortedFlavors(item.flavors);
+            if (sortedFlavors.length) {
                 sec.style.display = 'block';
-                const firstAvailable = item.flavors.find(f => Number(f.qty) > 0);
+                const firstAvailable = sortedFlavors.find(f => Number(f.qty) > 0);
                 if (firstAvailable) selectedFlavorName = firstAvailable.name;
 
-                item.flavors.forEach(f => {
+                sortedFlavors.forEach(f => {
                     const qty = Number(f.qty) || 0;
                     const btn = document.createElement('button');
                     btn.className = 'flavor-tile' + (qty <= 0 ? ' out-of-stock' : (f.name === selectedFlavorName ? ' active' : ''));
@@ -1120,7 +1199,7 @@
 
         function addCurrentProductToCart() {
             if (!currentProduct) return;
-            if (currentProduct.flavors?.length && !selectedFlavorName) return alert("Оберіть смак у наявності");
+            if (currentProduct.flavors?.length && !selectedFlavorName) return alert("Оберіть варіант у наявності");
             const key = `${currentProduct.id}__${selectedFlavorName || ''}`;
             const existing = cart.find(x => x.key === key);
             if (existing) existing.qty += 1;
@@ -1242,7 +1321,7 @@
         function renderAdminPanel() {
             const sel = document.getElementById('adminProductSelect');
             const prev = sel.value;
-            sel.innerHTML = catalogItems.map(i => `<option value="${i.id}">${escapeAttr(i.name)} (${escapeAttr(i.brand)})</option>`).join('');
+            sel.innerHTML = catalogItems.map(i => `<option value="${i.id}">${escapeAttr(i.name)} (${escapeAttr(i.cat === 'promo' ? 'Акція' : i.brand)})</option>`).join('');
             if (prev && catalogItems.some(i => String(i.id) === String(prev))) sel.value = prev;
             loadSelectedProductIntoEditor();
             exportCatalogJson();
@@ -1266,13 +1345,14 @@
             const item = getSelectedAdminProduct();
             if (!item) return;
             document.getElementById('editProdName').value = item.name || '';
-            document.getElementById('editProdBrand').value = item.brand || '';
+            document.getElementById('editProdBrand').value = item.cat === 'promo' ? 'Акція' : (item.brand || '');
             document.getElementById('editProdCat').value = item.cat || 'liquids';
             document.getElementById('editProdVol').value = item.volume || '';
             document.getElementById('editProdPrice').value = item.price || 0;
             document.getElementById('editProdGold').value = item.goldPrice || 0;
             document.getElementById('editProdImg').value = item.img || '';
             document.getElementById('editProdDesc').value = item.desc || '';
+            document.getElementById('adminVariantsTitle').textContent = getVariantLabel(item.cat).title;
             renderAdminFlavorsEditor();
         }
 
@@ -1280,8 +1360,8 @@
             const item = getSelectedAdminProduct();
             if (!item) return;
             item.name = document.getElementById('editProdName').value.trim() || item.name;
-            item.brand = document.getElementById('editProdBrand').value.trim() || item.brand;
             item.cat = document.getElementById('editProdCat').value;
+            item.brand = item.cat === 'promo' ? 'Акція' : (document.getElementById('editProdBrand').value.trim() || item.brand);
             item.volume = document.getElementById('editProdVol').value.trim();
             item.price = parseInt(document.getElementById('editProdPrice').value, 10) || 0;
             item.goldPrice = parseInt(document.getElementById('editProdGold').value, 10) || 0;
@@ -1316,14 +1396,13 @@
                         type="text"
                         class="flavor-name-input ${qty <= 0 ? 'zero-stock' : ''}"
                         value="${escapeAttr(f.name)}"
-                        placeholder="Назва смаку"
                         onchange="renameFlavor(${idx}, this.value)"
                     >
                     <div style="display:flex;align-items:center;gap:4px;">
                         <button type="button" class="admin-btn minus" onclick="stepFlavorQty(${idx},-1)">-</button>
                         <input class="stock-qty-input" type="number" min="0" value="${qty}" onchange="setFlavorQty(${idx},this.value)">
                         <button type="button" class="admin-btn" onclick="stepFlavorQty(${idx},1)">+</button>
-                        <button type="button" class="admin-btn minus" title="Видалити смак" onclick="removeFlavor(${idx})">🗑</button>
+                        <button type="button" class="admin-btn minus" onclick="removeFlavor(${idx})">🗑</button>
                     </div>
                 `;
                 box.appendChild(row);
@@ -1370,7 +1449,7 @@
             const qtyEl = document.getElementById('adminNewFlavorQty');
             const name = (nameEl.value || '').trim();
             const qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
-            if (!name) return alert("Введіть назву смаку");
+            if (!name) return alert("Введіть назву варіанту");
             item.flavors = Array.isArray(item.flavors) ? item.flavors : [];
             item.flavors.push({ name, qty });
             nameEl.value = '';
@@ -1382,7 +1461,7 @@
         window.createNewCatalogProduct = async function() {
             const name = document.getElementById('newProdName').value.trim();
             const cat = document.getElementById('newProdCat').value;
-            const brand = document.getElementById('newProdBrand').value.trim() || 'Інше';
+            const brand = cat === 'promo' ? 'Акція' : (document.getElementById('newProdBrand').value.trim() || 'Інше');
             const volume = document.getElementById('newProdVol').value.trim();
             const price = parseInt(document.getElementById('newProdPrice').value, 10) || 0;
             const goldPrice = parseInt(document.getElementById('newProdGold').value, 10) || 0;
@@ -1472,7 +1551,6 @@
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             if (btn) btn.classList.add('active');
-            if (tabId === 'upgrade-tab') calculateUpgradeChance();
             if (tabId === 'admin-tab') renderAdminPanel();
         }
 
@@ -1537,7 +1615,7 @@
             const ctx = c.getContext('2d'), cx = c.width / 2, cy = c.height / 2, r = 100;
             ctx.clearRect(0, 0, c.width, c.height);
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.lineWidth = 14; ctx.strokeStyle = '#ff5252'; ctx.stroke();
-            if (chance > 0) { ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (chance / 100)); ctx.lineWidth = 14; ctx.strokeStyle = '#00c853'; ctx.stroke(); }
+            if (chance > 0) { ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (chance / 100)); ctx.lineWidth = 14; ctx.strokeStyle = '#00e5ff'; ctx.stroke(); }
             ctx.save(); ctx.translate(cx, cy); ctx.rotate(needleAngle); ctx.beginPath(); ctx.moveTo(0, -r - 16); ctx.lineTo(-6, -r - 2); ctx.lineTo(6, -r - 2); ctx.closePath(); ctx.fillStyle = '#ffd700'; ctx.fill(); ctx.restore();
         }
         function calculateUpgradeChance() {
@@ -1569,7 +1647,20 @@
         }
 
         let selectedCoinSide = 'ct', isCoinFlipping = false, currentCoinAngle = 0;
-        function openGame(g) { document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.getElementById(g === 'crash' ? 'crash-game-tab' : 'coinflip-game-tab').classList.add('active'); if (g === 'crash') { drawCrashGraph(1, false); openCrashRulesModal(); } else openCoinRulesModal(); }
+        function openGame(g) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            if (g === 'upgrade') {
+                document.getElementById('upgrade-game-tab').classList.add('active');
+                calculateUpgradeChance();
+            } else if (g === 'crash') {
+                document.getElementById('crash-game-tab').classList.add('active');
+                drawCrashGraph(1, false);
+                openCrashRulesModal();
+            } else {
+                document.getElementById('coinflip-game-tab').classList.add('active');
+                openCoinRulesModal();
+            }
+        }
         function backToGamesMenu() { if (crashState === 'PLAYING') return alert("Дограйте раунд"); document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.getElementById('games-tab').classList.add('active'); }
         function selectCoinSide(s) { selectedCoinSide = s; document.getElementById('sideCtBtn').className = 'side-btn' + (s === 'ct' ? ' selected-ct' : ''); document.getElementById('sideTBtn').className = 'side-btn' + (s === 't' ? ' selected-t' : ''); }
         function setCoinBet(v) { document.getElementById('coinBetInput').value = v; }
@@ -1601,14 +1692,14 @@
                     if (crashState !== 'PLAYING') return;
                     const el = (now - crashStart) / 1000;
                     crashMultiplier = 1 + el * 0.35 + Math.pow(el * 0.45, 2);
-                    if (crashMultiplier >= crashTarget) { crashState = 'CRASHED'; multEl.textContent = crashTarget.toFixed(2) + 'x'; multEl.style.color = '#ff5252'; document.getElementById('crashStatus').textContent = `💥 КРАШ на ${crashTarget.toFixed(2)}x`; drawCrashGraph(crashTarget, true); btn.textContent = 'Зробити ставку 🚀'; btn.style.background = ''; btn.style.color = '#1a1200'; return; }
+                    if (crashMultiplier >= crashTarget) { crashState = 'CRASHED'; multEl.textContent = crashTarget.toFixed(2) + 'x'; multEl.style.color = '#ff5252'; document.getElementById('crashStatus').textContent = `💥 КРАШ на ${crashTarget.toFixed(2)}x`; drawCrashGraph(crashTarget, true); btn.textContent = 'Зробити ставку ☄️'; btn.style.background = ''; btn.style.color = '#fff'; return; }
                     multEl.textContent = crashMultiplier.toFixed(2) + 'x'; multEl.style.color = '#00e5ff'; drawCrashGraph(crashMultiplier, false); crashAnimId = requestAnimationFrame(tick);
                 }
                 crashAnimId = requestAnimationFrame(tick);
             } else {
                 cancelAnimationFrame(crashAnimId); crashState = 'CASHED';
                 const win = Math.floor(crashBet * crashMultiplier); userGold += win; updateUIState(); syncUserToDB();
-                document.getElementById('crashStatus').textContent = `✅ Забрано +${win} G`; btn.textContent = 'Зробити ставку 🚀'; btn.style.background = ''; btn.style.color = '#1a1200';
+                document.getElementById('crashStatus').textContent = `✅ Забрано +${win} G`; btn.textContent = 'Зробити ставку ☄️'; btn.style.background = ''; btn.style.color = '#fff';
             }
         }
 
