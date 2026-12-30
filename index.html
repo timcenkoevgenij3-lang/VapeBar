@@ -185,6 +185,75 @@
             text-align: left;
             position: relative;
             box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+            overflow: hidden;
+        }
+
+        /* НОВОРІЧНИЙ АКЦІЙНИЙ ДИЗАЙН */
+        .catalog-card.christmas-promo {
+            background: linear-gradient(160deg, rgba(66, 12, 26, 0.94) 0%, rgba(28, 13, 38, 0.96) 55%, rgba(12, 42, 34, 0.94) 100%);
+            border: 1.5px solid rgba(255, 215, 0, 0.72);
+            box-shadow: 0 0 22px rgba(255, 72, 92, 0.32), 0 0 14px rgba(255, 215, 0, 0.22);
+        }
+        .catalog-card.christmas-promo::before {
+            content: "❄️  ✨  ❄️  ✨  ❄️";
+            position: absolute;
+            top: 3px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 9px;
+            letter-spacing: 3px;
+            opacity: 0.75;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .xmas-img-frame {
+            position: relative;
+            border: 1.5px solid rgba(255, 215, 0, 0.65);
+            box-shadow: inset 0 0 16px rgba(255, 215, 0, 0.25);
+        }
+        .xmas-photo-overlay {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(135, 10, 28, 0.92) 55%, rgba(92, 6, 18, 0.98) 100%);
+            padding: 16px 6px 6px 6px;
+            text-align: center;
+            z-index: 2;
+        }
+        .xmas-photo-overlay .xmas-badge-top {
+            font-size: 9px;
+            font-weight: 900;
+            color: #ffe082;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+        }
+        .xmas-photo-overlay .xmas-badge-price {
+            font-size: 11px;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+        }
+        .xmas-caption {
+            font-size: 10px;
+            font-weight: 800;
+            color: #ffe082;
+            background: rgba(213, 0, 0, 0.28);
+            border: 1px dashed rgba(255, 215, 0, 0.55);
+            border-radius: 8px;
+            padding: 4px 6px;
+            margin-bottom: 7px;
+            text-align: center;
+            line-height: 1.25;
+        }
+        .old-price-strike {
+            font-size: 11px;
+            color: #ff8a80;
+            text-decoration: line-through;
+            font-weight: 700;
+            opacity: 0.9;
         }
 
         .fav-btn {
@@ -213,11 +282,12 @@
             background: #0b0713;
             overflow: hidden;
             margin-bottom: 10px;
+            position: relative;
         }
         .catalog-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
 
         .card-brand { font-size: 11px; color: var(--text-muted); font-weight: 700; margin-bottom: 2px; }
-        .card-brand.promo-tag { color: #ff80ab; }
+        .card-brand.promo-tag { color: #ffd54f; }
         .card-title {
             font-size: 14px;
             font-weight: 800;
@@ -241,6 +311,11 @@
             font-size: 12px;
             font-weight: 800;
         }
+        .uah-badge.xmas-uah {
+            background: rgba(255, 215, 0, 0.18);
+            border-color: rgba(255, 215, 0, 0.7);
+            color: #ffe082;
+        }
         .gold-badge {
             background: rgba(255, 193, 7, 0.15);
             border: 1px solid rgba(255, 215, 0, 0.48);
@@ -263,6 +338,11 @@
             cursor: pointer;
             box-shadow: 0 4px 16px rgba(79, 70, 229, 0.35);
             transition: transform 0.12s ease, box-shadow 0.15s ease;
+        }
+        .btn-card-wide.xmas-btn {
+            background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 50%, #1b5e20 130%);
+            border-color: rgba(255, 215, 0, 0.65);
+            box-shadow: 0 4px 16px rgba(211, 47, 47, 0.45);
         }
         .btn-card-wide:active { transform: scale(0.97); }
         .btn-card-wide.empty {
@@ -398,7 +478,6 @@
         }
         .game-tile .desc { font-size: 12px; color: #b9c4eb; }
 
-        /* ФІКСОВАНА ШИРОКА СИНЯ КНОПКА ІНВЕНТАРЮ У ВКЛАДЦІ ІГРИ */
         .games-inventory-sticky {
             position: fixed;
             left: 50%;
@@ -430,7 +509,6 @@
         }
         .btn-inventory-blue-wide:active { transform: scale(0.98); }
 
-        /* АДМІНКА & ПІДСУМОК НАЯВНОСТІ */
         .balance-card, .upgrader-container, .crash-container, .coinflip-container,
         .admin-user-card, .add-user-box, .win-card, .inventory-item, .result-box, .modal-box {
             background: var(--card-bg);
@@ -658,7 +736,6 @@
 
     <button id="cartFab" class="cart-fab" onclick="openCartModal()">🛒 Кошик (<span id="cartCount">0</span>)</button>
 
-    <!-- ФІКСОВАНА КНОПКА ІНВЕНТАРЮ У ВКЛАДЦІ ІГРИ -->
     <div id="gamesInventorySticky" class="games-inventory-sticky">
         <button class="btn-inventory-blue-wide" onclick="openInventoryFromGames()">
             <span>📦</span>
@@ -887,7 +964,7 @@
         </div>
     </div>
 
-    <!-- ІНВЕНТАР (ВІДКРИВАЄТЬСЯ З ІГРОВОЇ ЗОНИ) -->
+    <!-- ІНВЕНТАР -->
     <div id="inventory-tab" class="tab-content">
         <div class="products-header">
             <button class="back-btn" onclick="backToGamesMenu()">←</button>
@@ -901,7 +978,6 @@
     <div id="admin-tab" class="tab-content">
         <h2>👑 Адмін-панель</h2>
 
-        <!-- ЗАГАЛЬНА НАЯВНІСТЬ ПО ВСІХ ПОЗИЦІЯХ -->
         <div class="admin-section">
             <h3>📊 Загальна наявність (всі позиції)</h3>
             <div id="adminStockSummaryList" class="stock-summary-list"></div>
@@ -1024,7 +1100,7 @@
         <button class="detail-close" onclick="closeProductDetail()">×</button>
         <img id="detailImg" class="detail-img" src="" alt="">
         <h2 id="detailTitle"></h2>
-        <div id="detailPriceWrap" style="display:flex; gap:6px; justify-content:center; margin:10px 0 14px;"></div>
+        <div id="detailPriceWrap" style="display:flex; gap:6px; justify-content:center; align-items:center; margin:10px 0 14px;"></div>
         <p id="detailDesc" class="detail-desc"></p>
         <div id="detailFlavorsSection" class="flavors-section" style="display:none;">
             <div id="detailFlavorsTitle" class="flavors-title">Смаки:</div>
@@ -1064,16 +1140,12 @@
         let favorites = JSON.parse(localStorage.getItem('vapebar_favs') || '[]');
         let cart = [];
 
-        const LIQUID_BRANDS = ['Blizz', 'Chaser', 'Flavorlab', 'Hype', 'Lucky', 'Monarch', 'Octobar'];
-        const POD_CARTRIDGE_BRANDS = ['GeekVape', 'Lost Vape', 'OXVA', 'Vaporesso', 'Voopoo'];
-        const LIQUID_VOLUMES = ['10ml', '15ml', '30ml'];
-
         const defaultCatalogItems = [
-            { id: 1, cat: 'liquids', brand: 'Chaser', volume: '10ml', name: "Chaser 10ml", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuR9NdbxBu7saLLUgnzP8yEsU1t1ANLJXLTOQc50rpmA&s=10", desc: "Класична лінійка, класичні смаки. 10 мл ідеально для тесту.", flavors: [{ name: "Mint", qty: 3 }, { name: "Berry", qty: 2 }] },
-            { id: 2, cat: 'liquids', brand: 'Chaser', volume: '30ml', name: "Chaser Black 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Лінійка змішаних смаків для незвичайних поєднань.", flavors: [{ name: "Blueberry Blackcurrant 🫐", qty: 3 }, { name: "Green tea", qty: 0 }, { name: "Raspberry", qty: 2 }, { name: "Summer tea", qty: 1 }, { name: "Peach gooseberry", qty: 0 }] },
-            { id: 3, cat: 'liquids', brand: 'Chaser', volume: '30ml', name: "Chaser Nova 30ml", price: 260, goldPrice: 1000, img: "https://bambuk.org/content/uploads/images/catalog/chaser/chaser-nova/chaser-nova.jpg", desc: "Бюджетна лінійка з хорошою якістю.", flavors: [{ name: "Lemon", qty: 2 }, { name: "Cola", qty: 0 }] },
-            { id: 4, cat: 'liquids', brand: 'Chaser', volume: '30ml', name: "Chaser For Pods 30ml", price: 280, goldPrice: 1100, img: "https://drsmoke.org/image/cache/catalog/salt30ml/chaser-for-pods/nabor/new/grape-900x1200.jpg", desc: "Спеціально для под-систем.", flavors: [{ name: "Grape", qty: 4 }, { name: "Ice Mint", qty: 1 }] },
-            { id: 5, cat: 'liquids', brand: 'Chaser', volume: '30ml', name: "Chaser Beat 30ml", price: 300, goldPrice: 1200, img: "https://drsmoke.org/image/cache/catalog/salt30ml/chaser-for-pods/nabor/new/grape-900x1200.jpg", desc: "Лімітована серія.", flavors: [{ name: "Energy", qty: 2 }, { name: "Cherry", qty: 0 }] },
+            { id: 1, cat: 'liquids', brand: 'Chaser Lab', volume: '10ml', name: "Chaser 10ml", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuR9NdbxBu7saLLUgnzP8yEsU1t1ANLJXLTOQc50rpmA&s=10", desc: "Класична лінійка, класичні смаки. 10 мл ідеально для тесту.", flavors: [{ name: "Mint", qty: 3 }, { name: "Berry", qty: 2 }] },
+            { id: 2, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser Black 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Лінійка змішаних смаків для незвичайних поєднань.", flavors: [{ name: "Blueberry Blackcurrant 🫐", qty: 3 }, { name: "Green tea", qty: 0 }, { name: "Raspberry", qty: 2 }, { name: "Summer tea", qty: 1 }, { name: "Peach gooseberry", qty: 0 }] },
+            { id: 3, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser Nova 30ml", price: 260, goldPrice: 1000, img: "https://bambuk.org/content/uploads/images/catalog/chaser/chaser-nova/chaser-nova.jpg", desc: "Бюджетна лінійка з хорошою якістю.", flavors: [{ name: "Lemon", qty: 2 }, { name: "Cola", qty: 0 }] },
+            { id: 4, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser For Pods 30ml", price: 280, goldPrice: 1100, img: "https://drsmoke.org/image/cache/catalog/salt30ml/chaser-for-pods/nabor/new/grape-900x1200.jpg", desc: "Спеціально для под-систем.", flavors: [{ name: "Grape", qty: 4 }, { name: "Ice Mint", qty: 1 }] },
+            { id: 5, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser Beat 30ml", price: 300, goldPrice: 1200, img: "https://drsmoke.org/image/cache/catalog/salt30ml/chaser-for-pods/nabor/new/grape-900x1200.jpg", desc: "Лімітована серія.", flavors: [{ name: "Energy", qty: 2 }, { name: "Cherry", qty: 0 }] },
             { id: 6, cat: 'liquids', brand: 'Hype', volume: '30ml', name: "Hype 30ml", price: 270, goldPrice: 1050, img: "https://dartvaper.org.ua/files/products/nabor-hype-30-ml.600x600.jpg", desc: "Якісна рідина на кожен день.", flavors: [{ name: "Mango", qty: 3 }, { name: "Kiwi", qty: 2 }] },
             { id: 7, cat: 'liquids', brand: 'Octobar', volume: '30ml', name: "Octobar 30ml", price: 270, goldPrice: 1050, img: "https://hookahcat.com.ua/image/cache/catalog/productphoto/3681/nabor-octobar-lush-ice-2-600x600.jpg", desc: "Насичена рідина на кожен день.", flavors: [{ name: "Lush Ice", qty: 3 }, { name: "Strawberry", qty: 1 }] },
             { id: 8, cat: 'liquids', brand: 'Monarch', volume: '30ml', name: "Monarch 30ml", price: 260, goldPrice: 1000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1ojZeUE9EC4xTN8t1pMpR7vqMheCFZYIP66Se7ajBoA&s", desc: "Бюджетно та смачно.", flavors: [{ name: "Peach", qty: 2 }, { name: "Lime", qty: 0 }] },
@@ -1106,6 +1178,24 @@
             return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
+        function isChristmasPromoItem(item) {
+            return !!(item && (item.promoTheme === 'christmas' || /christmas/i.test(item.name || '')));
+        }
+
+        // Автоматично застосовує новорічну акцію до Christmas 30ml (навіть якщо вона вже в базі)
+        function applyAutoChristmasPromo(items) {
+            if (!Array.isArray(items)) return;
+            items.forEach(item => {
+                if (/christmas/i.test(item.name || '')) {
+                    item.cat = 'promo';
+                    if (!item.oldPrice) item.oldPrice = 260;
+                    item.price = 200;
+                    item.promoTheme = 'christmas';
+                    item.promoLabel = 'НОВОРІЧНА АКЦІЯ ЦІНА 200ГРН за 30мл';
+                }
+            });
+        }
+
         function setSyncStatus(text, color = '#a69ec2') {
             const el = document.getElementById('catalogSyncStatus');
             if (!el) return;
@@ -1127,25 +1217,38 @@
             });
         }
 
+        // ДИНАМІЧНІ ФІЛЬТРИ ВИРОБНИКІВ ТА ОБ'ЄМІВ ПРЯМО З КАТАЛОГУ
         function syncFilterOptionsForCategory() {
             const brandSelect = document.getElementById('brandFilter');
             const volSelect = document.getElementById('volumeFilter');
             const filtersRow = document.getElementById('filtersRow');
             const prevBrand = brandSelect.value, prevVol = volSelect.value;
 
-            let brands = [], showVolume = false, volumes = [];
-            if (activeCategory === 'liquids') { brands = LIQUID_BRANDS; showVolume = true; volumes = LIQUID_VOLUMES; }
-            else if (activeCategory === 'pods' || activeCategory === 'cartridges') { brands = POD_CARTRIDGE_BRANDS; showVolume = false; }
-            else if (activeCategory === 'promo') { brands = ['Акція']; showVolume = true; volumes = LIQUID_VOLUMES; }
-            else { brands = [...new Set([...LIQUID_BRANDS, ...POD_CARTRIDGE_BRANDS, 'Акція'])]; showVolume = true; volumes = LIQUID_VOLUMES; }
+            const scopedItems = catalogItems.filter(item => {
+                if (activeCategory === 'favorites') return favorites.includes(item.id);
+                if (activeCategory === 'all') return true;
+                return item.cat === activeCategory;
+            });
 
-            brandSelect.innerHTML = `<option value="all">Виробник</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join('');
+            const brandSet = new Set();
+            const volSet = new Set();
+            scopedItems.forEach(item => {
+                const displayBrand = (item.cat === 'promo' ? 'Акція' : (item.brand || '')).trim();
+                if (displayBrand) brandSet.add(displayBrand);
+                const vol = (item.volume || '').trim();
+                if (vol) volSet.add(vol);
+            });
+
+            const brands = [...brandSet].sort((a, b) => a.localeCompare(b, 'uk'));
+            const volumes = [...volSet].sort((a, b) => a.localeCompare(b, 'uk', { numeric: true }));
+
+            brandSelect.innerHTML = `<option value="all">Виробник</option>` + brands.map(b => `<option value="${escapeAttr(b)}">${escapeAttr(b)}</option>`).join('');
             brandSelect.value = brands.includes(prevBrand) ? prevBrand : 'all';
 
-            if (showVolume) {
+            if (volumes.length > 0 && activeCategory !== 'pods' && activeCategory !== 'cartridges') {
                 volSelect.style.display = '';
                 filtersRow.style.gridTemplateColumns = '1fr 1fr';
-                volSelect.innerHTML = `<option value="all">Об'єм</option>` + volumes.map(v => `<option value="${v}">${v}</option>`).join('');
+                volSelect.innerHTML = `<option value="all">Об'єм</option>` + volumes.map(v => `<option value="${escapeAttr(v)}">${escapeAttr(v)}</option>`).join('');
                 volSelect.value = volumes.includes(prevVol) ? prevVol : 'all';
             } else {
                 volSelect.value = 'all';
@@ -1190,12 +1293,12 @@
             const vol = document.getElementById('volumeFilter').value;
 
             const filtered = catalogItems.filter(item => {
-                const displayBrand = item.cat === 'promo' ? 'Акція' : item.brand;
+                const displayBrand = (item.cat === 'promo' ? 'Акція' : (item.brand || '')).trim();
                 if (activeCategory === 'favorites' && !favorites.includes(item.id)) return false;
                 if (activeCategory !== 'all' && activeCategory !== 'favorites' && item.cat !== activeCategory) return false;
                 if (brand !== 'all' && displayBrand !== brand) return false;
-                if (vol !== 'all' && item.volume !== vol) return false;
-                if (q && !(`${item.name} ${displayBrand} ${item.volume}`.toLowerCase().includes(q))) return false;
+                if (vol !== 'all' && (item.volume || '').trim() !== vol) return false;
+                if (q && !(`${item.name} ${displayBrand} ${item.volume} ${item.promoLabel || ''}`.toLowerCase().includes(q))) return false;
                 return true;
             });
 
@@ -1212,21 +1315,32 @@
                 const isFav = favorites.includes(item.id);
                 const inStock = hasAvailableStock(item);
                 const isPromo = item.cat === 'promo';
-                const displayBrand = isPromo ? 'Акція' : item.brand;
+                const isXmas = isChristmasPromoItem(item);
+                const displayBrand = isXmas ? '🎄 Новорічна акція' : (isPromo ? 'Акція' : item.brand);
                 const ctaText = inStock ? getVariantLabel(item.cat).cta : 'Немає в наявності';
+
                 const card = document.createElement('div');
-                card.className = 'catalog-card';
+                card.className = 'catalog-card' + (isXmas ? ' christmas-promo' : '');
                 card.innerHTML = `
                     <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(${item.id})">${isFav ? '♥' : '♡'}</button>
-                    <div class="catalog-img-wrap"><img src="${escapeAttr(item.img)}" alt="${escapeAttr(item.name)}" loading="lazy"></div>
+                    <div class="catalog-img-wrap ${isXmas ? 'xmas-img-frame' : ''}">
+                        <img src="${escapeAttr(item.img)}" alt="${escapeAttr(item.name)}" loading="lazy">
+                        ${isXmas ? `
+                            <div class="xmas-photo-overlay">
+                                <div class="xmas-badge-top">🎄 НОВОРІЧНА АКЦІЯ</div>
+                                <div class="xmas-badge-price">200 ГРН за 30мл</div>
+                            </div>
+                        ` : ''}
+                    </div>
                     <div class="card-brand ${isPromo ? 'promo-tag' : ''}">${escapeAttr(displayBrand)}</div>
                     <h3 class="card-title">${escapeAttr(item.name)}</h3>
-                    ${item.volume ? `<div class="card-meta">${escapeAttr(item.volume)}</div>` : ''}
+                    ${isXmas ? `<div class="xmas-caption">🎅 НОВОРІЧНА АКЦІЯ<br>ЦІНА 200ГРН за 30мл</div>` : (item.volume ? `<div class="card-meta">${escapeAttr(item.volume)}</div>` : '')}
                     <div class="card-price-row">
-                        <span class="uah-badge">${item.price} грн</span>
+                        ${item.oldPrice ? `<span class="old-price-strike">${item.oldPrice} грн</span>` : ''}
+                        <span class="uah-badge ${isXmas ? 'xmas-uah' : ''}">${item.price} грн</span>
                         ${item.goldPrice ? `<span class="gold-badge">G ${item.goldPrice}</span>` : ''}
                     </div>
-                    <button class="btn-card-wide ${inStock ? '' : 'empty'}" onclick="openProductDetailById(${item.id})">${ctaText}</button>
+                    <button class="btn-card-wide ${isXmas ? 'xmas-btn' : ''} ${inStock ? '' : 'empty'}" onclick="openProductDetailById(${item.id})">${ctaText}</button>
                 `;
                 grid.appendChild(card);
             });
@@ -1239,14 +1353,16 @@
             selectedFlavorName = null;
 
             const isPromo = item.cat === 'promo';
-            const displayBrand = isPromo ? 'Акція' : item.brand;
+            const isXmas = isChristmasPromoItem(item);
+            const displayBrand = isXmas ? '🎄 НОВОРІЧНА АКЦІЯ ЦІНА 200ГРН за 30мл' : (isPromo ? 'Акція' : item.brand);
             const labels = getVariantLabel(item.cat);
 
             document.getElementById('detailImg').src = item.img;
             document.getElementById('detailTitle').textContent = item.name;
             document.getElementById('detailPriceWrap').innerHTML = `
-                <span class="uah-badge">${item.price} грн</span>
-                ${item.goldPrice ? `<span class="gold-badge">G ${item.goldPrice}</span>` : ''}
+                ${item.oldPrice ? `<span class="old-price-strike" style="font-size:14px;">${item.oldPrice} грн</span>` : ''}
+                <span class="uah-badge ${isXmas ? 'xmas-uah' : ''}" style="font-size:15px;">${item.price} грн</span>
+                ${item.goldPrice ? `<span class="gold-badge" style="font-size:13px;">G ${item.goldPrice}</span>` : ''}
             `;
             document.getElementById('detailDesc').textContent = `${displayBrand}${item.volume ? ' · ' + item.volume : ''}\n\n${item.desc || ''}`;
 
@@ -1382,6 +1498,7 @@
         async function initApp() {
             const db = await loadDatabase();
             if (Array.isArray(db.catalog) && db.catalog.length) catalogItems = db.catalog;
+            applyAutoChristmasPromo(catalogItems);
             syncFilterOptionsForCategory();
             renderCatalog();
 
@@ -1402,7 +1519,6 @@
         }
         initApp();
 
-        // ПІДРАХУНОК ЗАГАЛЬНОЇ НАЯВНОСТІ В АДМІНЦІ
         function renderAdminStockSummary() {
             const listEl = document.getElementById('adminStockSummaryList');
             const totalEl = document.getElementById('adminStockGrandTotal');
@@ -1428,7 +1544,6 @@
             totalEl.textContent = `${grandTotal} шт.`;
         }
 
-        // АДМІН-ПАНЕЛЬ
         function getSelectedAdminProduct() {
             const sel = document.getElementById('adminProductSelect');
             const rawId = sel ? sel.value : '';
@@ -1486,6 +1601,8 @@
             item.img = document.getElementById('editProdImg').value.trim() || item.img;
             item.desc = document.getElementById('editProdDesc').value.trim();
             await saveCatalogToDB(true);
+            syncFilterOptionsForCategory();
+            renderCatalog();
             renderAdminPanel();
         };
 
@@ -1495,6 +1612,8 @@
             if (!confirm(`Видалити "${item.name}"?`)) return;
             catalogItems = catalogItems.filter(i => String(i.id) !== String(item.id));
             await saveCatalogToDB(true);
+            syncFilterOptionsForCategory();
+            renderCatalog();
             renderAdminPanel();
         };
 
@@ -1603,6 +1722,7 @@
 
             const newItem = { id: Date.now(), cat, brand, volume, name, price, goldPrice, img, desc, flavors };
             catalogItems.unshift(newItem);
+            applyAutoChristmasPromo(catalogItems);
             await saveCatalogToDB(true);
 
             document.getElementById('newProdName').value = '';
@@ -1619,6 +1739,7 @@
             db.catalog = catalogItems;
             const ok = await saveDatabase(db);
             exportCatalogJson();
+            syncFilterOptionsForCategory();
             renderCatalog();
             renderAdminStockSummary();
             if (ok) {
@@ -1638,6 +1759,7 @@
                 const parsed = JSON.parse(document.getElementById('catalogJsonBox').value);
                 if (!Array.isArray(parsed)) throw new Error();
                 catalogItems = parsed;
+                applyAutoChristmasPromo(catalogItems);
                 await saveCatalogToDB(true);
                 syncFilterOptionsForCategory();
                 renderCatalog();
