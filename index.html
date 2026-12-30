@@ -425,7 +425,6 @@
             cursor: pointer;
         }
 
-        /* ІГРОВА ЗОНА */
         .games-bento-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -463,10 +462,7 @@
             border: 1px solid rgba(56, 189, 248, 0.55);
             box-shadow: 0 14px 34px rgba(59, 130, 246, 0.28), inset 0 0 22px rgba(139, 92, 246, 0.2);
         }
-        .game-tile .glyph {
-            font-size: 32px;
-            filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55));
-        }
+        .game-tile .glyph { font-size: 32px; filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55)); }
         .game-tile.featured-wide .glyph { font-size: 40px; }
         .game-tile .title { font-size: 16px; font-weight: 900; letter-spacing: 0.4px; }
         .game-tile.featured-wide .title {
@@ -514,7 +510,6 @@
             border: 1px solid var(--card-border);
         }
 
-        /* ОХАЙНІ ПІДВКЛАДКИ АДМІНКИ */
         .admin-subtabs {
             display: flex;
             gap: 6px;
@@ -663,10 +658,7 @@
             font-weight: 900;
             color: #fff;
         }
-        .stock-summary-total span:last-child {
-            color: var(--gold);
-            font-size: 16px;
-        }
+        .stock-summary-total span:last-child { color: var(--gold); font-size: 16px; }
 
         .balance-card {
             border-radius: 16px;
@@ -764,10 +756,162 @@
         .detail-img { width: 100%; max-width: 300px; height: 240px; object-fit: cover; border-radius: 18px; margin: 24px auto 16px; display: block; }
         .detail-desc { color: var(--text-muted); font-size: 14px; line-height: 1.55; max-width: 380px; margin: 0 auto 14px; text-align: left; white-space: pre-line; }
 
-        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; background: rgba(13, 8, 22, 0.96); backdrop-filter: blur(14px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--card-border); z-index: 120; }
-        .tab-btn { background: none; border: none; color: var(--text-muted); font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 8px; }
-        .tab-btn span.icon { font-size: 20px; }
-        .tab-btn.active { color: #7ce8ff; font-weight: 700; }
+        /* НИЖНІЙ БАР ТА АНІМОВАНІ КНОПКИ */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 74px;
+            background: rgba(13, 8, 22, 0.96);
+            backdrop-filter: blur(14px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid var(--card-border);
+            z-index: 120;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        .tab-btn {
+            position: relative;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 8px;
+            min-width: 64px;
+            transition: color 0.2s ease;
+        }
+
+        .tab-btn.active {
+            color: #7ce8ff;
+            font-weight: 700;
+        }
+
+        .nav-icon-stage {
+            position: relative;
+            width: 34px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            overflow: visible;
+        }
+
+        .nav-icon-img {
+            width: 26px;
+            height: 26px;
+            object-fit: contain;
+            display: block;
+            border-radius: 6px;
+            transition: transform 0.22s ease, filter 0.22s ease;
+        }
+
+        /* Картинка SHOP зі світлим фоном: інтеграція у темний неон */
+        .shop-icon-img {
+            mix-blend-mode: screen;
+            filter: contrast(1.25) saturate(1.15) drop-shadow(0 0 6px rgba(124, 232, 255, 0.35));
+        }
+
+        /* Циклічне підпригування магазину */
+        .tab-btn.shop-btn .shop-icon-img {
+            animation: shopBounce 1.55s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+            transform-origin: bottom center;
+        }
+
+        /* Палички вітру при приземленні */
+        .tab-btn.shop-btn .nav-icon-stage::before,
+        .tab-btn.shop-btn .nav-icon-stage::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            height: 2.2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, #7ce8ff, #ffffff);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .tab-btn.shop-btn .nav-icon-stage::before {
+            left: -4px;
+            width: 11px;
+            transform: translateX(4px) scaleX(0.3);
+            animation: windLeft 1.55s ease-out infinite;
+        }
+
+        .tab-btn.shop-btn .nav-icon-stage::after {
+            right: -4px;
+            width: 11px;
+            background: linear-gradient(270deg, transparent, #b388ff, #7ce8ff);
+            transform: translateX(-4px) scaleX(0.3);
+            animation: windRight 1.55s ease-out infinite;
+        }
+
+        @keyframes shopBounce {
+            0%, 100% { transform: translateY(0) scaleX(1.12) scaleY(0.86); }
+            18% { transform: translateY(-7px) scaleX(0.95) scaleY(1.06); }
+            42% { transform: translateY(-10px) scaleX(0.97) scaleY(1.03); }
+            68% { transform: translateY(0) scaleX(1.14) scaleY(0.84); }
+            84% { transform: translateY(-2.5px) scaleX(1.02) scaleY(0.98); }
+        }
+
+        @keyframes windLeft {
+            0%, 58% { opacity: 0; transform: translateX(6px) scaleX(0.25); }
+            72% { opacity: 0.95; transform: translateX(-2px) scaleX(1); }
+            96%, 100% { opacity: 0; transform: translateX(-9px) scaleX(0.4); }
+        }
+
+        @keyframes windRight {
+            0%, 58% { opacity: 0; transform: translateX(-6px) scaleX(0.25); }
+            72% { opacity: 0.95; transform: translateX(2px) scaleX(1); }
+            96%, 100% { opacity: 0; transform: translateX(9px) scaleX(0.4); }
+        }
+
+        /* Векторні анімовані іконки для інших вкладок */
+        .nav-svg {
+            width: 24px;
+            height: 24px;
+            overflow: visible;
+        }
+
+        .tab-btn.active .nav-svg {
+            filter: drop-shadow(0 0 8px rgba(124, 232, 255, 0.7));
+        }
+
+        .wheel-spin-svg {
+            animation: wheelIdleSpin 7s linear infinite;
+            transform-origin: center;
+        }
+        .tab-btn.active .wheel-spin-svg {
+            animation-duration: 3.2s;
+        }
+        @keyframes wheelIdleSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .games-spark-svg {
+            animation: gamesPulse 2s ease-in-out infinite;
+            transform-origin: center;
+        }
+        @keyframes gamesPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+
+        .crown-float-svg {
+            animation: crownBob 2.2s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        @keyframes crownBob {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-2.5px) rotate(-4deg); }
+        }
 
         .btn-chars { background: rgba(0,229,255,0.14); color: var(--blue); border: 1px solid rgba(0,229,255,0.45); padding: 7px 11px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
         .products-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; text-align: left; }
@@ -789,11 +933,10 @@
         </div>
     </div>
 
-    <button id="cartFab" class="cart-fab" onclick="openCartModal()">🛒 Кошик (<span id="cartCount">0</span>)</button>
+    <button id="cartFab" class="cart-fab" onclick="openCartModal()">Кошик (<span id="cartCount">0</span>)</button>
 
     <div id="gamesInventorySticky" class="games-inventory-sticky">
         <button class="btn-inventory-blue-wide" onclick="openInventoryFromGames()">
-            <span>📦</span>
             <span>ІНВЕНТАР</span>
             <span id="gamesInvCountBadge">(0)</span>
         </button>
@@ -802,11 +945,11 @@
     <!-- МОДАЛКИ -->
     <div id="cartModal" class="modal-overlay">
         <div class="modal-box">
-            <h3>🛒 Ваш кошик</h3>
+            <h3>Ваш кошик</h3>
             <div id="cartItemsList"></div>
             <div id="cartSummary" class="modal-calc-info">Разом: 0 грн</div>
             <div style="display: flex; gap: 8px;">
-                <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="checkoutCart()">Оформити 🚀</button>
+                <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="checkoutCart()">Оформити</button>
                 <button class="btn-primary" style="background: rgba(255,255,255,0.12); color: #fff; padding: 11px; font-size: 13px;" onclick="closeCartModal()">Закрити</button>
             </div>
         </div>
@@ -814,12 +957,12 @@
 
     <div id="addGoldModal" class="modal-overlay">
         <div class="modal-box">
-            <h3>🪙 Купити голду</h3>
+            <h3>Купити голду</h3>
             <p style="color: var(--text-muted); font-size: 13px;">Курс: <b>100 G = 38 грн</b></p>
             <input type="number" id="buyGoldInput" value="500" min="50" step="50" oninput="calcBuyGoldPrice()">
             <div id="calcBuyResult" class="modal-calc-info">До сплати: 190 грн</div>
             <div style="display: flex; gap: 8px;">
-                <button class="btn-primary" style="padding: 10px; font-size: 13px;" onclick="submitBuyGold()">Купити 🚀</button>
+                <button class="btn-primary" style="padding: 10px; font-size: 13px;" onclick="submitBuyGold()">Купити</button>
                 <button class="btn-primary" style="background: rgba(255,255,255,0.12); color: #fff; padding: 10px; font-size: 13px;" onclick="closeAddGoldModal()">Скасувати</button>
             </div>
         </div>
@@ -827,12 +970,12 @@
 
     <div id="sellGoldModal" class="modal-overlay">
         <div class="modal-box">
-            <h3>💸 Продати голду</h3>
+            <h3>Продати голду</h3>
             <p style="color: var(--text-muted); font-size: 13px;">Курс: <b>100 G = 22 грн</b></p>
             <input type="number" id="sellGoldInput" value="500" min="50" step="50" oninput="calcSellGoldPrice()">
             <div id="calcSellResult" class="modal-calc-info">Ви отримаєте: 110 грн</div>
             <div style="display: flex; gap: 8px;">
-                <button class="btn-primary" style="background: var(--danger); color: #fff; padding: 10px; font-size: 13px;" onclick="submitSellGold()">Продати 🤝</button>
+                <button class="btn-primary" style="background: var(--danger); color: #fff; padding: 10px; font-size: 13px;" onclick="submitSellGold()">Продати</button>
                 <button class="btn-primary" style="background: rgba(255,255,255,0.12); color: #fff; padding: 10px; font-size: 13px;" onclick="closeSellGoldModal()">Скасувати</button>
             </div>
         </div>
@@ -840,17 +983,17 @@
 
     <div id="crashRulesModal" class="modal-overlay">
         <div class="modal-box">
-            <h3>☄️ Правила гри КРАШ</h3>
+            <h3>Правила гри КРАШ</h3>
             <p style="text-align: left; color: var(--text-muted); font-size: 13px; line-height: 1.5;">1. Ставка від <b>10 G</b>.<br>2. Натисни <b>«Забрати»</b> до вибуху.</p>
-            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="closeCrashRules()">Зрозуміло ✨</button>
+            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="closeCrashRules()">Зрозуміло</button>
         </div>
     </div>
 
     <div id="coinRulesModal" class="modal-overlay">
         <div class="modal-box">
-            <h3>🪙 Правила гри Монетка</h3>
+            <h3>Правила гри Монетка</h3>
             <p style="text-align: left; color: var(--text-muted); font-size: 13px; line-height: 1.5;">1. Обери сторону (КТ або Т) та ставку від <b>10 G</b>.<br>2. Виграш — <b>x1.98</b>.</p>
-            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="closeCoinRules()">Зрозуміло ✨</button>
+            <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="closeCoinRules()">Зрозуміло</button>
         </div>
     </div>
 
@@ -858,16 +1001,16 @@
     <div id="shop-tab" class="tab-content active">
         <div class="shop-controls">
             <div class="search-box">
-                <span class="search-icon">🔍</span>
+                <span class="search-icon">⌕</span>
                 <input id="searchInput" class="search-input" type="text" placeholder="Пошук товарів..." oninput="renderCatalog()">
             </div>
             <div id="categoryPills" class="category-pills">
                 <button class="pill-btn active" data-cat="all" onclick="setCategoryFilter('all', this)">Усі товари</button>
-                <button class="pill-btn" data-cat="liquids" onclick="setCategoryFilter('liquids', this)">Рідини 🧪</button>
-                <button class="pill-btn" data-cat="pods" onclick="setCategoryFilter('pods', this)">Под-системи 🔋</button>
-                <button class="pill-btn" data-cat="cartridges" onclick="setCategoryFilter('cartridges', this)">Картриджі 🧬</button>
-                <button class="pill-btn" data-cat="promo" onclick="setCategoryFilter('promo', this)">Акції 💎</button>
-                <button class="pill-btn" data-cat="favorites" onclick="setCategoryFilter('favorites', this)">Обране ♥</button>
+                <button class="pill-btn" data-cat="liquids" onclick="setCategoryFilter('liquids', this)">Рідини</button>
+                <button class="pill-btn" data-cat="pods" onclick="setCategoryFilter('pods', this)">Под-системи</button>
+                <button class="pill-btn" data-cat="cartridges" onclick="setCategoryFilter('cartridges', this)">Картриджі</button>
+                <button class="pill-btn" data-cat="promo" onclick="setCategoryFilter('promo', this)">Акції</button>
+                <button class="pill-btn" data-cat="favorites" onclick="setCategoryFilter('favorites', this)">Обране</button>
             </div>
             <div class="filters-panel">
                 <div class="filters-row" id="filtersRow">
@@ -897,33 +1040,33 @@
         <div class="wheel-wrapper">
             <div class="pointer"></div>
             <div class="wheel-outer-ring"><canvas id="wheelCanvas" width="500" height="500"></canvas></div>
-            <div class="wheel-center">🔮</div>
+            <div class="wheel-center">G</div>
         </div>
         <button id="spinBtn" class="btn-primary" onclick="spinWheel()" disabled>Завантаження...</button>
         <div id="resultBox" class="result-box">
-            <h3>🎉 Твій виграш:</h3>
+            <h3>Твій виграш:</h3>
             <p id="prizeDesc"></p>
-            <button class="btn-claim" onclick="claimPrizeManager()">Забрати у менеджера ✨</button>
+            <button class="btn-claim" onclick="claimPrizeManager()">Забрати у менеджера</button>
         </div>
     </div>
 
     <!-- ІГРОВА ЗОНА -->
     <div id="games-tab" class="tab-content">
-        <h2>🌌 Ігрова зона</h2>
+        <h2>Ігрова зона</h2>
         <div class="subtitle">Апгрейдер і міні-ігри на голду</div>
         <div class="games-bento-grid">
             <button class="game-tile featured-wide" onclick="openGame('upgrade')">
-                <span class="glyph">🧬⚡</span>
+                <span class="glyph">⚡</span>
                 <span class="title">АПГРЕЙДЕР</span>
                 <span class="desc">Прокачуй голду та інвентар у топові скіни Standoff 2</span>
             </button>
             <button class="game-tile" onclick="openGame('crash')">
-                <span class="glyph">☄️</span>
+                <span class="glyph">↗</span>
                 <span class="title">КРАШ</span>
                 <span class="desc">Лови кеф</span>
             </button>
             <button class="game-tile" onclick="openGame('coinflip')">
-                <span class="glyph">🪙</span>
+                <span class="glyph">◎</span>
                 <span class="title">МОНЕТКА</span>
                 <span class="desc">x1.98 шанс</span>
             </button>
@@ -934,7 +1077,7 @@
     <div id="upgrade-game-tab" class="tab-content">
         <div class="products-header">
             <button class="back-btn" onclick="backToGamesMenu()">←</button>
-            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">🧬 АПГРЕЙДЕР</h2></div>
+            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">АПГРЕЙДЕР</h2></div>
         </div>
         <div class="subtitle">Покращуй голду до скінів Standoff 2 (мін. 10G)</div>
         <div class="upgrader-container">
@@ -947,7 +1090,7 @@
                     <label>Ставка</label>
                     <select id="upgradeBetSource" onchange="onBetSourceChange()">
                         <option value="gold">Голда (G)</option>
-                        <option value="inventory">Інвентар 📦</option>
+                        <option value="inventory">Інвентар</option>
                     </select>
                     <div id="betGoldWrap" style="margin-top: 6px;"><input type="number" id="upgradeBet" value="50" min="10" oninput="calculateUpgradeChance()"></div>
                     <div id="betInvWrap" style="display:none; margin-top: 6px;"><select id="upgradeInvSelect" onchange="calculateUpgradeChance()"></select></div>
@@ -958,15 +1101,15 @@
                     <select id="upgradeTarget" onchange="calculateUpgradeChance()" style="margin-top: 16px;"></select>
                 </div>
             </div>
-            <button id="upgradeBtn" class="btn-primary" onclick="startUpgrade()">ПРОКАЧАТИ 🔮</button>
+            <button id="upgradeBtn" class="btn-primary" onclick="startUpgrade()">ПРОКАЧАТИ</button>
         </div>
     </div>
 
     <div id="crash-game-tab" class="tab-content">
         <div class="products-header">
             <button class="back-btn" onclick="backToGamesMenu()">←</button>
-            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">☄️ КРАШ</h2></div>
-            <button class="btn-chars" onclick="openCrashRulesModal()">❓</button>
+            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">КРАШ</h2></div>
+            <button class="btn-chars" onclick="openCrashRulesModal()">?</button>
         </div>
         <div class="crash-container">
             <div class="crash-screen">
@@ -983,7 +1126,7 @@
                         <button class="quick-bet-btn" onclick="doubleCrashBet()">x2</button>
                     </div>
                 </div>
-                <button id="crashActionBtn" class="btn-primary" onclick="handleCrashAction()">Зробити ставку ☄️</button>
+                <button id="crashActionBtn" class="btn-primary" onclick="handleCrashAction()">Зробити ставку</button>
             </div>
         </div>
     </div>
@@ -991,18 +1134,18 @@
     <div id="coinflip-game-tab" class="tab-content">
         <div class="products-header">
             <button class="back-btn" onclick="backToGamesMenu()">←</button>
-            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">🪙 МОНЕТКА</h2></div>
-            <button class="btn-chars" onclick="openCoinRulesModal()">❓</button>
+            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">МОНЕТКА</h2></div>
+            <button class="btn-chars" onclick="openCoinRulesModal()">?</button>
         </div>
         <div class="coinflip-container">
             <div class="coin-side-select">
-                <button id="sideCtBtn" class="side-btn selected-ct" onclick="selectCoinSide('ct')">💠 Спецназ</button>
-                <button id="sideTBtn" class="side-btn" onclick="selectCoinSide('t')">🔺 Терористи</button>
+                <button id="sideCtBtn" class="side-btn selected-ct" onclick="selectCoinSide('ct')">Спецназ</button>
+                <button id="sideTBtn" class="side-btn" onclick="selectCoinSide('t')">Терористи</button>
             </div>
             <div class="coin-scene">
                 <div id="coinElement" class="coin">
-                    <div class="coin-face coin-ct"><span style="font-size: 26px;">🛡️</span><span style="font-size: 11px;">КТ</span></div>
-                    <div class="coin-face coin-t"><span style="font-size: 26px;">💣</span><span style="font-size: 11px;">Т</span></div>
+                    <div class="coin-face coin-ct"><span style="font-size: 26px;">CT</span><span style="font-size: 11px;">КТ</span></div>
+                    <div class="coin-face coin-t"><span style="font-size: 26px;">T</span><span style="font-size: 11px;">Т</span></div>
                 </div>
             </div>
             <div class="crash-controls">
@@ -1014,7 +1157,7 @@
                         <button class="quick-bet-btn" onclick="doubleCoinBet()">x2</button>
                     </div>
                 </div>
-                <button id="coinActionBtn" class="btn-primary" onclick="flipCoin()">ПІДКИНУТИ 🪙</button>
+                <button id="coinActionBtn" class="btn-primary" onclick="flipCoin()">ПІДКИНУТИ</button>
             </div>
         </div>
     </div>
@@ -1023,7 +1166,7 @@
     <div id="inventory-tab" class="tab-content">
         <div class="products-header">
             <button class="back-btn" onclick="backToGamesMenu()">←</button>
-            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">📦 Мій інвентар</h2></div>
+            <div style="flex:1;"><h2 style="font-size: 20px; margin: 0;">Мій інвентар</h2></div>
         </div>
         <div class="subtitle">Твої виграні скіни Standoff 2</div>
         <div id="userInventory" class="inventory-grid"></div>
@@ -1031,35 +1174,33 @@
 
     <!-- АДМІН -->
     <div id="admin-tab" class="tab-content">
-        <h2>👑 Адмін-панель</h2>
+        <h2>Адмін-панель</h2>
 
         <div class="admin-subtabs">
-            <button type="button" class="admin-subtab-btn active" data-sub="stock" onclick="switchAdminSubtab('stock', this)">📊 Наявність</button>
-            <button type="button" class="admin-subtab-btn" data-sub="editor" onclick="switchAdminSubtab('editor', this)">🛠️ Редактор</button>
-            <button type="button" class="admin-subtab-btn" data-sub="create" onclick="switchAdminSubtab('create', this)">➕ Товар</button>
-            <button type="button" class="admin-subtab-btn" data-sub="players" onclick="switchAdminSubtab('players', this)">🪙 Гравці / G</button>
-            <button type="button" class="admin-subtab-btn" data-sub="json" onclick="switchAdminSubtab('json', this)">💾 JSON</button>
+            <button type="button" class="admin-subtab-btn active" data-sub="stock" onclick="switchAdminSubtab('stock', this)">Наявність</button>
+            <button type="button" class="admin-subtab-btn" data-sub="editor" onclick="switchAdminSubtab('editor', this)">Редактор</button>
+            <button type="button" class="admin-subtab-btn" data-sub="create" onclick="switchAdminSubtab('create', this)">+ Товар</button>
+            <button type="button" class="admin-subtab-btn" data-sub="players" onclick="switchAdminSubtab('players', this)">Гравці / G</button>
+            <button type="button" class="admin-subtab-btn" data-sub="json" onclick="switchAdminSubtab('json', this)">JSON</button>
         </div>
 
-        <!-- ПІДВКЛАДКА 1: НАЯВНІСТЬ + ПОРЯДОК -->
         <div id="admin-sub-stock" class="admin-subpanel active">
             <div class="admin-section">
-                <h3>📊 Наявність і порядок на головній</h3>
+                <h3>Наявність і порядок на головній</h3>
                 <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Стрілки ↑ / ↓ одразу змінюють порядок карток у магазині.</div>
                 <div id="adminStockSummaryList" class="stock-summary-list"></div>
                 <div class="stock-summary-total">
                     <span>Всього в наявності:</span>
                     <span id="adminStockGrandTotal">0 шт.</span>
                 </div>
-                <button type="button" class="btn-primary" style="margin-top:10px; padding:11px; font-size:13px;" onclick="saveCatalogToDB(true)">Зберегти порядок і базу 💾</button>
+                <button type="button" class="btn-primary" style="margin-top:10px; padding:11px; font-size:13px;" onclick="saveCatalogToDB(true)">Зберегти порядок і базу</button>
                 <div id="catalogSyncStatus" class="sync-status"></div>
             </div>
         </div>
 
-        <!-- ПІДВКЛАДКА 2: РЕДАКТОР -->
         <div id="admin-sub-editor" class="admin-subpanel">
             <div class="admin-section">
-                <h3>🛠️ Редактор позиції та варіантів</h3>
+                <h3>Редактор позиції та варіантів</h3>
                 <label class="admin-label">Оберіть товар</label>
                 <select id="adminProductSelect" class="admin-select" onchange="loadSelectedProductIntoEditor()"></select>
 
@@ -1119,10 +1260,9 @@
             </div>
         </div>
 
-        <!-- ПІДВКЛАДКА 3: СТВОРЕННЯ ТОВАРУ -->
         <div id="admin-sub-create" class="admin-subpanel">
             <div class="admin-section">
-                <h3>➕ Створити нову позицію</h3>
+                <h3>Створити нову позицію</h3>
                 <input id="newProdName" class="admin-input" placeholder="Назва (напр. Chaser Mix 30ml)">
                 <div class="admin-grid-2">
                     <select id="newProdCat" class="admin-select">
@@ -1143,14 +1283,13 @@
                 </div>
                 <textarea id="newProdFlavors" class="admin-textarea" rows="3" placeholder="Варіанти (по одному на рядок):&#10;Blueberry: 3&#10;Mint: 0"></textarea>
                 <textarea id="newProdDesc" class="admin-textarea" rows="2" placeholder="Опис товару"></textarea>
-                <button type="button" class="btn-primary" style="padding:11px; font-size:13px;" onclick="createNewCatalogProduct()">Додати позицію в магазин 🚀</button>
+                <button type="button" class="btn-primary" style="padding:11px; font-size:13px;" onclick="createNewCatalogProduct()">Додати позицію в магазин</button>
             </div>
         </div>
 
-        <!-- ПІДВКЛАДКА 4: ГРАВЦІ, ГОЛДА ТА ФОРТУНА -->
         <div id="admin-sub-players" class="admin-subpanel">
             <div class="add-user-box">
-                <b style="color: var(--gold);">🪙 Регулювання голди та спроб Фортуни:</b>
+                <b style="color: var(--gold);">Регулювання голди та спроб Фортуни:</b>
                 <input type="text" id="newUserId" placeholder="Telegram ID гравця" style="width:100%; padding:10px; margin:8px 0 6px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
                 <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                     <div style="flex:1;">
@@ -1167,10 +1306,9 @@
             <div id="adminUserList"></div>
         </div>
 
-        <!-- ПІДВКЛАДКА 5: JSON -->
         <div id="admin-sub-json" class="admin-subpanel">
             <div class="admin-section">
-                <h3>💾 Бекап / Імпорт каталогу (JSON)</h3>
+                <h3>Бекап / Імпорт каталогу (JSON)</h3>
                 <textarea id="catalogJsonBox" class="admin-textarea" rows="6"></textarea>
                 <div style="display:flex; gap:8px;">
                     <button type="button" class="admin-btn" style="flex:1;" onclick="exportCatalogJson()">Експорт</button>
@@ -1198,11 +1336,47 @@
         </div>
     </div>
 
+    <!-- НИЖНЯ НАВІГАЦІЯ -->
     <div class="tab-bar">
-        <button class="tab-btn active" data-tab="shop-tab" onclick="switchTab('shop-tab', this)"><span class="icon">💧</span><span>Магазин</span></button>
-        <button class="tab-btn" data-tab="wheel-tab" onclick="switchTab('wheel-tab', this)"><span class="icon">🎡</span><span>Колесо</span></button>
-        <button class="tab-btn" data-tab="games-tab" onclick="switchTab('games-tab', this)"><span class="icon">🌌</span><span>Ігри</span></button>
-        <button id="adminTabBtn" class="tab-btn" data-tab="admin-tab" onclick="switchTab('admin-tab', this)" style="display:none;"><span class="icon">👑</span><span>Адмін</span></button>
+        <button class="tab-btn shop-btn active" data-tab="shop-tab" onclick="switchTab('shop-tab', this)">
+            <span class="nav-icon-stage">
+                <img class="nav-icon-img shop-icon-img" src="https://i.ibb.co/placeholder-shop.png" alt="SHOP" onerror="this.style.display='none'">
+            </span>
+            <span>Магазин</span>
+        </button>
+
+        <button class="tab-btn" data-tab="wheel-tab" onclick="switchTab('wheel-tab', this)">
+            <span class="nav-icon-stage">
+                <svg class="nav-svg wheel-spin-svg" viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="12" stroke="#9d5cff" stroke-width="2.5"/>
+                    <circle cx="16" cy="16" r="4" fill="#ffd700"/>
+                    <path d="M16 4V28M4 16H28M7.5 7.5L24.5 24.5M24.5 7.5L7.5 24.5" stroke="#00e5ff" stroke-width="1.6"/>
+                </svg>
+            </span>
+            <span>Колесо</span>
+        </button>
+
+        <button class="tab-btn" data-tab="games-tab" onclick="switchTab('games-tab', this)">
+            <span class="nav-icon-stage">
+                <svg class="nav-svg games-spark-svg" viewBox="0 0 32 32" fill="none">
+                    <rect x="4" y="9" width="24" height="14" rx="7" stroke="#5ce1ff" stroke-width="2.2" fill="rgba(124,77,255,0.22)"/>
+                    <path d="M11 13V19M8 16H14" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="20.5" cy="14.5" r="1.5" fill="#ffd700"/>
+                    <circle cx="23.5" cy="17.5" r="1.5" fill="#ff6b9d"/>
+                </svg>
+            </span>
+            <span>Ігри</span>
+        </button>
+
+        <button id="adminTabBtn" class="tab-btn" data-tab="admin-tab" onclick="switchTab('admin-tab', this)" style="display:none;">
+            <span class="nav-icon-stage">
+                <svg class="nav-svg crown-float-svg" viewBox="0 0 32 32" fill="none">
+                    <path d="M5 23L7.5 10L13 15L16 8L19 15L24.5 10L27 23H5Z" fill="#ffd700" stroke="#fff3b0" stroke-width="1.4" stroke-linejoin="round"/>
+                    <rect x="5" y="24.5" width="22" height="2.5" rx="1.2" fill="#00e5ff"/>
+                </svg>
+            </span>
+            <span>Адмін</span>
+        </button>
     </div>
 
     <script>
@@ -1229,7 +1403,7 @@
 
         const defaultCatalogItems = [
             { id: 1, cat: 'liquids', brand: 'Chaser Lab', volume: '10ml', name: "Chaser 10ml", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuR9NdbxBu7saLLUgnzP8yEsU1t1ANLJXLTOQc50rpmA&s=10", desc: "Класична лінійка, класичні смаки. 10 мл ідеально для тесту.", flavors: [{ name: "Mint", qty: 3 }, { name: "Berry", qty: 2 }] },
-            { id: 2, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser Black 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Лінійка змішаних смаків для незвичайних поєднань.", flavors: [{ name: "Blueberry Blackcurrant 🫐", qty: 3 }, { name: "Green tea", qty: 0 }, { name: "Raspberry", qty: 2 }, { name: "Summer tea", qty: 1 }, { name: "Peach gooseberry", qty: 0 }] },
+            { id: 2, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser Black 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Лінійка змішаних смаків для незвичайних поєднань.", flavors: [{ name: "Blueberry Blackcurrant", qty: 3 }, { name: "Green tea", qty: 0 }, { name: "Raspberry", qty: 2 }, { name: "Summer tea", qty: 1 }, { name: "Peach gooseberry", qty: 0 }] },
             { id: 3, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser Nova 30ml", price: 260, goldPrice: 1000, img: "https://bambuk.org/content/uploads/images/catalog/chaser/chaser-nova/chaser-nova.jpg", desc: "Бюджетна лінійка з хорошою якістю.", flavors: [{ name: "Lemon", qty: 2 }, { name: "Cola", qty: 0 }] },
             { id: 4, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser For Pods 30ml", price: 280, goldPrice: 1100, img: "https://drsmoke.org/image/cache/catalog/salt30ml/chaser-for-pods/nabor/new/grape-900x1200.jpg", desc: "Спеціально для под-систем.", flavors: [{ name: "Grape", qty: 4 }, { name: "Ice Mint", qty: 1 }] },
             { id: 5, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser Beat 30ml", price: 300, goldPrice: 1200, img: "https://drsmoke.org/image/cache/catalog/salt30ml/chaser-for-pods/nabor/new/grape-900x1200.jpg", desc: "Лімітована серія.", flavors: [{ name: "Energy", qty: 2 }, { name: "Cherry", qty: 0 }] },
@@ -1240,7 +1414,6 @@
             { id: 10, cat: 'liquids', brand: 'Lucky', volume: '15ml', name: "Lucky 15ml", price: 170, goldPrice: 650, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaWF2waAZNmznYvpsXk4kzgbTKkPTENr_JN6v7h8D78Q&s=10", desc: "Компактний формат 15 мл.", flavors: [{ name: "Melon", qty: 2 }, { name: "Mint", qty: 1 }] },
             { id: 11, cat: 'liquids', brand: 'Lucky', volume: '30ml', name: "Lucky 30ml", price: 290, goldPrice: 1150, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeUDK4UvfpnRQgJAb9fhpzZNuFYQYvVaSXN8WTOKj4Gx_MWl0LRo5E38w&s=10", desc: "Максимум смаку у 30 мл.", flavors: [{ name: "Pineapple", qty: 2 }, { name: "Berry", qty: 0 }] },
             { id: 12, cat: 'liquids', brand: 'Blizz', volume: '30ml', name: "Blizz 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/esens1.600x600.jpg", desc: "Для поціновувачів.", flavors: [{ name: "Ice Berry", qty: 3 }, { name: "Citrus", qty: 1 }] },
-
             { id: 101, cat: 'cartridges', brand: 'Vaporesso', volume: '', name: "Картридж Xros", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmFrnGqGK6xgK-XvyZMBQz5Or8754Zqr5B15Y57FG6X9IrCTDntvz_EuQW&s=10", desc: "0.4 / 0.6 / 0.8 Ом.", flavors: [{ name: "0.6 Ом", qty: 5 }, { name: "0.8 Ом", qty: 4 }, { name: "0.4 Ом", qty: 0 }] },
             { id: 102, cat: 'cartridges', brand: 'Lost Vape', volume: '', name: "Картридж Lost Vape Ursa", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSN1MIGmNAgXnC41AK_7_v9nhHs1MnUB9Yy6V50dpX66Q&s=10", desc: "0.6 / 0.8 Ом.", flavors: [{ name: "0.6 Ом", qty: 3 }, { name: "0.8 Ом", qty: 2 }] },
             { id: 103, cat: 'cartridges', brand: 'Voopoo', volume: '', name: "Картриджі Vopoo Argus", price: 140, goldPrice: 500, img: "https://content2.rozetka.com.ua/goods/images/big/591045284.jpg", desc: "Оригінальні картриджі Vopoo Argus.", flavors: [{ name: "0.7 Ом", qty: 2 }, { name: "1.0 Ом", qty: 0 }] },
@@ -1248,15 +1421,13 @@
             { id: 105, cat: 'cartridges', brand: 'OXVA', volume: '', name: "Картриджі Oxva NeXlim", price: 140, goldPrice: 500, img: "https://dymok.net.ua/images/stories/virtuemart/product/oxva_nexlim_cartridge4ml_1.webp", desc: "Картриджі Oxva NeXlim.", flavors: [{ name: "0.6 Ом", qty: 2 }, { name: "0.8 Ом", qty: 1 }] },
             { id: 106, cat: 'cartridges', brand: 'OXVA', volume: '', name: "Картриджі Oxva Xlim", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbeF-_wnJbpNg0eROeNTXxuhJkmi3_2_gaUTQovpYohD4BCLHvKjzL4mg&s=10", desc: "Для лінійки Oxva Xlim.", flavors: [{ name: "0.6 Ом", qty: 4 }, { name: "0.8 Ом", qty: 3 }] },
             { id: 107, cat: 'cartridges', brand: 'GeekVape', volume: '', name: "Картриджі GeekVape Q", price: 120, goldPrice: 450, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJjU54yUxwlqA1dDrsBpz9BRnUt9eYq0WPsGA2w3iavg&s=10", desc: "Хороша ціна і якість.", flavors: [{ name: "0.6 Ом", qty: 3 }, { name: "0.8 Ом", qty: 2 }] },
-
             { id: 201, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Deliciu Mate", price: 590, goldPrice: 2250, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYrsLSjViFoV1RqU7RPiKVSjMX0bJ4Xq7vqgZU7_nD_g&s=10", desc: "26 Вт, 1 картридж у комплекті.", flavors: [{ name: "Black", qty: 2 }, { name: "Silver", qty: 0 }] },
             { id: 202, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros Mini", price: 630, goldPrice: 2500, img: "https://getvape.com.ua/image/catalog/vaporesso/vaporesso-xros-mini-black-pod-chorniy-nf-00004790.jpg", desc: "16 Вт, металевий корпус.", flavors: [{ name: "Black", qty: 2 }, { name: "Space Grey", qty: 1 }] },
             { id: 203, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros 6 Mini", price: 870, goldPrice: 3500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTye-X1Y4lW8HV0rc1IywVbyAl1IR5L1d8VzCwAPBmxYw&s=10", desc: "30 Вт.", flavors: [{ name: "Black", qty: 2 }] },
             { id: 204, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros 5 Nano", price: 1099, goldPrice: 4500, img: "https://uvape.com.ua/image/cache/catalog/podsystem/vaporesso/xros_5_nano/xros-5-nano-glav-700x700.jpg", desc: "30 Вт, сенсорний екран.", flavors: [{ name: "Black", qty: 1 }] },
             { id: 205, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros 6", price: 1190, goldPrice: 5000, img: "https://hookahcat.com.ua/image/cache/catalog/productphoto/7180/vaporesso-xros-6-cosmic-black-1-600x600.jpg", desc: "30 Вт, екран.", flavors: [{ name: "Cosmic Black", qty: 2 }] },
             { id: 206, cat: 'pods', brand: 'Vaporesso', volume: '', name: "Xros Pro 2", price: 1270, goldPrice: 5350, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCpxoIVaMdUATqydee8lSf3iMELYKc-Zd9X4H3LYOCkQ&s=10", desc: "30 Вт, екран.", flavors: [{ name: "Black", qty: 1 }] },
-
-            { id: 901, cat: 'promo', brand: 'Акція', volume: '30ml', name: "💎 МЕГА АКЦІЯ: 3 банки 30мл", price: 750, goldPrice: 2500, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Комплект з 3 банок по 30 мл за вигідною ціною.", flavors: [{ name: "Мікс на вибір", qty: 3 }] }
+            { id: 901, cat: 'promo', brand: 'Акція', volume: '30ml', name: "МЕГА АКЦІЯ: 3 банки 30мл", price: 750, goldPrice: 2500, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Комплект з 3 банок по 30 мл за вигідною ціною.", flavors: [{ name: "Мікс на вибір", qty: 3 }] }
         ];
 
         let catalogItems = JSON.parse(JSON.stringify(defaultCatalogItems));
@@ -1416,7 +1587,7 @@
                 const inStock = hasAvailableStock(item);
                 const isPromo = item.cat === 'promo';
                 const isXmas = isChristmasPromoItem(item);
-                const displayBrand = isXmas ? '🎄 Новорічна акція' : (isPromo ? 'Акція' : item.brand);
+                const displayBrand = isXmas ? 'Новорічна акція' : (isPromo ? 'Акція' : item.brand);
                 const ctaText = inStock ? getVariantLabel(item.cat).cta : 'Немає в наявності';
 
                 const card = document.createElement('div');
@@ -1427,14 +1598,14 @@
                         <img src="${escapeAttr(item.img)}" alt="${escapeAttr(item.name)}" loading="lazy">
                         ${isXmas ? `
                             <div class="xmas-photo-overlay">
-                                <div class="xmas-badge-top">🎄 НОВОРІЧНА АКЦІЯ</div>
+                                <div class="xmas-badge-top">НОВОРІЧНА АКЦІЯ</div>
                                 <div class="xmas-badge-price">200 ГРН за 30мл</div>
                             </div>
                         ` : ''}
                     </div>
                     <div class="card-brand ${isPromo ? 'promo-tag' : ''}">${escapeAttr(displayBrand)}</div>
                     <h3 class="card-title">${escapeAttr(item.name)}</h3>
-                    ${isXmas ? `<div class="xmas-caption">🎅 НОВОРІЧНА АКЦІЯ<br>ЦІНА 200ГРН за 30мл</div>` : (item.volume ? `<div class="card-meta">${escapeAttr(item.volume)}</div>` : '')}
+                    ${isXmas ? `<div class="xmas-caption">НОВОРІЧНА АКЦІЯ<br>ЦІНА 200ГРН за 30мл</div>` : (item.volume ? `<div class="card-meta">${escapeAttr(item.volume)}</div>` : '')}
                     <div class="card-price-row">
                         ${item.oldPrice ? `<span class="old-price-strike">${item.oldPrice} грн</span>` : ''}
                         <span class="uah-badge ${isXmas ? 'xmas-uah' : ''}">${item.price} грн</span>
@@ -1454,7 +1625,7 @@
 
             const isPromo = item.cat === 'promo';
             const isXmas = isChristmasPromoItem(item);
-            const displayBrand = isXmas ? '🎄 НОВОРІЧНА АКЦІЯ ЦІНА 200ГРН за 30мл' : (isPromo ? 'Акція' : item.brand);
+            const displayBrand = isXmas ? 'НОВОРІЧНА АКЦІЯ ЦІНА 200ГРН за 30мл' : (isPromo ? 'Акція' : item.brand);
             const labels = getVariantLabel(item.cat);
 
             document.getElementById('detailImg').src = item.img;
@@ -1759,17 +1930,12 @@
                 const row = document.createElement('div');
                 row.className = 'flavor-stock-row';
                 row.innerHTML = `
-                    <input
-                        type="text"
-                        class="flavor-name-input ${qty <= 0 ? 'zero-stock' : ''}"
-                        value="${escapeAttr(f.name)}"
-                        onchange="renameFlavor(${idx}, this.value)"
-                    >
+                    <input type="text" class="flavor-name-input ${qty <= 0 ? 'zero-stock' : ''}" value="${escapeAttr(f.name)}" onchange="renameFlavor(${idx}, this.value)">
                     <div style="display:flex;align-items:center;gap:4px;">
                         <button type="button" class="admin-btn minus" onclick="stepFlavorQty(${idx},-1)">-</button>
                         <input class="stock-qty-input" type="number" min="0" value="${qty}" onchange="setFlavorQty(${idx},this.value)">
                         <button type="button" class="admin-btn" onclick="stepFlavorQty(${idx},1)">+</button>
-                        <button type="button" class="admin-btn minus" onclick="removeFlavor(${idx})">🗑</button>
+                        <button type="button" class="admin-btn minus" onclick="removeFlavor(${idx})">x</button>
                     </div>
                 `;
                 box.appendChild(row);
@@ -1873,10 +2039,10 @@
             renderCatalog();
             renderAdminStockSummary();
             if (ok) {
-                setSyncStatus("Збережено в базу ✅", "#00c853");
+                setSyncStatus("Збережено в базу", "#00c853");
                 if (showAlert) alert("Каталог збережено в базі!");
             } else {
-                setSyncStatus("Помилка збереження ❌", "#ff5252");
+                setSyncStatus("Помилка збереження", "#ff5252");
                 if (showAlert) alert("Помилка збереження");
             }
         };
@@ -2028,8 +2194,8 @@
                 drawUpgradeWheel(chance, (totalDeg * (1 - Math.pow(1 - p, 3))) * Math.PI / 180);
                 if (p < 1) return requestAnimationFrame(frame);
                 isUpgrading = false;
-                if (isWin) { const opt = sel.options[sel.selectedIndex]; userInventory.push({ name: opt.dataset.name, price: target, img: opt.dataset.img }); alert(`🎉 Виграно: ${opt.dataset.name}!`); }
-                else alert("😢 Апгрейд не вдався");
+                if (isWin) { const opt = sel.options[sel.selectedIndex]; userInventory.push({ name: opt.dataset.name, price: target, img: opt.dataset.img }); alert(`Виграно: ${opt.dataset.name}!`); }
+                else alert("Апгрейд не вдався");
                 updateUIState(); syncUserToDB();
             }
             requestAnimationFrame(frame);
@@ -2069,7 +2235,7 @@
             const winSide = Math.random() < 0.5 ? 'ct' : 't';
             currentCoinAngle += 360 * 6 + ((winSide === 'ct' ? 0 : 180) - (currentCoinAngle % 360) + 360) % 360;
             const el = document.getElementById('coinElement'); el.style.transition = 'transform 1.5s cubic-bezier(0.15, 0.85, 0.12, 1)'; el.style.transform = `rotateY(${currentCoinAngle}deg)`;
-            setTimeout(() => { isCoinFlipping = false; if (selectedCoinSide === winSide) { const w = Math.floor(bet * 1.98); userGold += w; alert(`🎉 Виграш ${w} G!`); } else alert("😢 Програш"); updateUIState(); syncUserToDB(); }, 1600);
+            setTimeout(() => { isCoinFlipping = false; if (selectedCoinSide === winSide) { const w = Math.floor(bet * 1.98); userGold += w; alert(`Виграш ${w} G!`); } else alert("Програш"); updateUIState(); syncUserToDB(); }, 1600);
         }
 
         let crashState = 'IDLE', crashBet = 0, crashMultiplier = 1, crashTarget = 1, crashAnimId = null, crashStart = 0;
@@ -2083,19 +2249,19 @@
                 if (bet < 10 || userGold < bet) return alert("Перевірте баланс і ставку");
                 crashBet = bet; userGold -= bet; updateUIState(); syncUserToDB();
                 crashTarget = Number((1 + Math.random() * 3.2).toFixed(2)); crashState = 'PLAYING'; crashStart = performance.now();
-                btn.textContent = 'ЗАБРАТИ 💰'; btn.style.background = 'var(--success)'; btn.style.color = '#fff';
+                btn.textContent = 'ЗАБРАТИ'; btn.style.background = 'var(--success)'; btn.style.color = '#fff';
                 function tick(now) {
                     if (crashState !== 'PLAYING') return;
                     const el = (now - crashStart) / 1000;
                     crashMultiplier = 1 + el * 0.35 + Math.pow(el * 0.45, 2);
-                    if (crashMultiplier >= crashTarget) { crashState = 'CRASHED'; multEl.textContent = crashTarget.toFixed(2) + 'x'; multEl.style.color = '#ff5252'; document.getElementById('crashStatus').textContent = `💥 КРАШ на ${crashTarget.toFixed(2)}x`; drawCrashGraph(crashTarget, true); btn.textContent = 'Зробити ставку ☄️'; btn.style.background = ''; btn.style.color = '#fff'; return; }
+                    if (crashMultiplier >= crashTarget) { crashState = 'CRASHED'; multEl.textContent = crashTarget.toFixed(2) + 'x'; multEl.style.color = '#ff5252'; document.getElementById('crashStatus').textContent = `КРАШ на ${crashTarget.toFixed(2)}x`; drawCrashGraph(crashTarget, true); btn.textContent = 'Зробити ставку'; btn.style.background = ''; btn.style.color = '#fff'; return; }
                     multEl.textContent = crashMultiplier.toFixed(2) + 'x'; multEl.style.color = '#00e5ff'; drawCrashGraph(crashMultiplier, false); crashAnimId = requestAnimationFrame(tick);
                 }
                 crashAnimId = requestAnimationFrame(tick);
             } else {
                 cancelAnimationFrame(crashAnimId); crashState = 'CASHED';
                 const win = Math.floor(crashBet * crashMultiplier); userGold += win; updateUIState(); syncUserToDB();
-                document.getElementById('crashStatus').textContent = `✅ Забрано +${win} G`; btn.textContent = 'Зробити ставку ☄️'; btn.style.background = ''; btn.style.color = '#fff';
+                document.getElementById('crashStatus').textContent = `Забрано +${win} G`; btn.textContent = 'Зробити ставку'; btn.style.background = ''; btn.style.color = '#fff';
             }
         }
 
