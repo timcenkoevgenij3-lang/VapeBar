@@ -188,7 +188,6 @@
             overflow: hidden;
         }
 
-        /* НОВОРІЧНИЙ АКЦІЙНИЙ ДИЗАЙН */
         .catalog-card.christmas-promo {
             background: linear-gradient(160deg, rgba(66, 12, 26, 0.94) 0%, rgba(28, 13, 38, 0.96) 55%, rgba(12, 42, 34, 0.94) 100%);
             border: 1.5px solid rgba(255, 215, 0, 0.72);
@@ -515,6 +514,38 @@
             border: 1px solid var(--card-border);
         }
 
+        /* ОХАЙНІ ПІДВКЛАДКИ АДМІНКИ */
+        .admin-subtabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .admin-subtabs::-webkit-scrollbar { display: none; }
+        .admin-subtab-btn {
+            background: rgba(24, 15, 38, 0.92);
+            border: 1px solid var(--card-border);
+            color: #cfc6ea;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .admin-subtab-btn.active {
+            background: linear-gradient(135deg, #6d28d9, #0284c7);
+            border-color: #7ce8ff;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+        }
+        .admin-subpanel { display: none; }
+        .admin-subpanel.active { display: block; animation: fadeIn 0.18s ease; }
+
         .admin-section {
             background: var(--card-bg);
             border: 1px solid var(--card-border);
@@ -578,7 +609,7 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            max-height: 260px;
+            max-height: 360px;
             overflow-y: auto;
             margin-bottom: 10px;
         }
@@ -586,16 +617,40 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             background: #0d0718;
             border: 1px solid rgba(255,255,255,0.08);
             border-radius: 10px;
-            padding: 8px 11px;
-            font-size: 12.5px;
+            padding: 7px 9px;
+            font-size: 12px;
         }
-        .stock-summary-name { color: #e9e0ff; font-weight: 600; }
-        .stock-summary-qty { color: var(--blue); font-weight: 800; white-space: nowrap; }
+        .stock-summary-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
+        .stock-pos-badge {
+            font-size: 10px;
+            font-weight: 800;
+            color: #a69ec2;
+            background: rgba(124,77,255,0.16);
+            border-radius: 6px;
+            padding: 2px 5px;
+            flex-shrink: 0;
+        }
+        .stock-summary-name { color: #e9e0ff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .stock-summary-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .stock-summary-qty { color: var(--blue); font-weight: 800; white-space: nowrap; margin-right: 2px; }
         .stock-summary-qty.zero { color: var(--danger); opacity: 0.75; }
+        .move-btn {
+            background: rgba(124,77,255,0.22);
+            border: 1px solid rgba(155,108,255,0.38);
+            color: #fff;
+            border-radius: 6px;
+            width: 24px;
+            height: 24px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 0;
+        }
+        .move-btn:active { transform: scale(0.92); }
         .stock-summary-total {
             display: flex;
             justify-content: space-between;
@@ -978,121 +1033,152 @@
     <div id="admin-tab" class="tab-content">
         <h2>👑 Адмін-панель</h2>
 
-        <div class="admin-section">
-            <h3>📊 Загальна наявність (всі позиції)</h3>
-            <div id="adminStockSummaryList" class="stock-summary-list"></div>
-            <div class="stock-summary-total">
-                <span>Всього в наявності:</span>
-                <span id="adminStockGrandTotal">0 шт.</span>
+        <div class="admin-subtabs">
+            <button type="button" class="admin-subtab-btn active" data-sub="stock" onclick="switchAdminSubtab('stock', this)">📊 Наявність</button>
+            <button type="button" class="admin-subtab-btn" data-sub="editor" onclick="switchAdminSubtab('editor', this)">🛠️ Редактор</button>
+            <button type="button" class="admin-subtab-btn" data-sub="create" onclick="switchAdminSubtab('create', this)">➕ Товар</button>
+            <button type="button" class="admin-subtab-btn" data-sub="players" onclick="switchAdminSubtab('players', this)">🪙 Гравці / G</button>
+            <button type="button" class="admin-subtab-btn" data-sub="json" onclick="switchAdminSubtab('json', this)">💾 JSON</button>
+        </div>
+
+        <!-- ПІДВКЛАДКА 1: НАЯВНІСТЬ + ПОРЯДОК -->
+        <div id="admin-sub-stock" class="admin-subpanel active">
+            <div class="admin-section">
+                <h3>📊 Наявність і порядок на головній</h3>
+                <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Стрілки ↑ / ↓ одразу змінюють порядок карток у магазині.</div>
+                <div id="adminStockSummaryList" class="stock-summary-list"></div>
+                <div class="stock-summary-total">
+                    <span>Всього в наявності:</span>
+                    <span id="adminStockGrandTotal">0 шт.</span>
+                </div>
+                <button type="button" class="btn-primary" style="margin-top:10px; padding:11px; font-size:13px;" onclick="saveCatalogToDB(true)">Зберегти порядок і базу 💾</button>
+                <div id="catalogSyncStatus" class="sync-status"></div>
             </div>
         </div>
 
-        <div class="admin-section">
-            <h3>🛠️ Редактор існуючої позиції та варіантів</h3>
-            <label class="admin-label">Оберіть товар</label>
-            <select id="adminProductSelect" class="admin-select" onchange="loadSelectedProductIntoEditor()"></select>
+        <!-- ПІДВКЛАДКА 2: РЕДАКТОР -->
+        <div id="admin-sub-editor" class="admin-subpanel">
+            <div class="admin-section">
+                <h3>🛠️ Редактор позиції та варіантів</h3>
+                <label class="admin-label">Оберіть товар</label>
+                <select id="adminProductSelect" class="admin-select" onchange="loadSelectedProductIntoEditor()"></select>
 
-            <div class="admin-grid-2">
-                <div>
-                    <label class="admin-label">Назва</label>
-                    <input id="editProdName" class="admin-input" type="text">
+                <div class="admin-grid-2">
+                    <div>
+                        <label class="admin-label">Назва</label>
+                        <input id="editProdName" class="admin-input" type="text">
+                    </div>
+                    <div>
+                        <label class="admin-label">Виробник / Статус</label>
+                        <input id="editProdBrand" class="admin-input" type="text">
+                    </div>
                 </div>
-                <div>
-                    <label class="admin-label">Виробник / Статус</label>
-                    <input id="editProdBrand" class="admin-input" type="text">
+                <div class="admin-grid-2">
+                    <div>
+                        <label class="admin-label">Категорія</label>
+                        <select id="editProdCat" class="admin-select">
+                            <option value="liquids">Рідини</option>
+                            <option value="pods">Под-системи</option>
+                            <option value="cartridges">Картриджі</option>
+                            <option value="promo">Акції</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="admin-label">Об'єм</label>
+                        <input id="editProdVol" class="admin-input" type="text" placeholder="10ml / 15ml / 30ml або пусто">
+                    </div>
+                </div>
+                <div class="admin-grid-2">
+                    <div>
+                        <label class="admin-label">Ціна (грн)</label>
+                        <input id="editProdPrice" class="admin-input" type="number">
+                    </div>
+                    <div>
+                        <label class="admin-label">Ціна (G)</label>
+                        <input id="editProdGold" class="admin-input" type="number">
+                    </div>
+                </div>
+                <label class="admin-label">URL фото</label>
+                <input id="editProdImg" class="admin-input" type="text">
+                <label class="admin-label">Опис</label>
+                <textarea id="editProdDesc" class="admin-textarea" rows="2"></textarea>
+
+                <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+                    <button type="button" class="admin-btn" style="flex:1; background:var(--success);" onclick="applyEditToSelectedProduct()">Зберегти картку</button>
+                    <button type="button" class="admin-btn" style="background:#0284c7;" onclick="moveSelectedProductToTop()">На 1-ше місце</button>
+                    <button type="button" class="admin-btn minus" onclick="deleteSelectedProduct()">Видалити</button>
+                </div>
+
+                <div id="adminVariantsTitle" class="flavors-title" style="margin-top:10px;">Смаки:</div>
+                <div id="adminFlavorsList"></div>
+                <div style="display:flex; gap:6px; margin-top:8px;">
+                    <input id="adminNewFlavorName" class="admin-input" style="margin:0; flex:1;" placeholder="Новий варіант">
+                    <input id="adminNewFlavorQty" class="stock-qty-input" type="number" min="0" value="3">
+                    <button type="button" class="admin-btn" onclick="addFlavorToSelectedProduct()">+ Додати</button>
                 </div>
             </div>
-            <div class="admin-grid-2">
-                <div>
-                    <label class="admin-label">Категорія</label>
-                    <select id="editProdCat" class="admin-select">
+        </div>
+
+        <!-- ПІДВКЛАДКА 3: СТВОРЕННЯ ТОВАРУ -->
+        <div id="admin-sub-create" class="admin-subpanel">
+            <div class="admin-section">
+                <h3>➕ Створити нову позицію</h3>
+                <input id="newProdName" class="admin-input" placeholder="Назва (напр. Chaser Mix 30ml)">
+                <div class="admin-grid-2">
+                    <select id="newProdCat" class="admin-select">
                         <option value="liquids">Рідини</option>
                         <option value="pods">Под-системи</option>
                         <option value="cartridges">Картриджі</option>
                         <option value="promo">Акції</option>
                     </select>
+                    <input id="newProdBrand" class="admin-input" placeholder="Виробник (для акції можна Акція)">
                 </div>
-                <div>
-                    <label class="admin-label">Об'єм</label>
-                    <input id="editProdVol" class="admin-input" type="text" placeholder="10ml / 15ml / 30ml або пусто">
+                <div class="admin-grid-2">
+                    <input id="newProdVol" class="admin-input" placeholder="Об'єм (30ml або пусто)">
+                    <input id="newProdPrice" class="admin-input" type="number" placeholder="Ціна (грн)">
                 </div>
-            </div>
-            <div class="admin-grid-2">
-                <div>
-                    <label class="admin-label">Ціна (грн)</label>
-                    <input id="editProdPrice" class="admin-input" type="number">
+                <div class="admin-grid-2">
+                    <input id="newProdGold" class="admin-input" type="number" placeholder="Ціна G (необов'язково)">
+                    <input id="newProdImg" class="admin-input" placeholder="URL фото">
                 </div>
-                <div>
-                    <label class="admin-label">Ціна (G)</label>
-                    <input id="editProdGold" class="admin-input" type="number">
-                </div>
-            </div>
-            <label class="admin-label">URL фото</label>
-            <input id="editProdImg" class="admin-input" type="text">
-            <label class="admin-label">Опис</label>
-            <textarea id="editProdDesc" class="admin-textarea" rows="2"></textarea>
-
-            <div style="display:flex; gap:6px; margin-bottom:8px;">
-                <button type="button" class="admin-btn" style="flex:1; background:var(--success);" onclick="applyEditToSelectedProduct()">Зберегти картку</button>
-                <button type="button" class="admin-btn minus" onclick="deleteSelectedProduct()">Видалити товар</button>
-            </div>
-
-            <div id="adminVariantsTitle" class="flavors-title" style="margin-top:10px;">Смаки:</div>
-            <div id="adminFlavorsList"></div>
-            <div style="display:flex; gap:6px; margin-top:8px;">
-                <input id="adminNewFlavorName" class="admin-input" style="margin:0; flex:1;" placeholder="Новий варіант">
-                <input id="adminNewFlavorQty" class="stock-qty-input" type="number" min="0" value="3">
-                <button type="button" class="admin-btn" onclick="addFlavorToSelectedProduct()">+ Додати</button>
-            </div>
-            <button type="button" class="btn-primary" style="margin-top:10px; padding:11px; font-size:13px;" onclick="saveCatalogToDB(true)">Зберегти каталог в базу 💾</button>
-            <div id="catalogSyncStatus" class="sync-status"></div>
-        </div>
-
-        <div class="admin-section">
-            <h3>➕ Створити нову позицію без коду</h3>
-            <input id="newProdName" class="admin-input" placeholder="Назва (напр. Chaser Mix 30ml)">
-            <div class="admin-grid-2">
-                <select id="newProdCat" class="admin-select">
-                    <option value="liquids">Рідини</option>
-                    <option value="pods">Под-системи</option>
-                    <option value="cartridges">Картриджі</option>
-                    <option value="promo">Акції</option>
-                </select>
-                <input id="newProdBrand" class="admin-input" placeholder="Виробник (для акції можна Акція)">
-            </div>
-            <div class="admin-grid-2">
-                <input id="newProdVol" class="admin-input" placeholder="Об'єм (30ml або пусто)">
-                <input id="newProdPrice" class="admin-input" type="number" placeholder="Ціна (грн)">
-            </div>
-            <div class="admin-grid-2">
-                <input id="newProdGold" class="admin-input" type="number" placeholder="Ціна G (необов'язково)">
-                <input id="newProdImg" class="admin-input" placeholder="URL фото">
-            </div>
-            <textarea id="newProdFlavors" class="admin-textarea" rows="3" placeholder="Варіанти (по одному на рядок):&#10;Blueberry: 3&#10;Mint: 0"></textarea>
-            <textarea id="newProdDesc" class="admin-textarea" rows="2" placeholder="Опис товару"></textarea>
-            <button type="button" class="btn-primary" style="padding:11px; font-size:13px;" onclick="createNewCatalogProduct()">Додати позицію в магазин 🚀</button>
-        </div>
-
-        <div class="admin-section">
-            <h3>💾 Бекап / Імпорт каталогу (JSON)</h3>
-            <textarea id="catalogJsonBox" class="admin-textarea" rows="4"></textarea>
-            <div style="display:flex; gap:8px;">
-                <button type="button" class="admin-btn" style="flex:1;" onclick="exportCatalogJson()">Експорт</button>
-                <button type="button" class="admin-btn" style="flex:1; background:var(--success);" onclick="importCatalogJson()">Імпорт</button>
-                <button type="button" class="admin-btn" style="background:var(--danger);" onclick="resetCatalogToDefault()">Скинути</button>
+                <textarea id="newProdFlavors" class="admin-textarea" rows="3" placeholder="Варіанти (по одному на рядок):&#10;Blueberry: 3&#10;Mint: 0"></textarea>
+                <textarea id="newProdDesc" class="admin-textarea" rows="2" placeholder="Опис товару"></textarea>
+                <button type="button" class="btn-primary" style="padding:11px; font-size:13px;" onclick="createNewCatalogProduct()">Додати позицію в магазин 🚀</button>
             </div>
         </div>
 
-        <div class="add-user-box">
-            <b style="color: var(--gold);">➕ Нарахування по ID:</b>
-            <input type="text" id="newUserId" placeholder="Telegram ID гравця" style="width:100%; padding:10px; margin:6px 0; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
-            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-                <input type="number" id="newUserSpinsCount" value="1" min="0" style="width:50%; padding:8px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
-                <input type="number" id="newUserGoldCount" value="500" min="0" style="width:50%; padding:8px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
+        <!-- ПІДВКЛАДКА 4: ГРАВЦІ, ГОЛДА ТА ФОРТУНА -->
+        <div id="admin-sub-players" class="admin-subpanel">
+            <div class="add-user-box">
+                <b style="color: var(--gold);">🪙 Регулювання голди та спроб Фортуни:</b>
+                <input type="text" id="newUserId" placeholder="Telegram ID гравця" style="width:100%; padding:10px; margin:8px 0 6px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
+                <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                    <div style="flex:1;">
+                        <label class="admin-label">Спроби колеса</label>
+                        <input type="number" id="newUserSpinsCount" value="1" style="width:100%; padding:8px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
+                    </div>
+                    <div style="flex:1;">
+                        <label class="admin-label">Голда (G)</label>
+                        <input type="number" id="newUserGoldCount" value="500" style="width:100%; padding:8px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
+                    </div>
+                </div>
+                <button type="button" class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="addNewUserRewards()">Нарахувати / Змінити</button>
             </div>
-            <button type="button" class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="addNewUserRewards()">Нарахувати</button>
+            <div id="adminUserList"></div>
         </div>
-        <div id="adminUserList"></div>
+
+        <!-- ПІДВКЛАДКА 5: JSON -->
+        <div id="admin-sub-json" class="admin-subpanel">
+            <div class="admin-section">
+                <h3>💾 Бекап / Імпорт каталогу (JSON)</h3>
+                <textarea id="catalogJsonBox" class="admin-textarea" rows="6"></textarea>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="admin-btn" style="flex:1;" onclick="exportCatalogJson()">Експорт</button>
+                    <button type="button" class="admin-btn" style="flex:1; background:var(--success);" onclick="importCatalogJson()">Імпорт</button>
+                    <button type="button" class="admin-btn" style="background:var(--danger);" onclick="resetCatalogToDefault()">Скинути</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- ДЕТАЛЬ ТОВАРУ -->
@@ -1137,6 +1223,7 @@
         let currentProduct = null, selectedFlavorName = null, lastWonPrizeObj = null;
         let isSpinning = false, isUpgrading = false;
         let activeCategory = 'all';
+        let activeAdminSubtab = 'stock';
         let favorites = JSON.parse(localStorage.getItem('vapebar_favs') || '[]');
         let cart = [];
 
@@ -1182,18 +1269,23 @@
             return !!(item && (item.promoTheme === 'christmas' || /christmas/i.test(item.name || '')));
         }
 
-        // Автоматично застосовує новорічну акцію до Christmas 30ml (навіть якщо вона вже в базі)
         function applyAutoChristmasPromo(items) {
             if (!Array.isArray(items)) return;
-            items.forEach(item => {
+            let xmasIdx = -1;
+            items.forEach((item, idx) => {
                 if (/christmas/i.test(item.name || '')) {
                     item.cat = 'promo';
                     if (!item.oldPrice) item.oldPrice = 260;
                     item.price = 200;
                     item.promoTheme = 'christmas';
                     item.promoLabel = 'НОВОРІЧНА АКЦІЯ ЦІНА 200ГРН за 30мл';
+                    if (xmasIdx === -1) xmasIdx = idx;
                 }
             });
+            if (xmasIdx > 0) {
+                const [xmasItem] = items.splice(xmasIdx, 1);
+                items.unshift(xmasItem);
+            }
         }
 
         function setSyncStatus(text, color = '#a69ec2') {
@@ -1201,6 +1293,15 @@
             if (!el) return;
             el.textContent = text;
             el.style.color = color;
+        }
+
+        function switchAdminSubtab(sub, btn) {
+            activeAdminSubtab = sub;
+            document.querySelectorAll('.admin-subtab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.admin-subpanel').forEach(p => p.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const panel = document.getElementById(`admin-sub-${sub}`);
+            if (panel) panel.classList.add('active');
         }
 
         function getVariantLabel(cat) {
@@ -1217,7 +1318,6 @@
             });
         }
 
-        // ДИНАМІЧНІ ФІЛЬТРИ ВИРОБНИКІВ ТА ОБ'ЄМІВ ПРЯМО З КАТАЛОГУ
         function syncFilterOptionsForCategory() {
             const brandSelect = document.getElementById('brandFilter');
             const volSelect = document.getElementById('volumeFilter');
@@ -1527,7 +1627,7 @@
             listEl.innerHTML = '';
             let grandTotal = 0;
 
-            catalogItems.forEach(item => {
+            catalogItems.forEach((item, idx) => {
                 const flavors = Array.isArray(item.flavors) ? item.flavors : [];
                 const itemSum = flavors.reduce((acc, f) => acc + Math.max(0, parseInt(f.qty, 10) || 0), 0);
                 grandTotal += itemSum;
@@ -1535,14 +1635,44 @@
                 const row = document.createElement('div');
                 row.className = 'stock-summary-row';
                 row.innerHTML = `
-                    <span class="stock-summary-name">${escapeAttr(item.name)}</span>
-                    <span class="stock-summary-qty ${itemSum <= 0 ? 'zero' : ''}">${itemSum} шт.</span>
+                    <div class="stock-summary-left">
+                        <span class="stock-pos-badge">#${idx + 1}</span>
+                        <span class="stock-summary-name">${escapeAttr(item.name)}</span>
+                    </div>
+                    <div class="stock-summary-right">
+                        <span class="stock-summary-qty ${itemSum <= 0 ? 'zero' : ''}">${itemSum} шт.</span>
+                        <button type="button" class="move-btn" title="Вгору" onclick="moveCatalogItem(${idx}, -1)">↑</button>
+                        <button type="button" class="move-btn" title="Вниз" onclick="moveCatalogItem(${idx}, 1)">↓</button>
+                    </div>
                 `;
                 listEl.appendChild(row);
             });
 
             totalEl.textContent = `${grandTotal} шт.`;
         }
+
+        window.moveCatalogItem = async function(idx, delta) {
+            const targetIdx = idx + delta;
+            if (targetIdx < 0 || targetIdx >= catalogItems.length) return;
+            const [item] = catalogItems.splice(idx, 1);
+            catalogItems.splice(targetIdx, 0, item);
+            renderAdminStockSummary();
+            renderCatalog();
+            exportCatalogJson();
+            await saveCatalogToDB(false);
+        };
+
+        window.moveSelectedProductToTop = async function() {
+            const item = getSelectedAdminProduct();
+            if (!item) return;
+            const idx = catalogItems.findIndex(i => String(i.id) === String(item.id));
+            if (idx <= 0) return;
+            const [picked] = catalogItems.splice(idx, 1);
+            catalogItems.unshift(picked);
+            renderAdminPanel();
+            renderCatalog();
+            await saveCatalogToDB(true);
+        };
 
         function getSelectedAdminProduct() {
             const sel = document.getElementById('adminProductSelect');
@@ -1554,7 +1684,7 @@
             renderAdminStockSummary();
             const sel = document.getElementById('adminProductSelect');
             const prev = sel.value;
-            sel.innerHTML = catalogItems.map(i => `<option value="${i.id}">${escapeAttr(i.name)} (${escapeAttr(i.cat === 'promo' ? 'Акція' : i.brand)})</option>`).join('');
+            sel.innerHTML = catalogItems.map((i, idx) => `<option value="${i.id}">#${idx + 1} ${escapeAttr(i.name)} (${escapeAttr(i.cat === 'promo' ? 'Акція' : i.brand)})</option>`).join('');
             if (prev && catalogItems.some(i => String(i.id) === String(prev))) sel.value = prev;
             loadSelectedProductIntoEditor();
             exportCatalogJson();
@@ -1721,7 +1851,7 @@
             }).filter(Boolean) : [];
 
             const newItem = { id: Date.now(), cat, brand, volume, name, price, goldPrice, img, desc, flavors };
-            catalogItems.unshift(newItem);
+            catalogItems.splice(1, 0, newItem);
             applyAutoChristmasPromo(catalogItems);
             await saveCatalogToDB(true);
 
@@ -1972,7 +2102,7 @@
         function renderInventory() { const box = document.getElementById('userInventory'); box.innerHTML = ''; if (!userInventory.length) return box.innerHTML = `<div class="empty-state" style="grid-column:span 2;">Інвентар порожній</div>`; userInventory.forEach((it, i) => { const d = document.createElement('div'); d.className = 'inventory-item'; d.innerHTML = `<img src="${escapeAttr(it.img)}" alt="${escapeAttr(it.name)}"><b>${escapeAttr(it.name)}</b><div class="inventory-actions"><button class="btn-inv-action" onclick="tg.openTelegramLink('https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent('Вивести: '+it.name)}')">Вивести</button><button class="btn-inv-sell" onclick="sellInv(${i})">Продати (${it.price} G)</button></div>`; box.appendChild(d); }); }
         async function sellInv(i) { userGold += userInventory[i].price; userInventory.splice(i, 1); updateUIState(); await syncUserToDB(); }
         window.modUser = async function(id, f, delta) { const db = await loadDatabase(); if (!db.users[id]) return; db.users[id][f] = Math.max(0, (db.users[id][f]||0) + delta); await saveDatabase(db); renderAdminPanel(); };
-        window.addNewUserRewards = async function() { const id = document.getElementById('newUserId').value.trim(); if (!id) return; const s = parseInt(document.getElementById('newUserSpinsCount').value)||0, g = parseInt(document.getElementById('newUserGoldCount').value)||0; const db = await loadDatabase(); db.users[id] = db.users[id] || { name:'Гравець', spins:0, gold:0, inventory:[] }; db.users[id].spins += s; db.users[id].gold += g; await saveDatabase(db); renderAdminPanel(); };
+        window.addNewUserRewards = async function() { const id = document.getElementById('newUserId').value.trim(); if (!id) return; const s = parseInt(document.getElementById('newUserSpinsCount').value)||0, g = parseInt(document.getElementById('newUserGoldCount').value)||0; const db = await loadDatabase(); db.users[id] = db.users[id] || { name:'Гравець', spins:0, gold:0, inventory:[] }; db.users[id].spins = Math.max(0, (db.users[id].spins||0) + s); db.users[id].gold = Math.max(0, (db.users[id].gold||0) + g); await saveDatabase(db); renderAdminPanel(); };
     </script>
 </body>
 </html>
