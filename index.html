@@ -304,6 +304,7 @@
             <button type="button" class="admin-subtab-btn" data-sub="create" onclick="switchAdminSubtab('create', this)">+ Товар</button>
             <button type="button" class="admin-subtab-btn" data-sub="visits" onclick="switchAdminSubtab('visits', this)">Візити</button>
             <button type="button" class="admin-subtab-btn" data-sub="players" onclick="switchAdminSubtab('players', this)">Гравці / G</button>
+            <button type="button" class="admin-subtab-btn" data-sub="broadcast" onclick="switchAdminSubtab('broadcast', this)">Розсилка</button>
             <button type="button" class="admin-subtab-btn" data-sub="json" onclick="switchAdminSubtab('json', this)">JSON</button>
         </div>
 
@@ -404,6 +405,18 @@
                 <button type="button" class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="addNewUserRewards()">Нарахувати / Змінити</button>
             </div>
             <div id="adminUserList"></div>
+        </div>
+
+        <div id="admin-sub-broadcast" class="admin-subpanel">
+            <div class="admin-section">
+                <h3>Розсилка всім користувачам</h3>
+                <label class="admin-label">URL фото (необов'язково)</label>
+                <input id="broadcastPhoto" class="admin-input" placeholder="https://...">
+                <label class="admin-label">Текст повідомлення</label>
+                <textarea id="broadcastText" class="admin-textarea" rows="4" placeholder="Текст розсилки..."></textarea>
+                <button type="button" class="btn-primary" style="padding:11px; font-size:13px;" onclick="sendBroadcast()">Відправити розсилку</button>
+                <div id="broadcastStatus" class="sync-status"></div>
+            </div>
         </div>
 
         <div id="admin-sub-json" class="admin-subpanel">
@@ -513,15 +526,19 @@
         function getSortedFlavors(flavors) { return (Array.isArray(flavors) ? [...flavors] : []).sort((a, b) => ((Number(b.qty) || 0) > 0 ? 1 : 0) - ((Number(a.qty) || 0) > 0 ? 1 : 0)); }
 
         async function apiRequest(action, payload = {}) {
-            const headers = { "Content-Type": "application/json" };
-            if (initData) headers["X-Telegram-Init-Data"] = initData;
             const res = await fetch(API_URL, {
                 method: "POST",
-                headers,
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ action, initData, ...payload })
             });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return await res.json();
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 403 && data.banned) {
+                return { ok: false, banned: true };
+            }
+            if (!res.ok) {
+                throw new Error(data.error || `HTTP ${res.status}`);
+            }
+            return data;
         }
 
         function syncFilterOptionsForCategory() {
@@ -636,9 +653,14 @@
             syncFilterOptionsForCategory();
             renderCatalog();
 
+            if (!initData) {
+                setSyncStatus("Відкрийте магазин через Telegram-бота", "#ffd54f");
+                return;
+            }
+
             try {
                 const data = await apiRequest("bootstrap");
-                if (data.blocked) {
+                if (data.banned) {
                     document.getElementById('blockedScreen').classList.add('active');
                     return;
                 }
@@ -648,15 +670,18 @@
                     syncFilterOptionsForCategory();
                     renderCatalog();
                 }
-                if (typeof data.gold === "number") {
-                    userGold = data.gold;
+                if (data.user && typeof data.user.gold === "number") {
+                    userGold = data.user.gold;
                     updateUIState();
                 }
-                if (data.isAdmin || telegramId === ADMIN_ID) {
+                if (data.isAdmin) {
+                    visitorsLog = data.visitors || {};
+                    bannedUsers = Array.isArray(data.bannedUsers) ? data.bannedUsers.map(String) : [];
+                    adminUsers = data.users || {};
                     document.getElementById('adminTabBtn').style.display = "flex";
                 }
             } catch (e) {
-                setSyncStatus("Не вдалося з'єднатися з API", "#ff5252");
+                setSyncStatus(`Помилка API: ${e.message}`, "#ff5252");
             }
         }
         initApp();
@@ -680,8 +705,7 @@
         window.toggleBanUser = async function(targetId) {
             targetId = String(targetId || '').trim();
             if (!targetId || targetId === ADMIN_ID) return;
-            const isBan = bannedUsers.includes(targetId);
-            const res = await apiRequest("admin_ban_user", { targetId, banned: !isBan });
+            const res = await apiRequest("toggleBan", { targetId });
             if (res.ok && Array.isArray(res.bannedUsers)) {
                 bannedUsers = res.bannedUsers.map(String);
                 renderAdminVisits();
@@ -729,15 +753,6 @@
             sel.innerHTML = catalogItems.map((i, idx) => `<option value="${i.id}">#${idx + 1} ${escapeAttr(i.name)} (${escapeAttr(i.cat === 'promo' ? 'Акція' : i.brand)})</option>`).join('');
             if (prev && catalogItems.some(i => String(i.id) === String(prev))) sel.value = prev;
             loadSelectedProductIntoEditor(); exportCatalogJson();
-
-            apiRequest("admin_state").then(res => {
-                if (!res || !res.ok) return;
-                visitorsLog = res.visitors || {};
-                bannedUsers = Array.isArray(res.bannedUsers) ? res.bannedUsers.map(String) : [];
-                adminUsers = res.users || {};
-                renderAdminVisits();
-                renderAdminUsersBox();
-            }).catch(() => {});
         }
 
         function loadSelectedProductIntoEditor() {
@@ -793,7 +808,7 @@
             setSyncStatus("Збереження в базу...", "#ffd54f");
             let ok = false;
             try {
-                const res = await apiRequest("save_catalog", { catalog: catalogItems });
+                const res = await apiRequest("saveCatalog", { catalog: catalogItems });
                 ok = Boolean(res && res.ok);
             } catch { ok = false; }
             exportCatalogJson(); syncFilterOptionsForCategory(); renderCatalog(); renderAdminStockSummary();
@@ -803,6 +818,23 @@
         window.exportCatalogJson = function() { document.getElementById('catalogJsonBox').value = JSON.stringify(catalogItems, null, 2); };
         window.importCatalogJson = async function() { try { const parsed = JSON.parse(document.getElementById('catalogJsonBox').value); if (!Array.isArray(parsed)) throw new Error(); catalogItems = parsed; applyAutoChristmasPromo(catalogItems); await saveCatalogToDB(true); syncFilterOptionsForCategory(); renderCatalog(); renderAdminPanel(); } catch { alert("Некоректний JSON"); } };
         window.resetCatalogToDefault = async function() { if (!confirm("Повернути стандартний каталог?")) return; catalogItems = JSON.parse(JSON.stringify(defaultCatalogItems)); await saveCatalogToDB(true); syncFilterOptionsForCategory(); renderCatalog(); renderAdminPanel(); };
+
+        window.sendBroadcast = async function() {
+            const text = document.getElementById('broadcastText').value.trim();
+            const photoUrl = document.getElementById('broadcastPhoto').value.trim();
+            const statusEl = document.getElementById('broadcastStatus');
+            if (!text && !photoUrl) return alert("Введіть текст або фото");
+            statusEl.textContent = "Відправка...";
+            statusEl.style.color = "#ffd54f";
+            try {
+                const res = await apiRequest("broadcast", { text, photoUrl });
+                statusEl.textContent = `Готово: надіслано ${res.sent || 0}, помилок ${res.failed || 0}`;
+                statusEl.style.color = "#00c853";
+            } catch (e) {
+                statusEl.textContent = `Помилка: ${e.message}`;
+                statusEl.style.color = "#ff5252";
+            }
+        };
 
         function openAddGoldModal() { document.getElementById('addGoldModal').classList.add('active'); calcBuyGoldPrice(); }
         function closeAddGoldModal() { document.getElementById('addGoldModal').classList.remove('active'); }
@@ -820,13 +852,13 @@
             if (tabId === 'admin-tab') renderAdminPanel();
         }
         window.modUser = async function(id, f, delta) {
-            const res = await apiRequest("admin_mod_user", { targetId: String(id), field: f, delta });
+            const res = await apiRequest("setGold", { targetId: String(id), delta });
             if (res.ok && res.users) { adminUsers = res.users; renderAdminUsersBox(); }
         };
         window.addNewUserRewards = async function() {
             const id = document.getElementById('newUserId').value.trim(); if (!id) return;
             const g = parseInt(document.getElementById('newUserGoldCount').value)||0;
-            const res = await apiRequest("admin_mod_user", { targetId: id, field: "gold", delta: g, createIfMissing: true });
+            const res = await apiRequest("setGold", { targetId: id, delta: g });
             if (res.ok && res.users) { adminUsers = res.users; renderAdminUsersBox(); }
         };
     </script>
