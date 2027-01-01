@@ -441,8 +441,7 @@
     </div>
 
     <script>
-        const BIN_ID = "6af5e0dbac6210605a82d58f";
-        const MASTER_KEY = "$2a$10$twVc2NLmNWiYw5sLqyPCw.zpUaV5OLoXxATMPUy/WHSPV3X5yePRq";
+        const API_URL = "https://vapebar-app.timcenkoevgenij3.workers.dev/api";
         const MANAGER_USERNAME = "vapebarman";
         const ADMIN_ID = "1249588139";
 
@@ -450,6 +449,7 @@
         tg.expand();
         tg.ready();
 
+        const initData = tg.initData || "";
         const tgUser = tg.initDataUnsafe?.user;
         const telegramId = tgUser ? String(tgUser.id) : null;
         const username = tgUser?.username ? `@${tgUser.username}` : (tgUser?.first_name || "Клієнт");
@@ -462,6 +462,7 @@
         let cart = [];
         let visitorsLog = {};
         let bannedUsers = [];
+        let adminUsers = {};
 
         const defaultCatalogItems = [
             { id: 1, cat: 'liquids', brand: 'Chaser Lab', volume: '10ml', name: "Chaser 10ml", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuR9NdbxBu7saLLUgnzP8yEsU1t1ANLJXLTOQc50rpmA&s=10", desc: "Класична лінійка, класичні смаки. 10 мл ідеально для тесту.", flavors: [{ name: "Mint", qty: 3 }, { name: "Berry", qty: 2 }] },
@@ -510,6 +511,18 @@
         }
         function getVariantLabel(cat) { return cat === 'pods' ? { title: 'Кольори:', cta: 'Обрати колір' } : cat === 'cartridges' ? { title: 'Опір:', cta: 'Обрати опір' } : { title: 'Смаки:', cta: 'Обрати смак' }; }
         function getSortedFlavors(flavors) { return (Array.isArray(flavors) ? [...flavors] : []).sort((a, b) => ((Number(b.qty) || 0) > 0 ? 1 : 0) - ((Number(a.qty) || 0) > 0 ? 1 : 0)); }
+
+        async function apiRequest(action, payload = {}) {
+            const headers = { "Content-Type": "application/json" };
+            if (initData) headers["X-Telegram-Init-Data"] = initData;
+            const res = await fetch(API_URL, {
+                method: "POST",
+                headers,
+                body: JSON.stringify({ action, initData, ...payload })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+        }
 
         function syncFilterOptionsForCategory() {
             const brandSelect = document.getElementById('brandFilter'), volSelect = document.getElementById('volumeFilter'), filtersRow = document.getElementById('filtersRow');
@@ -615,54 +628,36 @@
             tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Замовлення:\n\n${lines}\n\nРазом: ${total} грн\nНік: ${username} (ID: ${telegramId})`)}`);
         }
 
-        async function loadDatabase() {
-            try { const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, { headers: { "X-Master-Key": MASTER_KEY } }); if (!res.ok) throw new Error(); const d = await res.json(); return d.record || { users: {}, visitors: {}, bannedUsers: [], catalog: null }; }
-            catch { return { users: {}, visitors: {}, bannedUsers: [], catalog: null }; }
-        }
-        async function saveDatabase(db) {
-            try { const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, { method: "PUT", headers: { "Content-Type": "application/json", "X-Master-Key": MASTER_KEY }, body: JSON.stringify(db) }); return res.ok; }
-            catch { return false; }
-        }
         function updateUIState() { document.getElementById('headerGoldVal').textContent = userGold; }
 
         async function initApp() {
             applyGoldVisibility();
-            const db = await loadDatabase();
-            if (Array.isArray(db.catalog) && db.catalog.length) catalogItems = db.catalog;
-            visitorsLog = db.visitors || {};
-            bannedUsers = Array.isArray(db.bannedUsers) ? db.bannedUsers.map(String) : [];
-
-            if (telegramId && bannedUsers.includes(telegramId) && telegramId !== ADMIN_ID) {
-                document.getElementById('blockedScreen').classList.add('active');
-                return;
-            }
-
             applyAutoChristmasPromo(catalogItems);
             syncFilterOptionsForCategory();
             renderCatalog();
 
-            if (!telegramId) return;
-
-            const now = new Date().toISOString();
-            const prevV = visitorsLog[telegramId] || { id: telegramId, name: username, firstSeen: now, visits: 0 };
-            visitorsLog[telegramId] = {
-                id: telegramId,
-                name: username,
-                firstSeen: prevV.firstSeen || now,
-                lastSeen: now,
-                visits: (prevV.visits || 0) + 1
-            };
-
-            db.users = db.users || {};
-            if (!db.users[telegramId]) db.users[telegramId] = { name: username, gold: 0 };
-            db.users[telegramId].name = username;
-            db.visitors = visitorsLog;
-            db.bannedUsers = bannedUsers;
-            await saveDatabase(db);
-
-            userGold = Number(db.users[telegramId].gold) || 0;
-            updateUIState();
-            if (telegramId === ADMIN_ID) document.getElementById('adminTabBtn').style.display = "flex";
+            try {
+                const data = await apiRequest("bootstrap");
+                if (data.blocked) {
+                    document.getElementById('blockedScreen').classList.add('active');
+                    return;
+                }
+                if (Array.isArray(data.catalog) && data.catalog.length) {
+                    catalogItems = data.catalog;
+                    applyAutoChristmasPromo(catalogItems);
+                    syncFilterOptionsForCategory();
+                    renderCatalog();
+                }
+                if (typeof data.gold === "number") {
+                    userGold = data.gold;
+                    updateUIState();
+                }
+                if (data.isAdmin || telegramId === ADMIN_ID) {
+                    document.getElementById('adminTabBtn').style.display = "flex";
+                }
+            } catch (e) {
+                setSyncStatus("Не вдалося з'єднатися з API", "#ff5252");
+            }
         }
         initApp();
 
@@ -685,13 +680,12 @@
         window.toggleBanUser = async function(targetId) {
             targetId = String(targetId || '').trim();
             if (!targetId || targetId === ADMIN_ID) return;
-            const db = await loadDatabase();
-            const set = new Set((db.bannedUsers || []).map(String));
-            if (set.has(targetId)) set.delete(targetId); else set.add(targetId);
-            bannedUsers = [...set];
-            db.bannedUsers = bannedUsers;
-            await saveDatabase(db);
-            renderAdminVisits();
+            const isBan = bannedUsers.includes(targetId);
+            const res = await apiRequest("admin_ban_user", { targetId, banned: !isBan });
+            if (res.ok && Array.isArray(res.bannedUsers)) {
+                bannedUsers = res.bannedUsers.map(String);
+                renderAdminVisits();
+            }
         };
 
         window.banManualUser = async function() {
@@ -718,24 +712,32 @@
         window.moveSelectedProductToTop = async function() { const item = getSelectedAdminProduct(); if (!item) return; const idx = catalogItems.findIndex(i => String(i.id) === String(item.id)); if (idx <= 0) return; const [picked] = catalogItems.splice(idx, 1); catalogItems.unshift(picked); renderAdminPanel(); renderCatalog(); await saveCatalogToDB(true); };
         function getSelectedAdminProduct() { const sel = document.getElementById('adminProductSelect'); return catalogItems.find(i => String(i.id) === String(sel?.value || '')) || null; }
 
+        function renderAdminUsersBox() {
+            const box = document.getElementById('adminUserList'); box.innerHTML = '';
+            Object.keys(adminUsers || {}).forEach(id => {
+                const u = adminUsers[id], d = document.createElement('div'); d.className = 'admin-user-card';
+                d.innerHTML = `<b>${escapeAttr(u.name)}</b> (ID: ${id})<br>Голда: <b>${u.gold||0} G</b><div class="admin-controls-row"><div class="admin-controls"><button class="admin-btn minus" onclick="modUser('${id}','gold',-100)">-100G</button><button class="admin-btn" onclick="modUser('${id}','gold',100)">+100G</button></div></div>`;
+                box.appendChild(d);
+            });
+        }
+
         function renderAdminPanel() {
             renderAdminStockSummary();
             renderAdminVisits();
+            renderAdminUsersBox();
             const sel = document.getElementById('adminProductSelect'), prev = sel.value;
             sel.innerHTML = catalogItems.map((i, idx) => `<option value="${i.id}">#${idx + 1} ${escapeAttr(i.name)} (${escapeAttr(i.cat === 'promo' ? 'Акція' : i.brand)})</option>`).join('');
             if (prev && catalogItems.some(i => String(i.id) === String(prev))) sel.value = prev;
             loadSelectedProductIntoEditor(); exportCatalogJson();
-            loadDatabase().then(db => {
-                visitorsLog = db.visitors || visitorsLog;
-                bannedUsers = Array.isArray(db.bannedUsers) ? db.bannedUsers.map(String) : bannedUsers;
+
+            apiRequest("admin_state").then(res => {
+                if (!res || !res.ok) return;
+                visitorsLog = res.visitors || {};
+                bannedUsers = Array.isArray(res.bannedUsers) ? res.bannedUsers.map(String) : [];
+                adminUsers = res.users || {};
                 renderAdminVisits();
-                const box = document.getElementById('adminUserList'); box.innerHTML = '';
-                Object.keys(db.users || {}).forEach(id => {
-                    const u = db.users[id], d = document.createElement('div'); d.className = 'admin-user-card';
-                    d.innerHTML = `<b>${escapeAttr(u.name)}</b> (ID: ${id})<br>Голда: <b>${u.gold||0} G</b><div class="admin-controls-row"><div class="admin-controls"><button class="admin-btn minus" onclick="modUser('${id}','gold',-100)">-100G</button><button class="admin-btn" onclick="modUser('${id}','gold',100)">+100G</button></div></div>`;
-                    box.appendChild(d);
-                });
-            });
+                renderAdminUsersBox();
+            }).catch(() => {});
         }
 
         function loadSelectedProductIntoEditor() {
@@ -789,7 +791,11 @@
         };
         window.saveCatalogToDB = async function(showAlert = true) {
             setSyncStatus("Збереження в базу...", "#ffd54f");
-            const db = await loadDatabase(); db.catalog = catalogItems; const ok = await saveDatabase(db);
+            let ok = false;
+            try {
+                const res = await apiRequest("save_catalog", { catalog: catalogItems });
+                ok = Boolean(res && res.ok);
+            } catch { ok = false; }
             exportCatalogJson(); syncFilterOptionsForCategory(); renderCatalog(); renderAdminStockSummary();
             setSyncStatus(ok ? "Збережено в базу" : "Помилка збереження", ok ? "#00c853" : "#ff5252");
             if (showAlert) alert(ok ? "Каталог збережено в базі!" : "Помилка збереження");
@@ -813,8 +819,16 @@
             document.getElementById(tabId).classList.add('active'); if (btn) btn.classList.add('active');
             if (tabId === 'admin-tab') renderAdminPanel();
         }
-        window.modUser = async function(id, f, delta) { const db = await loadDatabase(); if (!db.users[id]) return; db.users[id][f] = Math.max(0, (db.users[id][f]||0) + delta); await saveDatabase(db); renderAdminPanel(); };
-        window.addNewUserRewards = async function() { const id = document.getElementById('newUserId').value.trim(); if (!id) return; const g = parseInt(document.getElementById('newUserGoldCount').value)||0; const db = await loadDatabase(); db.users[id] = db.users[id] || { name:'Гравець', gold:0 }; db.users[id].gold = Math.max(0, (db.users[id].gold||0) + g); await saveDatabase(db); renderAdminPanel(); };
+        window.modUser = async function(id, f, delta) {
+            const res = await apiRequest("admin_mod_user", { targetId: String(id), field: f, delta });
+            if (res.ok && res.users) { adminUsers = res.users; renderAdminUsersBox(); }
+        };
+        window.addNewUserRewards = async function() {
+            const id = document.getElementById('newUserId').value.trim(); if (!id) return;
+            const g = parseInt(document.getElementById('newUserGoldCount').value)||0;
+            const res = await apiRequest("admin_mod_user", { targetId: id, field: "gold", delta: g, createIfMissing: true });
+            if (res.ok && res.users) { adminUsers = res.users; renderAdminUsersBox(); }
+        };
     </script>
 </body>
 </html>
