@@ -147,8 +147,10 @@
         .admin-label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-weight: 700; }
         .admin-input, .admin-select, .admin-textarea { width: 100%; background: #0c0716; border: 1px solid var(--card-border); color: #fff; border-radius: 10px; padding: 9px 11px; font-size: 13px; margin-bottom: 8px; outline: none; }
         .admin-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .flavor-stock-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0d0718; border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; }
+        .flavor-stock-row { display: flex; flex-direction: column; gap: 6px; background: #0d0718; border: 1px solid rgba(255,255,255,0.11); border-radius: 12px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
+        .flavor-top-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
         .flavor-name-input { flex: 1; min-width: 120px; background: #140c24; border: 1px solid rgba(155, 108, 255, 0.35); color: #fff; border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 700; outline: none; }
+        .flavor-meta-input { width: 100%; background: #120a21; border: 1px solid rgba(155, 108, 255, 0.25); color: #e9e0ff; border-radius: 8px; padding: 6px 8px; font-size: 12px; outline: none; }
         .stock-qty-input { width: 58px; background: #1a102b; border: 1px solid var(--card-border); color: #fff; border-radius: 8px; padding: 5px; text-align: center; font-weight: 700; }
         .sync-status { font-size: 12px; color: var(--text-muted); margin-top: 8px; text-align: center; min-height: 18px; }
 
@@ -182,7 +184,7 @@
         .product-detail { display: none; position: fixed; inset: 0; background: var(--bg-dark); background-image: var(--bg-gradient); z-index: 220; overflow-y: auto; padding: 22px 16px 40px; }
         .product-detail.active { display: block; }
         .detail-close { position: fixed; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--card-border); background: rgba(24,15,38,0.9); color: #fff; font-size: 22px; cursor: pointer; }
-        .detail-img { width: 100%; max-width: 300px; height: 240px; object-fit: cover; border-radius: 18px; margin: 24px auto 16px; display: block; }
+        .detail-img { width: 100%; max-width: 300px; height: 240px; object-fit: cover; border-radius: 18px; margin: 24px auto 16px; display: block; transition: opacity 0.16s ease; }
         .detail-desc { color: var(--text-muted); font-size: 14px; line-height: 1.55; max-width: 380px; margin: 0 auto 14px; text-align: left; white-space: pre-line; }
 
         .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 74px; background: rgba(13, 8, 22, 0.96); backdrop-filter: blur(14px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--card-border); z-index: 120; }
@@ -320,7 +322,7 @@
 
         <div id="admin-sub-editor" class="admin-subpanel">
             <div class="admin-section">
-                <h3>Редактор позиції та варіантів</h3>
+                <h3>Конструктор позиції та варіантів</h3>
                 <label class="admin-label">Оберіть товар</label>
                 <select id="adminProductSelect" class="admin-select" onchange="loadSelectedProductIntoEditor()"></select>
                 <div class="admin-grid-2">
@@ -343,19 +345,24 @@
                     <div><label class="admin-label">Ціна (грн)</label><input id="editProdPrice" class="admin-input" type="number"></div>
                     <div><label class="admin-label">Ціна (G)</label><input id="editProdGold" class="admin-input" type="number"></div>
                 </div>
-                <label class="admin-label">URL фото</label><input id="editProdImg" class="admin-input" type="text">
-                <label class="admin-label">Опис</label><textarea id="editProdDesc" class="admin-textarea" rows="2"></textarea>
+                <label class="admin-label">Базове фото товару (URL)</label><input id="editProdImg" class="admin-input" type="text">
+                <label class="admin-label">Базовий опис товару</label><textarea id="editProdDesc" class="admin-textarea" rows="2"></textarea>
                 <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
                     <button type="button" class="admin-btn" style="flex:1; background:var(--success);" onclick="applyEditToSelectedProduct()">Зберегти картку</button>
                     <button type="button" class="admin-btn" style="background:#0284c7;" onclick="moveSelectedProductToTop()">На 1-ше місце</button>
                     <button type="button" class="admin-btn minus" onclick="deleteSelectedProduct()">Видалити</button>
                 </div>
-                <div id="adminVariantsTitle" class="flavors-title" style="margin-top:10px;">Смаки:</div>
+                <div id="adminVariantsTitle" class="flavors-title" style="margin-top:12px;">Смаки:</div>
                 <div id="adminFlavorsList"></div>
-                <div style="display:flex; gap:6px; margin-top:8px;">
-                    <input id="adminNewFlavorName" class="admin-input" style="margin:0; flex:1;" placeholder="Новий варіант">
-                    <input id="adminNewFlavorQty" class="stock-qty-input" type="number" min="0" value="3">
-                    <button type="button" class="admin-btn" onclick="addFlavorToSelectedProduct()">+ Додати</button>
+                <div style="border-top:1px dashed rgba(155,108,255,0.3); padding-top:10px; margin-top:8px;">
+                    <div class="admin-label">Новий варіант (конструктор)</div>
+                    <div style="display:flex; gap:6px; margin-bottom:6px;">
+                        <input id="adminNewFlavorName" class="admin-input" style="margin:0; flex:1;" placeholder="Назва (напр. Apricot Compote)">
+                        <input id="adminNewFlavorQty" class="stock-qty-input" type="number" min="0" value="3">
+                    </div>
+                    <input id="adminNewFlavorImg" class="admin-input" placeholder="URL фото саме цього смаку (необов'язково)">
+                    <textarea id="adminNewFlavorDesc" class="admin-textarea" rows="2" placeholder="Опис саме цього смаку (необов'язково)"></textarea>
+                    <button type="button" class="admin-btn" style="width:100%; padding:8px;" onclick="addFlavorToSelectedProduct()">+ Додати варіант</button>
                 </div>
             </div>
         </div>
@@ -379,10 +386,10 @@
                 </div>
                 <div class="admin-grid-2">
                     <input id="newProdGold" class="admin-input" type="number" placeholder="Ціна G">
-                    <input id="newProdImg" class="admin-input" placeholder="URL фото">
+                    <input id="newProdImg" class="admin-input" placeholder="URL базового фото">
                 </div>
-                <textarea id="newProdFlavors" class="admin-textarea" rows="3" placeholder="Mint: 3"></textarea>
-                <textarea id="newProdDesc" class="admin-textarea" rows="2" placeholder="Опис"></textarea>
+                <textarea id="newProdFlavors" class="admin-textarea" rows="4" placeholder="Формат: Назва: шт | URL_фото | Опис&#10;Apricot Compote: 3 | https://... | Солодкий компот з абрикоса"></textarea>
+                <textarea id="newProdDesc" class="admin-textarea" rows="2" placeholder="Базовий опис"></textarea>
                 <button type="button" class="btn-primary" style="padding:11px; font-size:13px;" onclick="createNewCatalogProduct()">Додати позицію в магазин</button>
             </div>
         </div>
@@ -478,9 +485,9 @@
         let adminUsers = {};
 
         const defaultCatalogItems = [
-            { id: 1, cat: 'liquids', brand: 'Chaser Lab', volume: '10ml', name: "Chaser 10ml", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuR9NdbxBu7saLLUgnzP8yEsU1t1ANLJXLTOQc50rpmA&s=10", desc: "Класична лінійка, класичні смаки. 10 мл ідеально для тесту.", flavors: [{ name: "Mint", qty: 3 }, { name: "Berry", qty: 2 }] },
-            { id: 2, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser Black 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Лінійка змішаних смаків для незвичайних поєднань.", flavors: [{ name: "Blueberry Blackcurrant", qty: 3 }, { name: "Green tea", qty: 0 }, { name: "Raspberry", qty: 2 }, { name: "Summer tea", qty: 1 }, { name: "Peach gooseberry", qty: 0 }] },
-            { id: 901, cat: 'promo', brand: 'Акція', volume: '30ml', name: "МЕГА АКЦІЯ: 3 банки 30мл", price: 750, goldPrice: 2500, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Комплект з 3 банок по 30 мл за вигідною ціною.", flavors: [{ name: "Мікс на вибір", qty: 3 }] }
+            { id: 1, cat: 'liquids', brand: 'Chaser Lab', volume: '10ml', name: "Chaser 10ml", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuR9NdbxBu7saLLUgnzP8yEsU1t1ANLJXLTOQc50rpmA&s=10", desc: "Класична лінійка, класичні смаки. 10 мл ідеально для тесту.", flavors: [{ name: "Mint", qty: 3, img: "", desc: "" }, { name: "Berry", qty: 2, img: "", desc: "" }] },
+            { id: 2, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser Black 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Лінійка змішаних смаків для незвичайних поєднань.", flavors: [{ name: "Blueberry Blackcurrant", qty: 3, img: "", desc: "" }, { name: "Green tea", qty: 0, img: "", desc: "" }, { name: "Raspberry", qty: 2, img: "", desc: "" }, { name: "Summer tea", qty: 1, img: "", desc: "" }, { name: "Peach gooseberry", qty: 0, img: "", desc: "" }] },
+            { id: 901, cat: 'promo', brand: 'Акція', volume: '30ml', name: "МЕГА АКЦІЯ: 3 банки 30мл", price: 750, goldPrice: 2500, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Комплект з 3 банок по 30 мл за вигідною ціною.", flavors: [{ name: "Мікс на вибір", qty: 3, img: "", desc: "" }] }
         ];
         let catalogItems = JSON.parse(JSON.stringify(defaultCatalogItems));
 
@@ -524,6 +531,27 @@
         }
         function getVariantLabel(cat) { return cat === 'pods' ? { title: 'Кольори:', cta: 'Обрати колір' } : cat === 'cartridges' ? { title: 'Опір:', cta: 'Обрати опір' } : { title: 'Смаки:', cta: 'Обрати смак' }; }
         function getSortedFlavors(flavors) { return (Array.isArray(flavors) ? [...flavors] : []).sort((a, b) => ((Number(b.qty) || 0) > 0 ? 1 : 0) - ((Number(a.qty) || 0) > 0 ? 1 : 0)); }
+
+        function applyVariantPreviewToDetail(item, flavorObj) {
+            if (!item) return;
+            const isPromo = item.cat === 'promo', isXmas = isChristmasPromoItem(item);
+            const baseHeader = `${isXmas ? 'НОВОРІЧНА АКЦІЯ ЦІНА 200ГРН за 30мл' : (isPromo ? 'Акція' : item.brand)}${item.volume ? ' · ' + item.volume : ''}`;
+            const variantImg = (flavorObj?.img || '').trim();
+            const variantDesc = (flavorObj?.desc || '').trim();
+
+            const imgEl = document.getElementById('detailImg');
+            const nextImg = variantImg || item.img;
+            if (imgEl.src !== nextImg) {
+                imgEl.style.opacity = '0.45';
+                imgEl.src = nextImg;
+                imgEl.onload = () => { imgEl.style.opacity = '1'; };
+                setTimeout(() => { imgEl.style.opacity = '1'; }, 180);
+            }
+
+            const bodyText = variantDesc || (item.desc || '');
+            const flavorPrefix = flavorObj?.name ? `Варіант: ${flavorObj.name}\n` : '';
+            document.getElementById('detailDesc').textContent = `${baseHeader}\n${flavorPrefix}\n${bodyText}`;
+        }
 
         async function apiRequest(action, payload = {}) {
             const res = await fetch(API_URL, {
@@ -594,24 +622,33 @@
         function openProductDetailById(id) {
             const item = catalogItems.find(x => String(x.id) === String(id)); if (!item) return;
             currentProduct = item; selectedFlavorName = null;
-            const isPromo = item.cat === 'promo', isXmas = isChristmasPromoItem(item), labels = getVariantLabel(item.cat);
-            document.getElementById('detailImg').src = item.img; document.getElementById('detailTitle').textContent = item.name;
+            const isXmas = isChristmasPromoItem(item), labels = getVariantLabel(item.cat);
+            document.getElementById('detailImg').src = item.img;
+            document.getElementById('detailTitle').textContent = item.name;
             document.getElementById('detailPriceWrap').innerHTML = `${item.oldPrice ? `<span class="old-price-strike" style="font-size:14px;">${item.oldPrice} грн</span>` : ''}<span class="uah-badge ${isXmas ? 'xmas-uah' : ''}" style="font-size:15px;">${item.price} грн</span>${item.goldPrice ? `<span class="gold-badge" style="font-size:13px;">G ${item.goldPrice}</span>` : ''}`;
-            document.getElementById('detailDesc').textContent = `${isXmas ? 'НОВОРІЧНА АКЦІЯ ЦІНА 200ГРН за 30мл' : (isPromo ? 'Акція' : item.brand)}${item.volume ? ' · ' + item.volume : ''}\n\n${item.desc || ''}`;
             const sec = document.getElementById('detailFlavorsSection'), tiles = document.getElementById('detailFlavorTiles');
             document.getElementById('detailFlavorsTitle').textContent = labels.title; tiles.innerHTML = '';
             const sorted = getSortedFlavors(item.flavors);
+            let activeFlavorObj = null;
             if (sorted.length) {
                 sec.style.display = 'block';
-                const first = sorted.find(f => Number(f.qty) > 0); if (first) selectedFlavorName = first.name;
+                const first = sorted.find(f => Number(f.qty) > 0);
+                if (first) { selectedFlavorName = first.name; activeFlavorObj = first; }
                 sorted.forEach(f => {
                     const qty = Number(f.qty) || 0, btn = document.createElement('button');
                     btn.className = 'flavor-tile' + (qty <= 0 ? ' out-of-stock' : (f.name === selectedFlavorName ? ' active' : ''));
                     btn.textContent = f.name; btn.disabled = qty <= 0;
-                    btn.onclick = () => { if (qty <= 0) return; selectedFlavorName = f.name; tiles.querySelectorAll('.flavor-tile').forEach(el => el.classList.remove('active')); btn.classList.add('active'); };
+                    btn.onclick = () => {
+                        if (qty <= 0) return;
+                        selectedFlavorName = f.name;
+                        tiles.querySelectorAll('.flavor-tile').forEach(el => el.classList.remove('active'));
+                        btn.classList.add('active');
+                        applyVariantPreviewToDetail(item, f);
+                    };
                     tiles.appendChild(btn);
                 });
             } else sec.style.display = 'none';
+            applyVariantPreviewToDetail(item, activeFlavorObj);
             const addBtn = document.getElementById('detailAddCartBtn'); addBtn.disabled = !hasAvailableStock(item); addBtn.textContent = hasAvailableStock(item) ? '+ Додати в кошик' : 'Немає в наявності';
             document.getElementById('productDetail').classList.add('active');
         }
@@ -778,20 +815,41 @@
             item.flavors = Array.isArray(item.flavors) ? item.flavors : [];
             item.flavors.forEach((f, idx) => {
                 const qty = Math.max(0, parseInt(f.qty, 10) || 0), row = document.createElement('div'); row.className = 'flavor-stock-row';
-                row.innerHTML = `<input type="text" class="flavor-name-input" value="${escapeAttr(f.name)}" onchange="renameFlavor(${idx},this.value)"><div style="display:flex;align-items:center;gap:4px;"><button type="button" class="admin-btn minus" onclick="stepFlavorQty(${idx},-1)">-</button><input class="stock-qty-input" type="number" min="0" value="${qty}" onchange="setFlavorQty(${idx},this.value)"><button type="button" class="admin-btn" onclick="stepFlavorQty(${idx},1)">+</button><button type="button" class="admin-btn minus" onclick="removeFlavor(${idx})">x</button></div>`;
+                row.innerHTML = `
+                    <div class="flavor-top-line">
+                        <input type="text" class="flavor-name-input" value="${escapeAttr(f.name)}" placeholder="Назва варіанту" onchange="renameFlavor(${idx},this.value)">
+                        <div style="display:flex;align-items:center;gap:4px;">
+                            <button type="button" class="admin-btn minus" onclick="stepFlavorQty(${idx},-1)">-</button>
+                            <input class="stock-qty-input" type="number" min="0" value="${qty}" onchange="setFlavorQty(${idx},this.value)">
+                            <button type="button" class="admin-btn" onclick="stepFlavorQty(${idx},1)">+</button>
+                            <button type="button" class="admin-btn minus" onclick="removeFlavor(${idx})">x</button>
+                        </div>
+                    </div>
+                    <input type="text" class="flavor-meta-input" value="${escapeAttr(f.img || '')}" placeholder="Фото смаку (URL, опційно)" onchange="setFlavorImg(${idx},this.value)">
+                    <input type="text" class="flavor-meta-input" value="${escapeAttr(f.desc || '')}" placeholder="Опис смаку (опційно)" onchange="setFlavorDesc(${idx},this.value)">
+                `;
                 box.appendChild(row);
             });
         }
         window.renameFlavor = async function(idx, n) { const item = getSelectedAdminProduct(); if (item?.flavors[idx] && n.trim()) { item.flavors[idx].name = n.trim(); renderAdminStockSummary(); await saveCatalogToDB(false); } };
+        window.setFlavorImg = async function(idx, url) { const item = getSelectedAdminProduct(); if (item?.flavors[idx]) { item.flavors[idx].img = (url || '').trim(); await saveCatalogToDB(false); } };
+        window.setFlavorDesc = async function(idx, desc) { const item = getSelectedAdminProduct(); if (item?.flavors[idx]) { item.flavors[idx].desc = (desc || '').trim(); await saveCatalogToDB(false); } };
         window.stepFlavorQty = async function(idx, d) { const item = getSelectedAdminProduct(); if (item?.flavors[idx]) { item.flavors[idx].qty = Math.max(0, (parseInt(item.flavors[idx].qty, 10) || 0) + d); renderAdminFlavorsEditor(); renderAdminStockSummary(); await saveCatalogToDB(false); } };
         window.setFlavorQty = async function(idx, v) { const item = getSelectedAdminProduct(); if (item?.flavors[idx]) { item.flavors[idx].qty = Math.max(0, parseInt(v, 10) || 0); renderAdminFlavorsEditor(); renderAdminStockSummary(); await saveCatalogToDB(false); } };
         window.removeFlavor = async function(idx) { const item = getSelectedAdminProduct(); if (item?.flavors) { item.flavors.splice(idx, 1); renderAdminFlavorsEditor(); renderAdminStockSummary(); await saveCatalogToDB(false); } };
         window.addFlavorToSelectedProduct = async function() {
             const item = getSelectedAdminProduct(); if (!item) return;
-            const n = document.getElementById('adminNewFlavorName').value.trim(), q = Math.max(0, parseInt(document.getElementById('adminNewFlavorQty').value, 10) || 0);
+            const n = document.getElementById('adminNewFlavorName').value.trim();
+            const q = Math.max(0, parseInt(document.getElementById('adminNewFlavorQty').value, 10) || 0);
+            const img = document.getElementById('adminNewFlavorImg').value.trim();
+            const desc = document.getElementById('adminNewFlavorDesc').value.trim();
             if (!n) return alert("Введіть назву варіанту");
-            item.flavors = item.flavors || []; item.flavors.push({ name: n, qty: q });
-            document.getElementById('adminNewFlavorName').value = ''; renderAdminFlavorsEditor(); renderAdminStockSummary(); await saveCatalogToDB(false);
+            item.flavors = item.flavors || [];
+            item.flavors.push({ name: n, qty: q, img, desc });
+            document.getElementById('adminNewFlavorName').value = '';
+            document.getElementById('adminNewFlavorImg').value = '';
+            document.getElementById('adminNewFlavorDesc').value = '';
+            renderAdminFlavorsEditor(); renderAdminStockSummary(); await saveCatalogToDB(false);
         };
         window.createNewCatalogProduct = async function() {
             const name = document.getElementById('newProdName').value.trim(), cat = document.getElementById('newProdCat').value;
@@ -800,7 +858,11 @@
             const goldPrice = parseInt(document.getElementById('newProdGold').value, 10) || 0, img = document.getElementById('newProdImg').value.trim() || "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg";
             const desc = document.getElementById('newProdDesc').value.trim(), flavorsRaw = document.getElementById('newProdFlavors').value.trim();
             if (!name || price <= 0) return alert("Вкажіть назву і ціну");
-            const flavors = flavorsRaw ? flavorsRaw.split('\n').map(l => { const [fn, fq] = l.split(':'); return fn?.trim() ? { name: fn.trim(), qty: Math.max(0, parseInt(fq, 10) || 0) } : null; }).filter(Boolean) : [];
+            const flavors = flavorsRaw ? flavorsRaw.split('\n').map(l => {
+                const parts = l.split('|').map(s => s.trim());
+                const [fn, fq] = (parts[0] || '').split(':');
+                return fn?.trim() ? { name: fn.trim(), qty: Math.max(0, parseInt(fq, 10) || 0), img: parts[1] || '', desc: parts[2] || '' } : null;
+            }).filter(Boolean) : [];
             catalogItems.splice(1, 0, { id: Date.now(), cat, brand, volume, name, price, goldPrice, img, desc, flavors });
             applyAutoChristmasPromo(catalogItems); await saveCatalogToDB(true); syncFilterOptionsForCategory(); renderCatalog(); renderAdminPanel();
         };
