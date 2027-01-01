@@ -40,7 +40,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            padding: 6px 2px 14px;
+            padding: 6px 2px 10px;
         }
         .brand-wrap { display: flex; align-items: center; gap: 10px; }
         .brand-logo {
@@ -59,15 +59,89 @@
             -webkit-text-fill-color: transparent;
         }
         .brand-sub { font-size: 11px; color: var(--text-muted); }
-        .gold-pill {
+
+        .gold-wallet {
+            display: none;
+            align-items: center;
+            gap: 6px;
             background: rgba(255, 215, 0, 0.14);
             border: 1px solid rgba(255, 215, 0, 0.5);
             color: var(--gold);
             border-radius: 999px;
-            padding: 6px 12px;
+            padding: 5px 8px 5px 12px;
             font-size: 13px;
             font-weight: 800;
             white-space: nowrap;
+        }
+        .gold-wallet.visible { display: flex; }
+        .gold-topup-btn {
+            background: var(--gold);
+            color: #161002;
+            border: none;
+            border-radius: 999px;
+            width: 22px;
+            height: 22px;
+            font-weight: 900;
+            font-size: 14px;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .currency-bar {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(22, 14, 36, 0.9);
+            border: 1px solid var(--card-border);
+            border-radius: 15px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .currency-label { font-size: 13px; font-weight: 700; color: #eae4ff; line-height: 1.25; }
+        .switch-wrap { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+        .switch-state { font-size: 11px; font-weight: 900; letter-spacing: 0.4px; color: var(--text-muted); min-width: 26px; text-align: center; }
+        .switch-state.on { color: var(--success); }
+
+        .ios-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+        .ios-switch input { opacity: 0; width: 0; height: 0; }
+        .ios-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: #2f2842;
+            border: 1px solid rgba(255,255,255,0.16);
+            transition: 0.22s;
+            border-radius: 999px;
+        }
+        .ios-slider::before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 2px;
+            bottom: 2px;
+            background: #ffffff;
+            transition: 0.22s;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        }
+        .ios-switch input:checked + .ios-slider {
+            background: var(--success);
+            border-color: #4ade80;
+        }
+        .ios-switch input:checked + .ios-slider::before {
+            transform: translateX(22px);
         }
 
         .tab-content { display: none; width: 100%; max-width: 440px; }
@@ -162,18 +236,39 @@
         }
         .catalog-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
         .card-brand { font-size: 11px; color: var(--text-muted); font-weight: 700; }
-        .card-title { font-size: 14px; font-weight: 800; margin: 3px 0 6px; line-height: 1.25; }
+        .card-title { font-size: 14px; font-weight: 800; margin: 3px 0 8px; line-height: 1.25; }
+
+        .price-row {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
         .uah-badge {
             background: rgba(0,229,255,0.14);
             border: 1px solid rgba(0,229,255,0.45);
             color: var(--blue);
-            padding: 2px 7px;
-            border-radius: 7px;
+            padding: 3px 9px;
+            border-radius: 8px;
             font-size: 12px;
             font-weight: 800;
-            display: inline-block;
-            margin-bottom: 8px;
+            text-align: center;
         }
+        .gold-badge {
+            display: none;
+            background: rgba(255,215,0,0.14);
+            border: 1px solid rgba(255,215,0,0.5);
+            color: var(--gold);
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        body.show-gold .gold-badge { display: inline-flex; align-items: center; gap: 3px; }
+
         .btn-card-wide {
             margin-top: auto;
             width: 100%;
@@ -405,10 +500,24 @@
             <img class="brand-logo" src="logo.png" alt="VapeBar" onerror="this.style.display='none'">
             <div>
                 <div class="brand-title">VapeBar Store</div>
-                <div class="brand-sub">Каталог · голда · замовлення</div>
+                <div class="brand-sub">Каталог · замовлення</div>
             </div>
         </div>
-        <div class="gold-pill">🪙 <span id="goldBalanceTop">0</span></div>
+        <div id="goldWalletTop" class="gold-wallet">
+            <span>🪙 <span id="goldBalanceTop">0</span></span>
+            <button class="gold-topup-btn" title="Поповнити голду" onclick="openTopupModal()">+</button>
+        </div>
+    </div>
+
+    <div class="currency-bar">
+        <span class="currency-label">Показувати ціни в валюті Standoff 2</span>
+        <div class="switch-wrap">
+            <span id="goldSwitchState" class="switch-state">OFF</span>
+            <label class="ios-switch">
+                <input id="goldToggleInput" type="checkbox" onchange="toggleGoldCurrency(this.checked)">
+                <span class="ios-slider"></span>
+            </label>
+        </div>
     </div>
 
     <button id="cartFab" class="cart-fab" onclick="openCartModal()">Кошик (<span id="cartCount">0</span>)</button>
@@ -453,6 +562,7 @@
             <div class="profile-row"><span>Telegram ID</span><code id="profileId">—</code></div>
             <div class="profile-row"><span>Баланс голди</span><b style="color:var(--gold);">🪙 <span id="profileGold">0</span></b></div>
         </div>
+        <button class="btn-primary" style="background:linear-gradient(135deg,#d97706,#facc15); color:#161002;" onclick="openTopupModal()">Поповнити баланс голди</button>
     </div>
 
     <div id="admin-tab" class="tab-content">
@@ -475,6 +585,7 @@
                     <option value="promo">Акції</option>
                 </select>
                 <input id="newProdPrice" class="admin-input" type="number" placeholder="Ціна (грн)">
+                <input id="newProdGold" class="admin-input" type="number" placeholder="Ціна в голді (необов'язково)">
                 <input id="newProdImg" class="admin-input" placeholder="URL фото">
                 <textarea id="newProdDesc" class="admin-textarea" rows="2" placeholder="Опис"></textarea>
                 <button class="btn-primary" onclick="addProductQuick()">Додати й зберегти</button>
@@ -503,7 +614,7 @@
         <button class="detail-close" onclick="closeProductDetail()">×</button>
         <img id="detailImg" class="detail-img" src="" alt="">
         <h2 id="detailTitle" style="text-align:center;"></h2>
-        <div id="detailPrice" style="text-align:center; margin-bottom:10px;"></div>
+        <div id="detailPrice" class="price-row"></div>
         <p id="detailDesc" style="color:var(--text-muted); font-size:14px;"></p>
         <div id="detailFlavorTiles" class="flavor-tiles"></div>
         <button id="detailAddBtn" class="btn-primary" onclick="addCurrentToCart()">+ Додати в кошик</button>
@@ -522,6 +633,23 @@
         </div>
     </div>
 
+    <div id="topupModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 style="margin:0 0 8px;">Поповнення голди</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">Обери пакет або введи суму — відкриється чат з менеджером для поповнення.</p>
+            <input id="topupAmountInput" class="admin-input" type="number" value="500" min="1" placeholder="Кількість голди">
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+                <button class="qty-btn" style="flex:1; width:auto;" onclick="setTopupAmount(100)">+100</button>
+                <button class="qty-btn" style="flex:1; width:auto;" onclick="setTopupAmount(500)">+500</button>
+                <button class="qty-btn" style="flex:1; width:auto;" onclick="setTopupAmount(1000)">+1000</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn-primary" style="background:linear-gradient(135deg,#d97706,#facc15); color:#161002;" onclick="submitTopup()">Поповнити</button>
+                <button class="btn-primary" style="background:#333;" onclick="closeTopupModal()">Закрити</button>
+            </div>
+        </div>
+    </div>
+
     <div class="tab-bar">
         <button class="tab-btn active" onclick="switchTab('shop-tab', this)"><span>Магазин</span></button>
         <button class="tab-btn" onclick="switchTab('profile-tab', this)"><span>Профіль</span></button>
@@ -533,6 +661,7 @@
         const MASTER_KEY = "$2a$10$twVc2NLmNWiYw5sLqyPCw.zpUaV5OLoXxATMPUy/WHSPV3X5yePRq";
         const MANAGER_USERNAME = "vapebarman";
         const ADMIN_ID = "1249588139";
+        const GOLD_RATE = 2.5; // Скільки голди за 1 грн, якщо в товарі не задано item.gold
 
         const tg = window.Telegram.WebApp;
         tg.expand();
@@ -550,6 +679,7 @@
                 volume: '30ml',
                 name: 'Chaser Black 30ml',
                 price: 280,
+                gold: 700,
                 img: 'https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg',
                 desc: 'Лінійка смаків',
                 flavors: [{ name: 'Berry', qty: 3 }, { name: 'Mint', qty: 2 }]
@@ -557,6 +687,7 @@
         ];
         let usersData = {};
         let myGold = 0;
+        let showGoldPrices = localStorage.getItem('vb_show_gold') === '1';
         let activeCategory = 'all';
         let favorites = JSON.parse(localStorage.getItem('vb_favs') || '[]');
         let cart = [];
@@ -566,6 +697,36 @@
         const esc = s => String(s || '').replace(/[&<>"']/g, m => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[m]));
+
+        function getItemGoldPrice(item) {
+            if (item && Number(item.gold) > 0) return Math.round(Number(item.gold));
+            return Math.round(Number(item?.price || 0) * GOLD_RATE);
+        }
+
+        function applyGoldVisibility() {
+            document.body.classList.toggle('show-gold', showGoldPrices);
+            const checkbox = document.getElementById('goldToggleInput');
+            const stateEl = document.getElementById('goldSwitchState');
+            const walletEl = document.getElementById('goldWalletTop');
+            if (checkbox) checkbox.checked = showGoldPrices;
+            if (stateEl) {
+                stateEl.textContent = showGoldPrices ? 'ON' : 'OFF';
+                stateEl.classList.toggle('on', showGoldPrices);
+            }
+            if (walletEl) walletEl.classList.toggle('visible', showGoldPrices);
+        }
+
+        function toggleGoldCurrency(enabled) {
+            showGoldPrices = Boolean(enabled);
+            localStorage.setItem('vb_show_gold', showGoldPrices ? '1' : '0');
+            applyGoldVisibility();
+            if (currentProduct && document.getElementById('productDetail').classList.contains('active')) {
+                renderDetailPrice(currentProduct);
+            }
+            if (document.getElementById('cartModal').classList.contains('active')) {
+                openCartModal();
+            }
+        }
 
         async function loadDB() {
             const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
@@ -589,6 +750,7 @@
         }
 
         async function init() {
+            applyGoldVisibility();
             document.getElementById('profileName').textContent = myName;
             document.getElementById('profileId').textContent = myId || '—';
 
@@ -686,15 +848,27 @@
             document.getElementById('catalogGrid').innerHTML = list.map(item => {
                 const inStock = !item.flavors?.length || item.flavors.some(f => f.qty > 0);
                 const isFav = favorites.includes(item.id);
+                const goldPrice = getItemGoldPrice(item);
                 return `<div class="catalog-card">
                     <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav(${item.id})">${isFav ? '♥' : '♡'}</button>
                     <div class="catalog-img-wrap"><img src="${esc(item.img)}" alt="${esc(item.name)}"></div>
                     <div class="card-brand">${esc(item.brand || item.cat)}</div>
                     <div class="card-title">${esc(item.name)}</div>
-                    <span class="uah-badge">${item.price} грн</span>
+                    <div class="price-row">
+                        <span class="uah-badge">${item.price} грн</span>
+                        <span class="gold-badge">🪙 ${goldPrice}</span>
+                    </div>
                     <button class="btn-card-wide ${inStock ? '' : 'empty'}" onclick="openDetail(${item.id})">${inStock ? 'Обрати' : 'Немає'}</button>
                 </div>`;
             }).join('');
+        }
+
+        function renderDetailPrice(product) {
+            const goldPrice = getItemGoldPrice(product);
+            document.getElementById('detailPrice').innerHTML = `
+                <span class="uah-badge">${product.price} грн</span>
+                <span class="gold-badge">🪙 ${goldPrice}</span>
+            `;
         }
 
         function openDetail(id) {
@@ -703,7 +877,7 @@
             selectedFlavor = null;
             document.getElementById('detailImg').src = currentProduct.img;
             document.getElementById('detailTitle').textContent = currentProduct.name;
-            document.getElementById('detailPrice').innerHTML = `<span class="uah-badge">${currentProduct.price} грн</span>`;
+            renderDetailPrice(currentProduct);
             document.getElementById('detailDesc').textContent = currentProduct.desc || '';
             const tiles = document.getElementById('detailFlavorTiles');
             tiles.innerHTML = '';
@@ -751,7 +925,11 @@
                     </div>
                 </div>`
             ).join('');
-            document.getElementById('cartTotal').textContent = `Разом: ${cart.reduce((s, i) => s + i.price * i.qty, 0)} грн`;
+            const uahSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            const goldSum = cart.reduce((s, i) => s + getItemGoldPrice(i) * i.qty, 0);
+            document.getElementById('cartTotal').textContent = showGoldPrices
+                ? `Разом: ${uahSum} грн · 🪙 ${goldSum}`
+                : `Разом: ${uahSum} грн`;
             document.getElementById('cartModal').classList.add('active');
         }
 
@@ -769,12 +947,24 @@
             tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Замовлення від ${myName}: ${currentProduct.name}${flavorTxt}`)}`);
         }
 
+        function openTopupModal() { document.getElementById('topupModal').classList.add('active'); }
+        function closeTopupModal() { document.getElementById('topupModal').classList.remove('active'); }
+        function setTopupAmount(v) { document.getElementById('topupAmountInput').value = v; }
+        function submitTopup() {
+            const amt = parseInt(document.getElementById('topupAmountInput').value, 10) || 0;
+            if (amt <= 0) return alert('Вкажи суму голди');
+            const msg = `Поповнення голди на ${amt} від ${myName} (ID: ${myId || 'гість'})`;
+            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(msg)}`);
+            closeTopupModal();
+        }
+
         async function addProductQuick() {
             const name = document.getElementById('newProdName').value.trim();
             const brand = document.getElementById('newProdBrand').value.trim();
             const volume = document.getElementById('newProdVol').value.trim();
             const cat = document.getElementById('newProdCat').value;
             const price = parseInt(document.getElementById('newProdPrice').value, 10) || 0;
+            const goldRaw = parseInt(document.getElementById('newProdGold').value, 10);
             const img = document.getElementById('newProdImg').value.trim() || 'https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg';
             const desc = document.getElementById('newProdDesc').value.trim();
             if (!name || price <= 0) return alert('Вкажи назву й ціну');
@@ -786,6 +976,7 @@
                 volume,
                 name,
                 price,
+                gold: Number.isFinite(goldRaw) && goldRaw > 0 ? goldRaw : Math.round(price * GOLD_RATE),
                 img,
                 desc,
                 flavors: [{ name: 'Стандарт', qty: 5 }]
@@ -812,7 +1003,7 @@
         function renderAdminCatalog() {
             document.getElementById('adminCatalogList').innerHTML = catalogItems.map(item =>
                 `<div class="admin-item-row">
-                    <div><b>${esc(item.name)}</b><br><small style="color:var(--text-muted);">${item.price} грн · ${esc(item.cat)}</small></div>
+                    <div><b>${esc(item.name)}</b><br><small style="color:var(--text-muted);">${item.price} грн · 🪙 ${getItemGoldPrice(item)} · ${esc(item.cat)}</small></div>
                     <button class="btn-danger" onclick="deleteProduct(${item.id})">Видалити</button>
                 </div>`
             ).join('');
@@ -844,7 +1035,7 @@
             document.getElementById('adminUsersList').innerHTML = list.map(u =>
                 `<div class="admin-item-row">
                     <div><b>${esc(u.name || u.id)}</b> <code>${esc(u.id)}</code></div>
-                    <span class="gold-pill">🪙 ${Number(u.gold || 0)}</span>
+                    <span class="gold-badge" style="display:inline-flex;">🪙 ${Number(u.gold || 0)}</span>
                 </div>`
             ).join('') || '<div style="color:var(--text-muted); font-size:13px;">Поки порожньо</div>';
         }
