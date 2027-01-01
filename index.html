@@ -21,75 +21,80 @@
         }
         * { box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background: var(--bg-dark);
             background-image: var(--bg-gradient);
             background-attachment: fixed;
             color: var(--text-main);
             margin: 0;
-            padding: 14px 14px 110px 14px;
+            padding: 14px 14px 104px 14px;
             min-height: 100vh;
+            user-select: none;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
+
         .top-bar {
             width: 100%;
             max-width: 440px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            padding: 6px 2px 10px;
+            padding: 6px 2px 10px 2px;
+            gap: 8px;
         }
         .brand-wrap { display: flex; align-items: center; gap: 10px; }
-        .brand-logo {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1px solid var(--card-border);
-            background: #12091f;
-        }
+        .brand-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid var(--card-border); background: #12091f; }
         .brand-title {
             font-size: 19px;
-            font-weight: 900;
+            font-weight: 800;
             background: linear-gradient(90deg, #b388ff, #5ce1ff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            line-height: 1.1;
         }
-        .brand-sub { font-size: 11px; color: var(--text-muted); }
+        .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-        .gold-wallet {
+        .global-gold-badge {
             display: none;
             align-items: center;
             gap: 6px;
-            background: rgba(255, 215, 0, 0.14);
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.16), rgba(255, 152, 0, 0.22));
             border: 1px solid rgba(255, 215, 0, 0.5);
-            color: var(--gold);
-            border-radius: 999px;
-            padding: 5px 8px 5px 12px;
+            color: #ffd54f;
+            padding: 5px 10px;
+            border-radius: 12px;
             font-size: 13px;
             font-weight: 800;
-            white-space: nowrap;
+            flex-shrink: 0;
         }
-        .gold-wallet.visible { display: flex; }
-        .gold-topup-btn {
-            background: var(--gold);
-            color: #161002;
-            border: none;
-            border-radius: 999px;
-            width: 22px;
-            height: 22px;
-            font-weight: 900;
-            font-size: 14px;
-            line-height: 1;
-            cursor: pointer;
+        body.show-gold .global-gold-badge { display: flex; }
+        .gold-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, #ffe082, #ffb300);
+            color: #1a1200;
+            font-size: 10px;
+            font-weight: 900;
+            border-radius: 4px;
+            transform: rotate(-8deg);
+        }
+        .btn-gold-action {
+            background: var(--gold);
+            color: #1a1200;
+            border: none;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-weight: 900;
+            font-size: 12px;
+            cursor: pointer;
         }
 
+        /* Перемикач валюти Standoff 2 */
         .currency-bar {
             width: 100%;
             max-width: 440px;
@@ -103,63 +108,38 @@
             align-items: center;
             gap: 12px;
         }
-        .currency-label { font-size: 13px; font-weight: 700; color: #eae4ff; line-height: 1.25; }
+        .currency-label { font-size: 13px; font-weight: 700; color: #eae4ff; line-height: 1.25; text-align: left; }
         .switch-wrap { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-        .switch-state { font-size: 11px; font-weight: 900; letter-spacing: 0.4px; color: var(--text-muted); min-width: 26px; text-align: center; }
+        .switch-state { font-size: 11px; font-weight: 900; color: var(--text-muted); min-width: 26px; text-align: center; }
         .switch-state.on { color: var(--success); }
-
-        .ios-switch {
-            position: relative;
-            display: inline-block;
-            width: 50px;
-            height: 28px;
-        }
+        .ios-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
         .ios-switch input { opacity: 0; width: 0; height: 0; }
         .ios-slider {
-            position: absolute;
-            cursor: pointer;
-            inset: 0;
-            background: #2f2842;
-            border: 1px solid rgba(255,255,255,0.16);
-            transition: 0.22s;
-            border-radius: 999px;
+            position: absolute; cursor: pointer; inset: 0;
+            background: #2f2842; border: 1px solid rgba(255,255,255,0.16);
+            transition: 0.22s; border-radius: 999px;
         }
         .ios-slider::before {
-            position: absolute;
-            content: "";
-            height: 22px;
-            width: 22px;
-            left: 2px;
-            bottom: 2px;
-            background: #ffffff;
-            transition: 0.22s;
-            border-radius: 50%;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+            position: absolute; content: ""; height: 22px; width: 22px; left: 2px; bottom: 2px;
+            background: #fff; transition: 0.22s; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
         }
-        .ios-switch input:checked + .ios-slider {
-            background: var(--success);
-            border-color: #4ade80;
-        }
-        .ios-switch input:checked + .ios-slider::before {
-            transform: translateX(22px);
+        .ios-switch input:checked + .ios-slider { background: var(--success); border-color: #4ade80; }
+        .ios-switch input:checked + .ios-slider::before { transform: translateX(22px); }
+
+        .tab-content { display: none; width: 100%; max-width: 440px; text-align: center; animation: fadeIn 0.22s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        h2 {
+            margin: 0 0 8px 0; font-size: 24px; font-weight: 800;
+            background: linear-gradient(90deg, #fff, #9dd6ff, #c9adff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         }
 
-        .tab-content { display: none; width: 100%; max-width: 440px; }
-        .tab-content.active { display: block; animation: fadeIn 0.2s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        h2 { margin: 0 0 10px; font-size: 22px; font-weight: 800; }
-
-        .shop-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-        .search-box { position: relative; }
+        .shop-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; text-align: left; }
+        .search-box { position: relative; width: 100%; }
         .search-input {
-            width: 100%;
-            background: rgba(25,16,40,0.94);
-            border: 1px solid var(--card-border);
-            border-radius: 15px;
-            padding: 12px 14px 12px 42px;
-            color: #fff;
-            font-size: 14px;
-            outline: none;
+            width: 100%; background: rgba(25, 16, 40, 0.92); border: 1px solid var(--card-border);
+            border-radius: 16px; padding: 12px 14px 12px 44px; color: #fff; font-size: 14px; outline: none;
         }
         .search-lens-wrap { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
         .search-lens-svg { width: 20px; height: 20px; animation: lensScan 3.4s ease-in-out infinite; }
@@ -168,344 +148,165 @@
         .category-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
         .category-pills::-webkit-scrollbar { display: none; }
         .pill-btn {
-            background: rgba(28,18,46,0.92);
-            border: 1px solid var(--card-border);
-            color: #d6ccf0;
-            padding: 8px 14px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            white-space: nowrap;
-            cursor: pointer;
+            background: rgba(28, 18, 46, 0.9); border: 1px solid var(--card-border); color: #d6ccf0;
+            padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; flex-shrink: 0;
         }
-        .pill-btn.active { background: linear-gradient(135deg, #5b6cff, #8b5cf6); color: #fff; border-color: #8ce9ff; }
+        .pill-btn.active { background: linear-gradient(135deg, #5b6cff, #8b5cf6); border-color: #8ce9ff; color: #fff; }
 
-        .filters-panel {
-            background: rgba(22,14,36,0.88);
-            border: 1px solid var(--card-border);
-            border-radius: 15px;
-            padding: 10px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+        .filters-panel { background: rgba(22, 14, 36, 0.86); border: 1px solid var(--card-border); border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
         .filters-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .filter-select {
-            width: 100%;
-            background: #10091c;
-            border: 1px solid var(--card-border);
-            color: #fff;
-            border-radius: 10px;
-            padding: 8px;
-            font-size: 12px;
-        }
-        .filters-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); }
-        .reset-filters-btn { background: none; border: none; color: var(--blue); font-weight: 700; cursor: pointer; }
+        .filter-select { width: 100%; background: #10091c; border: 1px solid rgba(155, 108, 255, 0.28); color: #fff; border-radius: 11px; padding: 8px 10px; font-size: 12px; font-weight: 600; outline: none; }
+        .filters-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
+        .reset-filters-btn { background: none; border: none; color: #7cd8ff; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; }
 
-        .catalog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .catalog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
         .catalog-card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 18px;
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            position: relative;
+            background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 10px;
+            display: flex; flex-direction: column; text-align: left; position: relative; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38); overflow: hidden;
         }
-        .fav-btn {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            z-index: 2;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 1px solid rgba(255,255,255,0.2);
-            background: rgba(14,9,24,0.8);
-            color: #fff;
-            cursor: pointer;
+        .catalog-card.christmas-promo {
+            background: linear-gradient(160deg, rgba(66, 12, 26, 0.94) 0%, rgba(28, 13, 38, 0.96) 55%, rgba(12, 42, 34, 0.94) 100%);
+            border: 1.5px solid rgba(255, 215, 0, 0.72);
         }
-        .fav-btn.active { color: #ff6b9d; }
-        .catalog-img-wrap {
-            width: 100%;
-            aspect-ratio: 1/1;
-            border-radius: 14px;
-            overflow: hidden;
-            background: #0c0716;
-            margin-bottom: 8px;
+        .xmas-img-frame { position: relative; border: 1.5px solid rgba(255, 215, 0, 0.65); }
+        .xmas-photo-overlay {
+            position: absolute; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(135, 10, 28, 0.92) 55%, rgba(92, 6, 18, 0.98) 100%);
+            padding: 16px 6px 6px 6px; text-align: center;
         }
-        .catalog-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
-        .card-brand { font-size: 11px; color: var(--text-muted); font-weight: 700; }
-        .card-title { font-size: 14px; font-weight: 800; margin: 3px 0 8px; line-height: 1.25; }
+        .xmas-badge-top { font-size: 9px; font-weight: 900; color: #ffe082; text-transform: uppercase; }
+        .xmas-badge-price { font-size: 11px; font-weight: 900; color: #fff; }
+        .xmas-caption {
+            font-size: 10px; font-weight: 800; color: #ffe082; background: rgba(213, 0, 0, 0.28);
+            border: 1px dashed rgba(255, 215, 0, 0.55); border-radius: 8px; padding: 4px 6px; margin-bottom: 7px; text-align: center;
+        }
+        .old-price-strike { font-size: 11px; color: #ff8a80; text-decoration: line-through; font-weight: 700; }
 
-        .price-row {
+        .fav-btn {
+            position: absolute; top: 16px; right: 16px; z-index: 3; width: 32px; height: 32px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.16); background: rgba(14, 9, 24, 0.78); color: #fff; font-size: 15px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .fav-btn.active { color: #ff6b9d; border-color: rgba(255, 107, 157, 0.6); }
+        .catalog-img-wrap { width: 100%; aspect-ratio: 1 / 1; border-radius: 15px; background: #0b0713; overflow: hidden; margin-bottom: 10px; position: relative; }
+        .catalog-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .card-brand { font-size: 11px; color: var(--text-muted); font-weight: 700; margin-bottom: 2px; }
+        .card-brand.promo-tag { color: #ffd54f; }
+        .card-title { font-size: 14px; font-weight: 800; color: #fff; line-height: 1.25; margin: 0 0 6px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+
+        .card-price-row {
             width: 100%;
             display: flex;
-            justify-content: center;
             align-items: center;
-            flex-wrap: wrap;
+            justify-content: center;
             gap: 6px;
-            margin-bottom: 8px;
+            flex-wrap: wrap;
+            margin-top: auto;
+            margin-bottom: 10px;
         }
-        .uah-badge {
-            background: rgba(0,229,255,0.14);
-            border: 1px solid rgba(0,229,255,0.45);
-            color: var(--blue);
-            padding: 3px 9px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 800;
-            text-align: center;
-        }
-        .gold-badge {
-            display: none;
-            background: rgba(255,215,0,0.14);
-            border: 1px solid rgba(255,215,0,0.5);
-            color: var(--gold);
-            padding: 3px 9px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 800;
-        }
-        body.show-gold .gold-badge { display: inline-flex; align-items: center; gap: 3px; }
+        .uah-badge { background: rgba(0, 229, 255, 0.12); border: 1px solid rgba(0, 229, 255, 0.45); color: var(--blue); padding: 3px 9px; border-radius: 7px; font-size: 12px; font-weight: 800; text-align: center; }
+        .uah-badge.xmas-uah { background: rgba(255, 215, 0, 0.18); border-color: rgba(255, 215, 0, 0.7); color: #ffe082; }
+        .gold-badge { display: none; background: rgba(255, 193, 7, 0.15); border: 1px solid rgba(255, 215, 0, 0.48); color: #ffd54f; padding: 3px 8px; border-radius: 7px; font-size: 11px; font-weight: 800; }
+        body.show-gold .gold-badge { display: inline-flex; align-items: center; }
 
         .btn-card-wide {
-            margin-top: auto;
-            width: 100%;
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            color: #fff;
-            border: none;
-            border-radius: 11px;
-            padding: 9px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
+            width: 100%; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #06b6d4 150%);
+            color: #fff; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 12px; padding: 10px 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;
         }
-        .btn-card-wide.empty { background: rgba(255,255,255,0.08); color: var(--text-muted); }
+        .btn-card-wide.xmas-btn { background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 50%, #1b5e20 130%); border-color: rgba(255, 215, 0, 0.65); }
+        .btn-card-wide.empty { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); color: var(--text-muted); }
 
-        .profile-card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 18px;
-            padding: 16px;
-            margin-bottom: 12px;
-        }
-        .profile-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 14px; }
-        .profile-row:last-child { border-bottom: none; }
+        .flavors-section { max-width: 380px; margin: 0 auto 18px; text-align: left; }
+        .flavors-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: #e9e0ff; }
+        .flavor-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+        .flavor-tile { background: rgba(14, 24, 52, 0.85); border: 1px solid rgba(56, 189, 248, 0.65); color: #dff6ff; padding: 9px 13px; border-radius: 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .flavor-tile.active { background: linear-gradient(135deg, #00e5ff, #3b82f6); border-color: #b8f6ff; color: #061226; }
+        .flavor-tile.out-of-stock { background: #130f1b; border-color: rgba(255, 82, 82, 0.24); color: rgba(200, 190, 220, 0.38); text-decoration: line-through; cursor: not-allowed; }
 
         .cart-fab {
-            position: fixed;
-            right: 16px;
-            bottom: 92px;
-            z-index: 140;
-            background: linear-gradient(135deg, #5b6cff, #9d5cff);
-            color: #fff;
-            border: none;
-            border-radius: 999px;
-            padding: 11px 16px;
-            font-weight: 800;
-            display: none;
-            cursor: pointer;
-            box-shadow: 0 8px 22px rgba(91,108,255,0.5);
+            position: fixed; right: 16px; bottom: 92px; z-index: 140;
+            background: linear-gradient(135deg, #5b6cff, #9d5cff); color: #fff; border: 1px solid rgba(56, 189, 248, 0.5);
+            border-radius: 999px; padding: 11px 16px; font-size: 13px; font-weight: 800; box-shadow: 0 8px 24px rgba(91, 108, 255, 0.55); cursor: pointer; display: none; align-items: center; gap: 6px;
         }
-        .cart-fab.visible { display: block; }
+        .cart-fab.visible { display: flex; }
 
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.78);
-            z-index: 300;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-        .modal-overlay.active { display: flex; }
-        .modal-box {
-            background: var(--card-bg);
-            border: 1px solid var(--gold);
-            border-radius: 18px;
-            padding: 18px;
-            width: 100%;
-            max-width: 360px;
-            max-height: 84vh;
-            overflow-y: auto;
-        }
-        .cart-item-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #0d0718;
-            border: 1px solid var(--card-border);
-            border-radius: 11px;
-            padding: 9px 11px;
-            margin-bottom: 8px;
-            gap: 8px;
-        }
-        .qty-btn {
-            width: 26px;
-            height: 26px;
-            border-radius: 7px;
-            border: 1px solid var(--card-border);
-            background: rgba(124,77,255,0.25);
-            color: #fff;
-            font-weight: 800;
-            cursor: pointer;
-        }
+        .cart-item-row { display: flex; justify-content: space-between; align-items: center; background: #0d0718; border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; text-align: left; gap: 8px; }
+        .qty-controls { display: flex; align-items: center; gap: 6px; }
+        .qty-btn { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--card-border); background: rgba(124,77,255,0.22); color: #fff; font-weight: 800; cursor: pointer; }
 
-        .product-detail {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: var(--bg-dark);
-            background-image: var(--bg-gradient);
-            z-index: 220;
-            overflow-y: auto;
-            padding: 22px 16px 40px;
-        }
-        .product-detail.active { display: block; }
-        .detail-close {
-            position: fixed;
-            top: 14px;
-            right: 14px;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 1px solid var(--card-border);
-            background: rgba(24,15,38,0.9);
-            color: #fff;
-            font-size: 22px;
-            cursor: pointer;
-        }
-        .detail-img {
-            width: 100%;
-            max-width: 300px;
-            height: 230px;
-            object-fit: cover;
-            border-radius: 16px;
-            margin: 24px auto 14px;
-            display: block;
-        }
-        .flavor-tiles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-        .flavor-tile {
-            background: #101a36;
-            border: 1px solid rgba(56,189,248,0.6);
-            color: #dff6ff;
-            padding: 8px 12px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .flavor-tile.active { background: var(--blue); color: #061226; }
-        .flavor-tile.out-of-stock { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
-
-        .admin-subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
-        .admin-subtab-btn {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            color: #cfc6ea;
-            padding: 8px 12px;
-            border-radius: 11px;
-            font-size: 12px;
-            font-weight: 800;
-            white-space: nowrap;
-            cursor: pointer;
-        }
-        .admin-subtab-btn.active { background: linear-gradient(135deg, #6d28d9, #0284c7); color: #fff; }
+        .admin-subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+        .admin-subtabs::-webkit-scrollbar { display: none; }
+        .admin-subtab-btn { background: rgba(24, 15, 38, 0.92); border: 1px solid var(--card-border); color: #cfc6ea; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+        .admin-subtab-btn.active { background: linear-gradient(135deg, #6d28d9, #0284c7); border-color: #7ce8ff; color: #fff; }
         .admin-subpanel { display: none; }
-        .admin-subpanel.active { display: block; }
-        .admin-section {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 14px;
-            margin-bottom: 12px;
-        }
-        .admin-input, .admin-select, .admin-textarea {
-            width: 100%;
-            background: #0c0716;
-            border: 1px solid var(--card-border);
-            color: #fff;
-            border-radius: 10px;
-            padding: 9px 11px;
-            font-size: 13px;
-            margin-bottom: 8px;
-            outline: none;
-        }
-        .btn-primary {
-            width: 100%;
-            background: linear-gradient(135deg, #5b6cff, #8b5cf6);
-            color: #fff;
-            border: none;
-            border-radius: 12px;
-            padding: 12px;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-        .btn-danger {
-            background: var(--danger);
-            color: #fff;
-            border: none;
-            border-radius: 9px;
-            padding: 7px 10px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .admin-item-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            background: #0d0718;
-            border: 1px solid var(--card-border);
-            border-radius: 11px;
-            padding: 9px 11px;
-            margin-bottom: 8px;
-        }
+        .admin-subpanel.active { display: block; animation: fadeIn 0.18s ease; }
 
-        .tab-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 74px;
-            background: rgba(13,8,22,0.96);
-            border-top: 1px solid var(--card-border);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            z-index: 120;
-        }
-        .tab-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-        }
-        .tab-btn.active { color: var(--blue); }
+        .admin-section { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 14px; text-align: left; }
+        .admin-section h3 { margin: 0 0 10px 0; font-size: 15px; color: var(--gold); }
+        .admin-label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-weight: 700; }
+        .admin-input, .admin-select, .admin-textarea { width: 100%; background: #0c0716; border: 1px solid var(--card-border); color: #fff; border-radius: 10px; padding: 9px 11px; font-size: 13px; margin-bottom: 8px; outline: none; }
+        .admin-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .flavor-stock-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0d0718; border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; }
+        .flavor-name-input { flex: 1; min-width: 120px; background: #140c24; border: 1px solid rgba(155, 108, 255, 0.35); color: #fff; border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 700; outline: none; }
+        .flavor-name-input.zero-stock { text-decoration: line-through; opacity: 0.6; }
+        .stock-qty-input { width: 58px; background: #1a102b; border: 1px solid var(--card-border); color: #fff; border-radius: 8px; padding: 5px; text-align: center; font-weight: 700; }
+        .sync-status { font-size: 12px; color: var(--text-muted); margin-top: 8px; text-align: center; min-height: 18px; }
+
+        .stock-summary-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; margin-bottom: 10px; }
+        .stock-summary-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0d0718; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 7px 9px; font-size: 12px; }
+        .stock-summary-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
+        .stock-pos-badge { font-size: 10px; font-weight: 800; color: #a69ec2; background: rgba(124,77,255,0.16); border-radius: 6px; padding: 2px 5px; flex-shrink: 0; }
+        .stock-summary-name { color: #e9e0ff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .stock-summary-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .stock-summary-qty { color: var(--blue); font-weight: 800; white-space: nowrap; margin-right: 2px; }
+        .stock-summary-qty.zero { color: var(--danger); opacity: 0.75; }
+        .move-btn { background: rgba(124,77,255,0.22); border: 1px solid rgba(155,108,255,0.38); color: #fff; border-radius: 6px; width: 24px; height: 24px; font-size: 11px; font-weight: 800; cursor: pointer; padding: 0; }
+        .stock-summary-total { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, rgba(0, 229, 255, 0.14), rgba(124, 77, 255, 0.22)); border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 12px; padding: 11px 14px; font-size: 14px; font-weight: 900; color: #fff; }
+        .stock-summary-total span:last-child { color: var(--gold); font-size: 16px; }
+
+        .admin-user-card, .add-user-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 12px; margin-bottom: 10px; text-align: left; }
+        .admin-controls-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 6px; flex-wrap: wrap; }
+        .admin-controls { display: flex; gap: 4px; }
+        .admin-btn { background: var(--accent); color: #fff; border: none; padding: 5px 8px; border-radius: 7px; font-weight: 700; font-size: 12px; cursor: pointer; }
+        .admin-btn.minus { background: var(--danger); }
+
+        .btn-primary { background: linear-gradient(135deg, #5b6cff 0%, #8b5cf6 55%, #00e5ff 180%); color: #fff; border: 1px solid rgba(56, 189, 248, 0.4); padding: 14px 18px; font-size: 14px; font-weight: 800; border-radius: 14px; cursor: pointer; width: 100%; text-transform: uppercase; }
+        .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(6px); z-index: 300; align-items: center; justify-content: center; padding: 18px; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: var(--card-bg); border: 2px solid var(--gold); border-radius: 20px; padding: 20px; width: 100%; max-width: 360px; max-height: 86vh; overflow-y: auto; text-align: center; }
+        .modal-box h3 { margin: 0 0 8px 0; color: var(--gold); }
+        .modal-box input { width: 100%; padding: 11px; background: #0c0716; border: 1px solid var(--card-border); color: #fff; border-radius: 12px; font-size: 15px; font-weight: 700; text-align: center; margin-bottom: 10px; }
+        .modal-calc-info { background: rgba(255,215,0,0.1); border: 1px dashed rgba(255,215,0,0.4); padding: 9px; border-radius: 10px; color: #ffd54f; font-weight: 700; margin-bottom: 12px; }
+
+        .product-detail { display: none; position: fixed; inset: 0; background: var(--bg-dark); background-image: var(--bg-gradient); z-index: 220; overflow-y: auto; padding: 22px 16px 40px; }
+        .product-detail.active { display: block; }
+        .detail-close { position: fixed; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--card-border); background: rgba(24,15,38,0.9); color: #fff; font-size: 22px; cursor: pointer; }
+        .detail-img { width: 100%; max-width: 300px; height: 240px; object-fit: cover; border-radius: 18px; margin: 24px auto 16px; display: block; }
+        .detail-desc { color: var(--text-muted); font-size: 14px; line-height: 1.55; max-width: 380px; margin: 0 auto 14px; text-align: left; white-space: pre-line; }
+
+        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 74px; background: rgba(13, 8, 22, 0.96); backdrop-filter: blur(14px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--card-border); z-index: 120; }
+        .tab-btn { background: none; border: none; color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 14px; }
+        .tab-btn.active { color: #7ce8ff; font-weight: 800; }
+        .empty-state { color: var(--text-muted); padding: 32px 16px; font-size: 14px; }
     </style>
 </head>
 <body>
+
     <div class="top-bar">
         <div class="brand-wrap">
             <img class="brand-logo" src="logo.png" alt="VapeBar" onerror="this.style.display='none'">
             <div>
                 <div class="brand-title">VapeBar Store</div>
-                <div class="brand-sub">Каталог · замовлення</div>
+                <div class="brand-sub">Магазин · каталог · замовлення</div>
             </div>
         </div>
-        <div id="goldWalletTop" class="gold-wallet">
-            <span>🪙 <span id="goldBalanceTop">0</span></span>
-            <button class="gold-topup-btn" title="Поповнити голду" onclick="openTopupModal()">+</button>
+        <div id="globalGoldBadge" class="global-gold-badge">
+            <span class="gold-icon">G</span><span id="headerGoldVal">0</span>
+            <button class="btn-gold-action" onclick="openAddGoldModal()">+</button>
+            <button class="btn-gold-action" style="background: var(--danger); color: #fff;" onclick="openSellGoldModal()">-</button>
         </div>
     </div>
 
@@ -522,32 +323,72 @@
 
     <button id="cartFab" class="cart-fab" onclick="openCartModal()">Кошик (<span id="cartCount">0</span>)</button>
 
+    <!-- МОДАЛКИ -->
+    <div id="cartModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>Ваш кошик</h3>
+            <div id="cartItemsList"></div>
+            <div id="cartSummary" class="modal-calc-info">Разом: 0 грн</div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="checkoutCart()">Оформити</button>
+                <button class="btn-primary" style="background: rgba(255,255,255,0.12); color: #fff; padding: 11px; font-size: 13px;" onclick="closeCartModal()">Закрити</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addGoldModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>Купити голду</h3>
+            <p style="color: var(--text-muted); font-size: 13px;">Курс: <b>100 G = 38 грн</b></p>
+            <input type="number" id="buyGoldInput" value="500" min="50" step="50" oninput="calcBuyGoldPrice()">
+            <div id="calcBuyResult" class="modal-calc-info">До сплати: 190 грн</div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-primary" style="padding: 10px; font-size: 13px;" onclick="submitBuyGold()">Купити</button>
+                <button class="btn-primary" style="background: rgba(255,255,255,0.12); color: #fff; padding: 10px; font-size: 13px;" onclick="closeAddGoldModal()">Скасувати</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="sellGoldModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>Продати голду</h3>
+            <p style="color: var(--text-muted); font-size: 13px;">Курс: <b>100 G = 22 грн</b></p>
+            <input type="number" id="sellGoldInput" value="500" min="50" step="50" oninput="calcSellGoldPrice()">
+            <div id="calcSellResult" class="modal-calc-info">Ви отримаєте: 110 грн</div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-primary" style="background: var(--danger); color: #fff; padding: 10px; font-size: 13px;" onclick="submitSellGold()">Продати</button>
+                <button class="btn-primary" style="background: rgba(255,255,255,0.12); color: #fff; padding: 10px; font-size: 13px;" onclick="closeSellGoldModal()">Скасувати</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МАГАЗИН -->
     <div id="shop-tab" class="tab-content active">
         <div class="shop-controls">
             <div class="search-box">
                 <span class="search-lens-wrap">
                     <svg class="search-lens-svg" viewBox="0 0 28 28" fill="none">
-                        <path d="M16.5 16.5L24.2 24.2" stroke="#b388ff" stroke-width="4" stroke-linecap="round"/>
-                        <circle cx="12" cy="12" r="7.5" fill="rgba(0,229,255,0.16)" stroke="#00e5ff" stroke-width="2.5"/>
+                        <path d="M16.5 16.5L24.2 24.2" stroke="#b388ff" stroke-width="4.4" stroke-linecap="round"/>
+                        <circle cx="12" cy="12" r="7.5" fill="rgba(0, 229, 255, 0.16)" stroke="#00b8ff" stroke-width="2.6"/>
                     </svg>
                 </span>
                 <input id="searchInput" class="search-input" type="text" placeholder="Пошук товарів..." oninput="renderCatalog()">
             </div>
-            <div class="category-pills">
-                <button class="pill-btn active" onclick="setCategoryFilter('all', this)">Усі</button>
-                <button class="pill-btn" onclick="setCategoryFilter('liquids', this)">Рідини</button>
-                <button class="pill-btn" onclick="setCategoryFilter('pods', this)">Под-системи</button>
-                <button class="pill-btn" onclick="setCategoryFilter('cartridges', this)">Картриджі</button>
-                <button class="pill-btn" onclick="setCategoryFilter('promo', this)">Акції</button>
-                <button class="pill-btn" onclick="setCategoryFilter('favorites', this)">Обране</button>
+            <div id="categoryPills" class="category-pills">
+                <button class="pill-btn active" data-cat="all" onclick="setCategoryFilter('all', this)">Усі товари</button>
+                <button class="pill-btn" data-cat="liquids" onclick="setCategoryFilter('liquids', this)">Рідини</button>
+                <button class="pill-btn" data-cat="pods" onclick="setCategoryFilter('pods', this)">Под-системи</button>
+                <button class="pill-btn" data-cat="cartridges" onclick="setCategoryFilter('cartridges', this)">Картриджі</button>
+                <button class="pill-btn" data-cat="promo" onclick="setCategoryFilter('promo', this)">Акції</button>
+                <button class="pill-btn" data-cat="favorites" onclick="setCategoryFilter('favorites', this)">Обране</button>
             </div>
             <div class="filters-panel">
-                <div class="filters-row">
+                <div class="filters-row" id="filtersRow">
                     <select id="brandFilter" class="filter-select" onchange="renderCatalog()"><option value="all">Виробник</option></select>
                     <select id="volumeFilter" class="filter-select" onchange="renderCatalog()"><option value="all">Об'єм</option></select>
                 </div>
                 <div class="filters-meta">
-                    <span id="catalogCountLabel">0 товарів</span>
+                    <span id="catalogCountLabel">Показано 0 товарів</span>
                     <button class="reset-filters-btn" onclick="resetCatalogFilters()">Скинути</button>
                 </div>
             </div>
@@ -555,105 +396,145 @@
         <div id="catalogGrid" class="catalog-grid"></div>
     </div>
 
-    <div id="profile-tab" class="tab-content">
-        <h2>Профіль</h2>
-        <div class="profile-card">
-            <div class="profile-row"><span>Користувач</span><b id="profileName">Гість</b></div>
-            <div class="profile-row"><span>Telegram ID</span><code id="profileId">—</code></div>
-            <div class="profile-row"><span>Баланс голди</span><b style="color:var(--gold);">🪙 <span id="profileGold">0</span></b></div>
-        </div>
-        <button class="btn-primary" style="background:linear-gradient(135deg,#d97706,#facc15); color:#161002;" onclick="openTopupModal()">Поповнити баланс голди</button>
-    </div>
-
+    <!-- АДМІН -->
     <div id="admin-tab" class="tab-content">
         <h2>Адмін-панель</h2>
         <div class="admin-subtabs">
-            <button class="admin-subtab-btn active" onclick="switchAdminSub('catalog', this)">Товари</button>
-            <button class="admin-subtab-btn" onclick="switchAdminSub('users', this)">Голда / Користувачі</button>
+            <button type="button" class="admin-subtab-btn active" data-sub="stock" onclick="switchAdminSubtab('stock', this)">Наявність</button>
+            <button type="button" class="admin-subtab-btn" data-sub="editor" onclick="switchAdminSubtab('editor', this)">Редактор</button>
+            <button type="button" class="admin-subtab-btn" data-sub="create" onclick="switchAdminSubtab('create', this)">+ Товар</button>
+            <button type="button" class="admin-subtab-btn" data-sub="players" onclick="switchAdminSubtab('players', this)">Гравці / G</button>
+            <button type="button" class="admin-subtab-btn" data-sub="json" onclick="switchAdminSubtab('json', this)">JSON</button>
         </div>
 
-        <div id="sub-catalog" class="admin-subpanel active">
+        <div id="admin-sub-stock" class="admin-subpanel active">
             <div class="admin-section">
-                <b>Додати товар</b>
+                <h3>Наявність і порядок на головній</h3>
+                <div id="adminStockSummaryList" class="stock-summary-list"></div>
+                <div class="stock-summary-total"><span>Всього в наявності:</span><span id="adminStockGrandTotal">0 шт.</span></div>
+                <button type="button" class="btn-primary" style="margin-top:10px; padding:11px; font-size:13px;" onclick="saveCatalogToDB(true)">Зберегти порядок і базу</button>
+                <div id="catalogSyncStatus" class="sync-status"></div>
+            </div>
+        </div>
+
+        <div id="admin-sub-editor" class="admin-subpanel">
+            <div class="admin-section">
+                <h3>Редактор позиції та варіантів</h3>
+                <label class="admin-label">Оберіть товар</label>
+                <select id="adminProductSelect" class="admin-select" onchange="loadSelectedProductIntoEditor()"></select>
+                <div class="admin-grid-2">
+                    <div><label class="admin-label">Назва</label><input id="editProdName" class="admin-input" type="text"></div>
+                    <div><label class="admin-label">Виробник / Статус</label><input id="editProdBrand" class="admin-input" type="text"></div>
+                </div>
+                <div class="admin-grid-2">
+                    <div>
+                        <label class="admin-label">Категорія</label>
+                        <select id="editProdCat" class="admin-select">
+                            <option value="liquids">Рідини</option>
+                            <option value="pods">Под-системи</option>
+                            <option value="cartridges">Картриджі</option>
+                            <option value="promo">Акції</option>
+                        </select>
+                    </div>
+                    <div><label class="admin-label">Об'єм</label><input id="editProdVol" class="admin-input" type="text"></div>
+                </div>
+                <div class="admin-grid-2">
+                    <div><label class="admin-label">Ціна (грн)</label><input id="editProdPrice" class="admin-input" type="number"></div>
+                    <div><label class="admin-label">Ціна (G)</label><input id="editProdGold" class="admin-input" type="number"></div>
+                </div>
+                <label class="admin-label">URL фото</label><input id="editProdImg" class="admin-input" type="text">
+                <label class="admin-label">Опис</label><textarea id="editProdDesc" class="admin-textarea" rows="2"></textarea>
+                <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+                    <button type="button" class="admin-btn" style="flex:1; background:var(--success);" onclick="applyEditToSelectedProduct()">Зберегти картку</button>
+                    <button type="button" class="admin-btn" style="background:#0284c7;" onclick="moveSelectedProductToTop()">На 1-ше місце</button>
+                    <button type="button" class="admin-btn minus" onclick="deleteSelectedProduct()">Видалити</button>
+                </div>
+                <div id="adminVariantsTitle" class="flavors-title" style="margin-top:10px;">Смаки:</div>
+                <div id="adminFlavorsList"></div>
+                <div style="display:flex; gap:6px; margin-top:8px;">
+                    <input id="adminNewFlavorName" class="admin-input" style="margin:0; flex:1;" placeholder="Новий варіант">
+                    <input id="adminNewFlavorQty" class="stock-qty-input" type="number" min="0" value="3">
+                    <button type="button" class="admin-btn" onclick="addFlavorToSelectedProduct()">+ Додати</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="admin-sub-create" class="admin-subpanel">
+            <div class="admin-section">
+                <h3>Створити нову позицію</h3>
                 <input id="newProdName" class="admin-input" placeholder="Назва">
-                <input id="newProdBrand" class="admin-input" placeholder="Виробник (напр. Chaser Lab)">
-                <input id="newProdVol" class="admin-input" placeholder="Об'єм (напр. 30ml)">
-                <select id="newProdCat" class="admin-select">
-                    <option value="liquids">Рідини</option>
-                    <option value="pods">Под-системи</option>
-                    <option value="cartridges">Картриджі</option>
-                    <option value="promo">Акції</option>
-                </select>
-                <input id="newProdPrice" class="admin-input" type="number" placeholder="Ціна (грн)">
-                <input id="newProdGold" class="admin-input" type="number" placeholder="Ціна в голді (необов'язково)">
-                <input id="newProdImg" class="admin-input" placeholder="URL фото">
+                <div class="admin-grid-2">
+                    <select id="newProdCat" class="admin-select">
+                        <option value="liquids">Рідини</option>
+                        <option value="pods">Под-системи</option>
+                        <option value="cartridges">Картриджі</option>
+                        <option value="promo">Акції</option>
+                    </select>
+                    <input id="newProdBrand" class="admin-input" placeholder="Виробник">
+                </div>
+                <div class="admin-grid-2">
+                    <input id="newProdVol" class="admin-input" placeholder="Об'єм">
+                    <input id="newProdPrice" class="admin-input" type="number" placeholder="Ціна (грн)">
+                </div>
+                <div class="admin-grid-2">
+                    <input id="newProdGold" class="admin-input" type="number" placeholder="Ціна G">
+                    <input id="newProdImg" class="admin-input" placeholder="URL фото">
+                </div>
+                <textarea id="newProdFlavors" class="admin-textarea" rows="3" placeholder="Mint: 3"></textarea>
                 <textarea id="newProdDesc" class="admin-textarea" rows="2" placeholder="Опис"></textarea>
-                <button class="btn-primary" onclick="addProductQuick()">Додати й зберегти</button>
-            </div>
-            <div class="admin-section">
-                <b>Список товарів</b>
-                <div id="adminCatalogList"></div>
+                <button type="button" class="btn-primary" style="padding:11px; font-size:13px;" onclick="createNewCatalogProduct()">Додати позицію в магазин</button>
             </div>
         </div>
 
-        <div id="sub-users" class="admin-subpanel">
-            <div class="admin-section">
-                <b>Нарахувати / змінити голду</b>
-                <input id="goldTargetId" class="admin-input" placeholder="Telegram ID користувача">
-                <input id="goldDelta" class="admin-input" type="number" placeholder="Сума (напр. 100 або -50)">
-                <button class="btn-primary" onclick="adjustUserGold()">Оновити баланс голди</button>
+        <div id="admin-sub-players" class="admin-subpanel">
+            <div class="add-user-box">
+                <b style="color: var(--gold);">Регулювання балансу голди (G):</b>
+                <input type="text" id="newUserId" placeholder="Telegram ID користувача" style="width:100%; padding:10px; margin:8px 0 6px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
+                <label class="admin-label">Голда (G)</label>
+                <input type="number" id="newUserGoldCount" value="500" style="width:100%; padding:8px; margin-bottom:8px; background:#0c0716; border:1px solid var(--card-border); color:#fff; border-radius:10px;">
+                <button type="button" class="btn-primary" style="padding: 11px; font-size: 13px;" onclick="addNewUserRewards()">Нарахувати / Змінити</button>
             </div>
+            <div id="adminUserList"></div>
+        </div>
+
+        <div id="admin-sub-json" class="admin-subpanel">
             <div class="admin-section">
-                <b>Користувачі в базі</b>
-                <div id="adminUsersList"></div>
+                <h3>Бекап / Імпорт каталогу (JSON)</h3>
+                <textarea id="catalogJsonBox" class="admin-textarea" rows="6"></textarea>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="admin-btn" style="flex:1;" onclick="exportCatalogJson()">Експорт</button>
+                    <button type="button" class="admin-btn" style="flex:1; background:var(--success);" onclick="importCatalogJson()">Імпорт</button>
+                    <button type="button" class="admin-btn" style="background:var(--danger);" onclick="resetCatalogToDefault()">Скинути</button>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- ДЕТАЛЬ ТОВАРУ -->
     <div id="productDetail" class="product-detail">
         <button class="detail-close" onclick="closeProductDetail()">×</button>
         <img id="detailImg" class="detail-img" src="" alt="">
-        <h2 id="detailTitle" style="text-align:center;"></h2>
-        <div id="detailPrice" class="price-row"></div>
-        <p id="detailDesc" style="color:var(--text-muted); font-size:14px;"></p>
-        <div id="detailFlavorTiles" class="flavor-tiles"></div>
-        <button id="detailAddBtn" class="btn-primary" onclick="addCurrentToCart()">+ Додати в кошик</button>
-        <button class="btn-primary" style="margin-top:8px; background:var(--success);" onclick="orderNow()">Замовити в менеджера</button>
-    </div>
-
-    <div id="cartModal" class="modal-overlay">
-        <div class="modal-box">
-            <h3 style="margin:0 0 10px;">Кошик</h3>
-            <div id="cartList"></div>
-            <div id="cartTotal" style="font-weight:800; color:var(--gold); margin:10px 0;">Разом: 0 грн</div>
-            <div style="display:flex; gap:8px;">
-                <button class="btn-primary" onclick="checkoutCart()">Оформити</button>
-                <button class="btn-primary" style="background:#333;" onclick="closeCartModal()">Закрити</button>
-            </div>
+        <h2 id="detailTitle"></h2>
+        <div id="detailPriceWrap" style="display:flex; gap:6px; justify-content:center; align-items:center; margin:10px 0 14px;"></div>
+        <p id="detailDesc" class="detail-desc"></p>
+        <div id="detailFlavorsSection" class="flavors-section" style="display:none;">
+            <div id="detailFlavorsTitle" class="flavors-title">Смаки:</div>
+            <div id="detailFlavorTiles" class="flavor-tiles"></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; max-width:340px; margin:0 auto;">
+            <button id="detailAddCartBtn" class="btn-primary" onclick="addCurrentProductToCart()">+ Додати в кошик</button>
+            <button class="btn-primary" style="background:linear-gradient(135deg,#6d28d9,#8b5cf6); color:#fff;" onclick="orderCurrentProduct()">Замовити одразу</button>
         </div>
     </div>
 
-    <div id="topupModal" class="modal-overlay">
-        <div class="modal-box">
-            <h3 style="margin:0 0 8px;">Поповнення голди</h3>
-            <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">Обери пакет або введи суму — відкриється чат з менеджером для поповнення.</p>
-            <input id="topupAmountInput" class="admin-input" type="number" value="500" min="1" placeholder="Кількість голди">
-            <div style="display:flex; gap:8px; margin-bottom:10px;">
-                <button class="qty-btn" style="flex:1; width:auto;" onclick="setTopupAmount(100)">+100</button>
-                <button class="qty-btn" style="flex:1; width:auto;" onclick="setTopupAmount(500)">+500</button>
-                <button class="qty-btn" style="flex:1; width:auto;" onclick="setTopupAmount(1000)">+1000</button>
-            </div>
-            <div style="display:flex; gap:8px;">
-                <button class="btn-primary" style="background:linear-gradient(135deg,#d97706,#facc15); color:#161002;" onclick="submitTopup()">Поповнити</button>
-                <button class="btn-primary" style="background:#333;" onclick="closeTopupModal()">Закрити</button>
-            </div>
-        </div>
-    </div>
-
+    <!-- НИЖНЯ НАВІГАЦІЯ -->
     <div class="tab-bar">
-        <button class="tab-btn active" onclick="switchTab('shop-tab', this)"><span>Магазин</span></button>
-        <button class="tab-btn" onclick="switchTab('profile-tab', this)"><span>Профіль</span></button>
-        <button id="adminNavBtn" class="tab-btn" style="display:none;" onclick="switchTab('admin-tab', this)"><span>Адмін</span></button>
+        <button class="tab-btn active" data-tab="shop-tab" onclick="switchTab('shop-tab', this)">
+            <span>Магазин</span>
+        </button>
+        <button id="adminTabBtn" class="tab-btn" data-tab="admin-tab" onclick="switchTab('admin-tab', this)" style="display:none;">
+            <span>Адмін</span>
+        </button>
     </div>
 
     <script>
@@ -661,384 +542,328 @@
         const MASTER_KEY = "$2a$10$twVc2NLmNWiYw5sLqyPCw.zpUaV5OLoXxATMPUy/WHSPV3X5yePRq";
         const MANAGER_USERNAME = "vapebarman";
         const ADMIN_ID = "1249588139";
-        const GOLD_RATE = 2.5; // Скільки голди за 1 грн, якщо в товарі не задано item.gold
 
         const tg = window.Telegram.WebApp;
         tg.expand();
         tg.ready();
 
         const tgUser = tg.initDataUnsafe?.user;
-        const myId = tgUser ? String(tgUser.id) : null;
-        const myName = tgUser?.username ? `@${tgUser.username}` : (tgUser?.first_name || "Гість");
+        const telegramId = tgUser ? String(tgUser.id) : null;
+        const username = tgUser?.username ? `@${tgUser.username}` : (tgUser?.first_name || "Клієнт");
 
-        let catalogItems = [
-            {
-                id: 1,
-                cat: 'liquids',
-                brand: 'Chaser Lab',
-                volume: '30ml',
-                name: 'Chaser Black 30ml',
-                price: 280,
-                gold: 700,
-                img: 'https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg',
-                desc: 'Лінійка смаків',
-                flavors: [{ name: 'Berry', qty: 3 }, { name: 'Mint', qty: 2 }]
-            }
-        ];
-        let usersData = {};
-        let myGold = 0;
+        let userGold = 0;
         let showGoldPrices = localStorage.getItem('vb_show_gold') === '1';
+        let currentProduct = null, selectedFlavorName = null;
         let activeCategory = 'all';
-        let favorites = JSON.parse(localStorage.getItem('vb_favs') || '[]');
+        let favorites = JSON.parse(localStorage.getItem('vapebar_favs') || '[]');
         let cart = [];
-        let currentProduct = null;
-        let selectedFlavor = null;
 
-        const esc = s => String(s || '').replace(/[&<>"']/g, m => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[m]));
+        const defaultCatalogItems = [
+            { id: 1, cat: 'liquids', brand: 'Chaser Lab', volume: '10ml', name: "Chaser 10ml", price: 140, goldPrice: 500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuR9NdbxBu7saLLUgnzP8yEsU1t1ANLJXLTOQc50rpmA&s=10", desc: "Класична лінійка, класичні смаки. 10 мл ідеально для тесту.", flavors: [{ name: "Mint", qty: 3 }, { name: "Berry", qty: 2 }] },
+            { id: 2, cat: 'liquids', brand: 'Chaser Lab', volume: '30ml', name: "Chaser Black 30ml", price: 280, goldPrice: 1100, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Лінійка змішаних смаків для незвичайних поєднань.", flavors: [{ name: "Blueberry Blackcurrant", qty: 3 }, { name: "Green tea", qty: 0 }, { name: "Raspberry", qty: 2 }, { name: "Summer tea", qty: 1 }, { name: "Peach gooseberry", qty: 0 }] },
+            { id: 901, cat: 'promo', brand: 'Акція', volume: '30ml', name: "МЕГА АКЦІЯ: 3 банки 30мл", price: 750, goldPrice: 2500, img: "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg", desc: "Комплект з 3 банок по 30 мл за вигідною ціною.", flavors: [{ name: "Мікс на вибір", qty: 3 }] }
+        ];
 
-        function getItemGoldPrice(item) {
-            if (item && Number(item.gold) > 0) return Math.round(Number(item.gold));
-            return Math.round(Number(item?.price || 0) * GOLD_RATE);
+        let catalogItems = JSON.parse(JSON.stringify(defaultCatalogItems));
+
+        function escapeAttr(str) { return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function isChristmasPromoItem(item) { return !!(item && (item.promoTheme === 'christmas' || /christmas/i.test(item.name || ''))); }
+        function applyAutoChristmasPromo(items) {
+            if (!Array.isArray(items)) return;
+            let xmasIdx = -1;
+            items.forEach((item, idx) => {
+                if (/christmas/i.test(item.name || '')) {
+                    item.cat = 'promo';
+                    if (!item.oldPrice) item.oldPrice = 260;
+                    item.price = 200;
+                    item.promoTheme = 'christmas';
+                    item.promoLabel = 'НОВОРІЧНА АКЦІЯ ЦІНА 200ГРН за 30мл';
+                    if (xmasIdx === -1) xmasIdx = idx;
+                }
+            });
+            if (xmasIdx > 0) { const [xmasItem] = items.splice(xmasIdx, 1); items.unshift(xmasItem); }
         }
 
         function applyGoldVisibility() {
             document.body.classList.toggle('show-gold', showGoldPrices);
             const checkbox = document.getElementById('goldToggleInput');
             const stateEl = document.getElementById('goldSwitchState');
-            const walletEl = document.getElementById('goldWalletTop');
             if (checkbox) checkbox.checked = showGoldPrices;
             if (stateEl) {
                 stateEl.textContent = showGoldPrices ? 'ON' : 'OFF';
                 stateEl.classList.toggle('on', showGoldPrices);
             }
-            if (walletEl) walletEl.classList.toggle('visible', showGoldPrices);
         }
-
         function toggleGoldCurrency(enabled) {
             showGoldPrices = Boolean(enabled);
             localStorage.setItem('vb_show_gold', showGoldPrices ? '1' : '0');
             applyGoldVisibility();
-            if (currentProduct && document.getElementById('productDetail').classList.contains('active')) {
-                renderDetailPrice(currentProduct);
-            }
-            if (document.getElementById('cartModal').classList.contains('active')) {
-                openCartModal();
-            }
+            if (document.getElementById('cartModal').classList.contains('active')) renderCartModal();
         }
 
-        async function loadDB() {
-            const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
-                headers: { 'X-Master-Key': MASTER_KEY }
-            });
-            const data = await res.json();
-            return data.record || {};
-        }
-
-        async function saveDB(record) {
-            await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'X-Master-Key': MASTER_KEY },
-                body: JSON.stringify(record)
-            });
-        }
-
-        function renderGold() {
-            document.getElementById('goldBalanceTop').textContent = myGold;
-            document.getElementById('profileGold').textContent = myGold;
-        }
-
-        async function init() {
-            applyGoldVisibility();
-            document.getElementById('profileName').textContent = myName;
-            document.getElementById('profileId').textContent = myId || '—';
-
-            const db = await loadDB();
-            if (Array.isArray(db.catalog) && db.catalog.length) catalogItems = db.catalog;
-            usersData = db.users || {};
-
-            if (myId) {
-                const prev = usersData[myId] || { id: myId, name: myName, gold: 0 };
-                usersData[myId] = {
-                    ...prev,
-                    id: myId,
-                    name: myName,
-                    gold: Number(prev.gold || 0),
-                    lastSeen: new Date().toISOString()
-                };
-                myGold = usersData[myId].gold;
-                db.users = usersData;
-                await saveDB(db);
-            }
-
-            if (myId === ADMIN_ID) {
-                document.getElementById('adminNavBtn').style.display = 'flex';
-                renderAdminCatalog();
-                renderAdminUsers();
-            }
-
-            renderGold();
-            syncFilters();
-            renderCatalog();
-        }
-        init();
-
-        function switchTab(id, btn) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            if (btn) btn.classList.add('active');
-            if (id === 'admin-tab') {
-                renderAdminCatalog();
-                renderAdminUsers();
-            }
-        }
-
-        function switchAdminSub(sub, btn) {
+        function setSyncStatus(text, color = '#a69ec2') { const el = document.getElementById('catalogSyncStatus'); if (el) { el.textContent = text; el.style.color = color; } }
+        function switchAdminSubtab(sub, btn) {
             document.querySelectorAll('.admin-subtab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.admin-subpanel').forEach(p => p.classList.remove('active'));
-            btn.classList.add('active');
-            document.getElementById(`sub-${sub}`).classList.add('active');
+            if (btn) btn.classList.add('active');
+            document.getElementById(`admin-sub-${sub}`)?.classList.add('active');
         }
+        function getVariantLabel(cat) {
+            return cat === 'pods'
+                ? { title: 'Кольори:', cta: 'Обрати колір' }
+                : cat === 'cartridges'
+                    ? { title: 'Опір:', cta: 'Обрати опір' }
+                    : { title: 'Смаки:', cta: 'Обрати смак' };
+        }
+        function getSortedFlavors(flavors) { return (Array.isArray(flavors) ? [...flavors] : []).sort((a, b) => ((Number(b.qty) || 0) > 0 ? 1 : 0) - ((Number(a.qty) || 0) > 0 ? 1 : 0)); }
 
-        function syncFilters() {
-            const brands = [...new Set(catalogItems.map(i => i.brand).filter(Boolean))];
-            const vols = [...new Set(catalogItems.map(i => i.volume).filter(Boolean))];
-            document.getElementById('brandFilter').innerHTML =
-                `<option value="all">Виробник</option>` + brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
-            document.getElementById('volumeFilter').innerHTML =
-                `<option value="all">Об'єм</option>` + vols.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+        function syncFilterOptionsForCategory() {
+            const brandSelect = document.getElementById('brandFilter'), volSelect = document.getElementById('volumeFilter'), filtersRow = document.getElementById('filtersRow');
+            const prevBrand = brandSelect.value, prevVol = volSelect.value;
+            const scoped = catalogItems.filter(item => activeCategory === 'favorites' ? favorites.includes(item.id) : (activeCategory === 'all' ? true : item.cat === activeCategory));
+            const brandSet = new Set(), volSet = new Set();
+            scoped.forEach(item => {
+                const b = (item.cat === 'promo' ? 'Акція' : (item.brand || '')).trim();
+                if (b) brandSet.add(b);
+                const v = (item.volume || '').trim();
+                if (v) volSet.add(v);
+            });
+            const brands = [...brandSet].sort((a, b) => a.localeCompare(b, 'uk'));
+            const volumes = [...volSet].sort((a, b) => a.localeCompare(b, 'uk', { numeric: true }));
+            brandSelect.innerHTML = `<option value="all">Виробник</option>` + brands.map(b => `<option value="${escapeAttr(b)}">${escapeAttr(b)}</option>`).join('');
+            brandSelect.value = brands.includes(prevBrand) ? prevBrand : 'all';
+            if (volumes.length > 0 && activeCategory !== 'pods' && activeCategory !== 'cartridges') {
+                volSelect.style.display = ''; filtersRow.style.gridTemplateColumns = '1fr 1fr';
+                volSelect.innerHTML = `<option value="all">Об'єм</option>` + volumes.map(v => `<option value="${escapeAttr(v)}">${escapeAttr(v)}</option>`).join('');
+                volSelect.value = volumes.includes(prevVol) ? prevVol : 'all';
+            } else { volSelect.value = 'all'; volSelect.style.display = 'none'; filtersRow.style.gridTemplateColumns = '1fr'; }
         }
-
-        function setCategoryFilter(cat, btn) {
-            activeCategory = cat;
-            document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderCatalog();
-        }
-
-        function resetCatalogFilters() {
-            activeCategory = 'all';
-            document.getElementById('searchInput').value = '';
-            document.getElementById('brandFilter').value = 'all';
-            document.getElementById('volumeFilter').value = 'all';
-            document.querySelectorAll('.pill-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
-            renderCatalog();
-        }
-
-        function toggleFav(id) {
-            favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
-            localStorage.setItem('vb_favs', JSON.stringify(favorites));
-            renderCatalog();
-        }
+        function setCategoryFilter(cat, btn) { activeCategory = cat; document.querySelectorAll('.pill-btn').forEach(el => el.classList.remove('active')); if (btn) btn.classList.add('active'); syncFilterOptionsForCategory(); renderCatalog(); }
+        function resetCatalogFilters() { activeCategory = 'all'; document.getElementById('searchInput').value = ''; document.querySelectorAll('.pill-btn').forEach((el, idx) => el.classList.toggle('active', idx === 0)); syncFilterOptionsForCategory(); document.getElementById('brandFilter').value = 'all'; document.getElementById('volumeFilter').value = 'all'; renderCatalog(); }
+        function toggleFavorite(id) { if (favorites.includes(id)) favorites = favorites.filter(x => x !== id); else favorites.push(id); localStorage.setItem('vapebar_favs', JSON.stringify(favorites)); renderCatalog(); }
+        function hasAvailableStock(item) { return !item.flavors || !item.flavors.length || item.flavors.some(f => Number(f.qty) > 0); }
 
         function renderCatalog() {
-            const q = document.getElementById('searchInput').value.trim().toLowerCase();
-            const b = document.getElementById('brandFilter').value;
-            const v = document.getElementById('volumeFilter').value;
-            const list = catalogItems.filter(item => {
+            const q = (document.getElementById('searchInput').value || '').trim().toLowerCase(), brand = document.getElementById('brandFilter').value, vol = document.getElementById('volumeFilter').value;
+            const filtered = catalogItems.filter(item => {
+                const displayBrand = (item.cat === 'promo' ? 'Акція' : (item.brand || '')).trim();
                 if (activeCategory === 'favorites' && !favorites.includes(item.id)) return false;
-                if (!['all', 'favorites'].includes(activeCategory) && item.cat !== activeCategory) return false;
-                if (b !== 'all' && item.brand !== b) return false;
-                if (v !== 'all' && item.volume !== v) return false;
-                return !q || `${item.name} ${item.brand || ''}`.toLowerCase().includes(q);
+                if (activeCategory !== 'all' && activeCategory !== 'favorites' && item.cat !== activeCategory) return false;
+                if (brand !== 'all' && displayBrand !== brand) return false;
+                if (vol !== 'all' && (item.volume || '').trim() !== vol) return false;
+                return !q || `${item.name} ${displayBrand} ${item.volume} ${item.promoLabel || ''}`.toLowerCase().includes(q);
             });
-            document.getElementById('catalogCountLabel').textContent = `${list.length} товарів`;
-            document.getElementById('catalogGrid').innerHTML = list.map(item => {
-                const inStock = !item.flavors?.length || item.flavors.some(f => f.qty > 0);
-                const isFav = favorites.includes(item.id);
-                const goldPrice = getItemGoldPrice(item);
-                return `<div class="catalog-card">
-                    <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav(${item.id})">${isFav ? '♥' : '♡'}</button>
-                    <div class="catalog-img-wrap"><img src="${esc(item.img)}" alt="${esc(item.name)}"></div>
-                    <div class="card-brand">${esc(item.brand || item.cat)}</div>
-                    <div class="card-title">${esc(item.name)}</div>
-                    <div class="price-row">
-                        <span class="uah-badge">${item.price} грн</span>
-                        <span class="gold-badge">🪙 ${goldPrice}</span>
+            document.getElementById('catalogCountLabel').textContent = `Показано ${filtered.length} із ${catalogItems.length}`;
+            const grid = document.getElementById('catalogGrid'); grid.innerHTML = '';
+            if (!filtered.length) { grid.innerHTML = `<div class="empty-state" style="grid-column:span 2;">Нічого не знайдено</div>`; return; }
+            filtered.forEach(item => {
+                const isFav = favorites.includes(item.id), inStock = hasAvailableStock(item), isPromo = item.cat === 'promo', isXmas = isChristmasPromoItem(item);
+                const displayBrand = isXmas ? 'Новорічна акція' : (isPromo ? 'Акція' : item.brand);
+                const card = document.createElement('div'); card.className = 'catalog-card' + (isXmas ? ' christmas-promo' : '');
+                card.innerHTML = `
+                    <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(${item.id})">${isFav ? '♥' : '♡'}</button>
+                    <div class="catalog-img-wrap ${isXmas ? 'xmas-img-frame' : ''}">
+                        <img src="${escapeAttr(item.img)}" alt="${escapeAttr(item.name)}" loading="lazy">
+                        ${isXmas ? `<div class="xmas-photo-overlay"><div class="xmas-badge-top">НОВОРІЧНА АКЦІЯ</div><div class="xmas-badge-price">200 ГРН за 30мл</div></div>` : ''}
                     </div>
-                    <button class="btn-card-wide ${inStock ? '' : 'empty'}" onclick="openDetail(${item.id})">${inStock ? 'Обрати' : 'Немає'}</button>
-                </div>`;
-            }).join('');
-        }
-
-        function renderDetailPrice(product) {
-            const goldPrice = getItemGoldPrice(product);
-            document.getElementById('detailPrice').innerHTML = `
-                <span class="uah-badge">${product.price} грн</span>
-                <span class="gold-badge">🪙 ${goldPrice}</span>
-            `;
-        }
-
-        function openDetail(id) {
-            currentProduct = catalogItems.find(x => x.id === id);
-            if (!currentProduct) return;
-            selectedFlavor = null;
-            document.getElementById('detailImg').src = currentProduct.img;
-            document.getElementById('detailTitle').textContent = currentProduct.name;
-            renderDetailPrice(currentProduct);
-            document.getElementById('detailDesc').textContent = currentProduct.desc || '';
-            const tiles = document.getElementById('detailFlavorTiles');
-            tiles.innerHTML = '';
-            (currentProduct.flavors || []).forEach(f => {
-                const btn = document.createElement('button');
-                btn.className = 'flavor-tile' + (f.qty <= 0 ? ' out-of-stock' : '');
-                btn.textContent = f.name;
-                btn.disabled = f.qty <= 0;
-                btn.onclick = () => {
-                    selectedFlavor = f.name;
-                    tiles.querySelectorAll('.flavor-tile').forEach(el => el.classList.remove('active'));
-                    btn.classList.add('active');
-                };
-                tiles.appendChild(btn);
+                    <div class="card-brand ${isPromo ? 'promo-tag' : ''}">${escapeAttr(displayBrand)}</div>
+                    <h3 class="card-title">${escapeAttr(item.name)}</h3>
+                    ${isXmas ? `<div class="xmas-caption">НОВОРІЧНА АКЦІЯ<br>ЦІНА 200ГРН за 30мл</div>` : (item.volume ? `<div class="card-meta">${escapeAttr(item.volume)}</div>` : '')}
+                    <div class="card-price-row">
+                        ${item.oldPrice ? `<span class="old-price-strike">${item.oldPrice} грн</span>` : ''}
+                        <span class="uah-badge ${isXmas ? 'xmas-uah' : ''}">${item.price} грн</span>
+                        ${item.goldPrice ? `<span class="gold-badge">G ${item.goldPrice}</span>` : ''}
+                    </div>
+                    <button class="btn-card-wide ${isXmas ? 'xmas-btn' : ''} ${inStock ? '' : 'empty'}" onclick="openProductDetailById(${item.id})">${inStock ? getVariantLabel(item.cat).cta : 'Немає в наявності'}</button>`;
+                grid.appendChild(card);
             });
+        }
+
+        function openProductDetailById(id) {
+            const item = catalogItems.find(x => String(x.id) === String(id)); if (!item) return;
+            currentProduct = item; selectedFlavorName = null;
+            const isPromo = item.cat === 'promo', isXmas = isChristmasPromoItem(item), labels = getVariantLabel(item.cat);
+            document.getElementById('detailImg').src = item.img; document.getElementById('detailTitle').textContent = item.name;
+            document.getElementById('detailPriceWrap').innerHTML = `${item.oldPrice ? `<span class="old-price-strike" style="font-size:14px;">${item.oldPrice} грн</span>` : ''}<span class="uah-badge ${isXmas ? 'xmas-uah' : ''}" style="font-size:15px;">${item.price} грн</span>${item.goldPrice ? `<span class="gold-badge" style="font-size:13px;">G ${item.goldPrice}</span>` : ''}`;
+            document.getElementById('detailDesc').textContent = `${isXmas ? 'НОВОРІЧНА АКЦІЯ ЦІНА 200ГРН за 30мл' : (isPromo ? 'Акція' : item.brand)}${item.volume ? ' · ' + item.volume : ''}\n\n${item.desc || ''}`;
+            const sec = document.getElementById('detailFlavorsSection'), tiles = document.getElementById('detailFlavorTiles');
+            document.getElementById('detailFlavorsTitle').textContent = labels.title; tiles.innerHTML = '';
+            const sorted = getSortedFlavors(item.flavors);
+            if (sorted.length) {
+                sec.style.display = 'block';
+                const first = sorted.find(f => Number(f.qty) > 0); if (first) selectedFlavorName = first.name;
+                sorted.forEach(f => {
+                    const qty = Number(f.qty) || 0, btn = document.createElement('button');
+                    btn.className = 'flavor-tile' + (qty <= 0 ? ' out-of-stock' : (f.name === selectedFlavorName ? ' active' : ''));
+                    btn.textContent = f.name; btn.disabled = qty <= 0;
+                    btn.onclick = () => { if (qty <= 0) return; selectedFlavorName = f.name; tiles.querySelectorAll('.flavor-tile').forEach(el => el.classList.remove('active')); btn.classList.add('active'); };
+                    tiles.appendChild(btn);
+                });
+            } else sec.style.display = 'none';
+            const addBtn = document.getElementById('detailAddCartBtn'); addBtn.disabled = !hasAvailableStock(item); addBtn.textContent = hasAvailableStock(item) ? '+ Додати в кошик' : 'Немає в наявності';
             document.getElementById('productDetail').classList.add('active');
         }
-
-        function closeProductDetail() { document.getElementById('productDetail').classList.remove('active'); }
-
-        function addCurrentToCart() {
+        function closeProductDetail() { document.getElementById('productDetail').classList.remove('active'); currentProduct = null; }
+        function addCurrentProductToCart() {
             if (!currentProduct) return;
-            if (currentProduct.flavors?.length && !selectedFlavor) return alert('Оберіть варіант');
-            const key = `${currentProduct.id}_${selectedFlavor || ''}`;
-            const ex = cart.find(x => x.key === key);
-            if (ex) ex.qty++;
-            else cart.push({ ...currentProduct, key, flavor: selectedFlavor, qty: 1 });
-            updateCartFab();
-            closeProductDetail();
+            if (currentProduct.flavors?.length && !selectedFlavorName) return alert("Оберіть варіант у наявності");
+            const key = `${currentProduct.id}__${selectedFlavorName || ''}`, ex = cart.find(x => x.key === key);
+            if (ex) ex.qty += 1; else cart.push({ ...currentProduct, key, flavor: selectedFlavorName, qty: 1 });
+            updateCartUI(); closeProductDetail();
         }
-
-        function updateCartFab() {
-            const c = cart.reduce((s, i) => s + i.qty, 0);
-            document.getElementById('cartCount').textContent = c;
-            document.getElementById('cartFab').classList.toggle('visible', c > 0);
-        }
-
-        function openCartModal() {
-            document.getElementById('cartList').innerHTML = cart.map((i, idx) =>
-                `<div class="cart-item-row">
-                    <div><b>${esc(i.name)}</b><br><small>${esc(i.flavor || '')} × ${i.qty}</small></div>
-                    <div>
-                        <button class="qty-btn" onclick="changeQty(${idx},-1)">-</button>
-                        <button class="qty-btn" onclick="changeQty(${idx},1)">+</button>
-                    </div>
-                </div>`
-            ).join('');
-            const uahSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
-            const goldSum = cart.reduce((s, i) => s + getItemGoldPrice(i) * i.qty, 0);
-            document.getElementById('cartTotal').textContent = showGoldPrices
-                ? `Разом: ${uahSum} грн · 🪙 ${goldSum}`
-                : `Разом: ${uahSum} грн`;
-            document.getElementById('cartModal').classList.add('active');
-        }
-
+        function orderCurrentProduct() { if (currentProduct) tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Доброго дня! Хочу замовити: ${currentProduct.name}${selectedFlavorName ? ` (${selectedFlavorName})` : ''} — ${currentProduct.price} грн. Нік: ${username}`)}`); }
+        function changeCartQty(key, d) { const e = cart.find(x => x.key === key); if (!e) return; e.qty += d; if (e.qty <= 0) cart = cart.filter(x => x.key !== key); updateCartUI(); renderCartModal(); }
+        function updateCartUI() { const t = cart.reduce((s, i) => s + i.qty, 0); document.getElementById('cartCount').textContent = t; document.getElementById('cartFab').classList.toggle('visible', t > 0); }
+        function openCartModal() { renderCartModal(); document.getElementById('cartModal').classList.add('active'); }
         function closeCartModal() { document.getElementById('cartModal').classList.remove('active'); }
-        function changeQty(idx, d) { cart[idx].qty += d; if (cart[idx].qty <= 0) cart.splice(idx, 1); updateCartFab(); openCartModal(); }
-
-        function checkoutCart() {
-            const txt = cart.map(i => `• ${i.name} [${i.flavor || ''}] x${i.qty}`).join('\n');
-            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Замовлення від ${myName} (${myId || 'гість'}):\n${txt}`)}`);
-        }
-
-        function orderNow() {
-            if (!currentProduct) return;
-            const flavorTxt = selectedFlavor ? ` [${selectedFlavor}]` : '';
-            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Замовлення від ${myName}: ${currentProduct.name}${flavorTxt}`)}`);
-        }
-
-        function openTopupModal() { document.getElementById('topupModal').classList.add('active'); }
-        function closeTopupModal() { document.getElementById('topupModal').classList.remove('active'); }
-        function setTopupAmount(v) { document.getElementById('topupAmountInput').value = v; }
-        function submitTopup() {
-            const amt = parseInt(document.getElementById('topupAmountInput').value, 10) || 0;
-            if (amt <= 0) return alert('Вкажи суму голди');
-            const msg = `Поповнення голди на ${amt} від ${myName} (ID: ${myId || 'гість'})`;
-            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(msg)}`);
-            closeTopupModal();
-        }
-
-        async function addProductQuick() {
-            const name = document.getElementById('newProdName').value.trim();
-            const brand = document.getElementById('newProdBrand').value.trim();
-            const volume = document.getElementById('newProdVol').value.trim();
-            const cat = document.getElementById('newProdCat').value;
-            const price = parseInt(document.getElementById('newProdPrice').value, 10) || 0;
-            const goldRaw = parseInt(document.getElementById('newProdGold').value, 10);
-            const img = document.getElementById('newProdImg').value.trim() || 'https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg';
-            const desc = document.getElementById('newProdDesc').value.trim();
-            if (!name || price <= 0) return alert('Вкажи назву й ціну');
-
-            catalogItems.unshift({
-                id: Date.now(),
-                cat,
-                brand: brand || cat,
-                volume,
-                name,
-                price,
-                gold: Number.isFinite(goldRaw) && goldRaw > 0 ? goldRaw : Math.round(price * GOLD_RATE),
-                img,
-                desc,
-                flavors: [{ name: 'Стандарт', qty: 5 }]
+        function renderCartModal() {
+            const list = document.getElementById('cartItemsList'); list.innerHTML = ''; let sum = 0; let gSum = 0;
+            cart.forEach(i => {
+                sum += i.price * i.qty;
+                gSum += (Number(i.goldPrice) || 0) * i.qty;
+                const row = document.createElement('div'); row.className = 'cart-item-row';
+                row.innerHTML = `<div style="min-width:0;"><div style="font-size:13px;font-weight:700;">${escapeAttr(i.name)}</div><div style="font-size:11px;color:var(--text-muted);">${i.flavor ? escapeAttr(i.flavor) + ' · ' : ''}${i.price} грн × ${i.qty}</div></div><div class="qty-controls"><button class="qty-btn" onclick="changeCartQty('${i.key}',-1)">-</button><span>${i.qty}</span><button class="qty-btn" onclick="changeCartQty('${i.key}',1)">+</button></div>`;
+                list.appendChild(row);
             });
-            const db = await loadDB();
-            db.catalog = catalogItems;
-            await saveDB(db);
-            syncFilters();
-            renderCatalog();
-            renderAdminCatalog();
-            alert('Товар збережено');
+            document.getElementById('cartSummary').textContent = (showGoldPrices && gSum > 0) ? `Разом: ${sum} грн · G ${gSum}` : `Разом: ${sum} грн`;
+        }
+        function checkoutCart() {
+            if (!cart.length) return;
+            const lines = cart.map(i => `• ${i.name}${i.flavor ? ` [${i.flavor}]` : ''} (${i.qty} шт.) — ${i.price * i.qty} грн`).join('\n');
+            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Замовлення:\n\n${lines}\n\nРазом: ${total} грн\nНік: ${username} (ID: ${telegramId})`)}`);
         }
 
-        async function deleteProduct(id) {
-            catalogItems = catalogItems.filter(x => x.id !== id);
-            const db = await loadDB();
-            db.catalog = catalogItems;
-            await saveDB(db);
-            syncFilters();
-            renderCatalog();
-            renderAdminCatalog();
+        async function loadDatabase() {
+            try { const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, { headers: { "X-Master-Key": MASTER_KEY } }); if (!res.ok) throw new Error(); const d = await res.json(); return d.record || { users: {}, catalog: null }; }
+            catch { return { users: {}, catalog: null }; }
         }
-
-        function renderAdminCatalog() {
-            document.getElementById('adminCatalogList').innerHTML = catalogItems.map(item =>
-                `<div class="admin-item-row">
-                    <div><b>${esc(item.name)}</b><br><small style="color:var(--text-muted);">${item.price} грн · 🪙 ${getItemGoldPrice(item)} · ${esc(item.cat)}</small></div>
-                    <button class="btn-danger" onclick="deleteProduct(${item.id})">Видалити</button>
-                </div>`
-            ).join('');
+        async function saveDatabase(db) {
+            try { const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, { method: "PUT", headers: { "Content-Type": "application/json", "X-Master-Key": MASTER_KEY }, body: JSON.stringify(db) }); return res.ok; }
+            catch { return false; }
         }
-
-        async function adjustUserGold() {
-            const targetId = document.getElementById('goldTargetId').value.trim();
-            const delta = parseInt(document.getElementById('goldDelta').value, 10);
-            if (!targetId || Number.isNaN(delta)) return alert('Вкажи ID і суму');
-
-            const db = await loadDB();
-            usersData = db.users || {};
-            const prev = usersData[targetId] || { id: targetId, name: targetId, gold: 0 };
-            const nextGold = Math.max(0, Number(prev.gold || 0) + delta);
-            usersData[targetId] = { ...prev, gold: nextGold };
-            db.users = usersData;
-            await saveDB(db);
-
-            if (targetId === myId) {
-                myGold = nextGold;
-                renderGold();
-            }
-            renderAdminUsers();
-            alert(`Баланс ${targetId}: ${nextGold} голди`);
+        function updateUIState() { document.getElementById('headerGoldVal').textContent = userGold; }
+        async function initApp() {
+            applyGoldVisibility();
+            const db = await loadDatabase();
+            if (Array.isArray(db.catalog) && db.catalog.length) catalogItems = db.catalog;
+            applyAutoChristmasPromo(catalogItems); syncFilterOptionsForCategory(); renderCatalog();
+            if (!telegramId) return;
+            if (!db.users[telegramId]) db.users[telegramId] = { name: username, gold: 0 };
+            db.users[telegramId].name = username; await saveDatabase(db);
+            userGold = Number(db.users[telegramId].gold) || 0;
+            updateUIState();
+            if (telegramId === ADMIN_ID) document.getElementById('adminTabBtn').style.display = "flex";
         }
+        initApp();
 
-        function renderAdminUsers() {
-            const list = Object.values(usersData);
-            document.getElementById('adminUsersList').innerHTML = list.map(u =>
-                `<div class="admin-item-row">
-                    <div><b>${esc(u.name || u.id)}</b> <code>${esc(u.id)}</code></div>
-                    <span class="gold-badge" style="display:inline-flex;">🪙 ${Number(u.gold || 0)}</span>
-                </div>`
-            ).join('') || '<div style="color:var(--text-muted); font-size:13px;">Поки порожньо</div>';
+        function renderAdminStockSummary() {
+            const listEl = document.getElementById('adminStockSummaryList'), totalEl = document.getElementById('adminStockGrandTotal'); if (!listEl || !totalEl) return;
+            listEl.innerHTML = ''; let grandTotal = 0;
+            catalogItems.forEach((item, idx) => {
+                const itemSum = (Array.isArray(item.flavors) ? item.flavors : []).reduce((acc, f) => acc + Math.max(0, parseInt(f.qty, 10) || 0), 0);
+                grandTotal += itemSum;
+                const row = document.createElement('div'); row.className = 'stock-summary-row';
+                row.innerHTML = `<div class="stock-summary-left"><span class="stock-pos-badge">#${idx + 1}</span><span class="stock-summary-name">${escapeAttr(item.name)}</span></div><div class="stock-summary-right"><span class="stock-summary-qty ${itemSum <= 0 ? 'zero' : ''}">${itemSum} шт.</span><button type="button" class="move-btn" onclick="moveCatalogItem(${idx},-1)">↑</button><button type="button" class="move-btn" onclick="moveCatalogItem(${idx},1)">↓</button></div>`;
+                listEl.appendChild(row);
+            });
+            totalEl.textContent = `${grandTotal} шт.`;
         }
+        window.moveCatalogItem = async function(idx, d) { const t = idx + d; if (t < 0 || t >= catalogItems.length) return; const [item] = catalogItems.splice(idx, 1); catalogItems.splice(t, 0, item); renderAdminStockSummary(); renderCatalog(); exportCatalogJson(); await saveCatalogToDB(false); };
+        window.moveSelectedProductToTop = async function() { const item = getSelectedAdminProduct(); if (!item) return; const idx = catalogItems.findIndex(i => String(i.id) === String(item.id)); if (idx <= 0) return; const [picked] = catalogItems.splice(idx, 1); catalogItems.unshift(picked); renderAdminPanel(); renderCatalog(); await saveCatalogToDB(true); };
+        function getSelectedAdminProduct() { const sel = document.getElementById('adminProductSelect'); return catalogItems.find(i => String(i.id) === String(sel?.value || '')) || null; }
+        function renderAdminPanel() {
+            renderAdminStockSummary();
+            const sel = document.getElementById('adminProductSelect'), prev = sel.value;
+            sel.innerHTML = catalogItems.map((i, idx) => `<option value="${i.id}">#${idx + 1} ${escapeAttr(i.name)} (${escapeAttr(i.cat === 'promo' ? 'Акція' : i.brand)})</option>`).join('');
+            if (prev && catalogItems.some(i => String(i.id) === String(prev))) sel.value = prev;
+            loadSelectedProductIntoEditor(); exportCatalogJson();
+            loadDatabase().then(db => {
+                const box = document.getElementById('adminUserList'); box.innerHTML = '';
+                Object.keys(db.users || {}).forEach(id => {
+                    const u = db.users[id], d = document.createElement('div'); d.className = 'admin-user-card';
+                    d.innerHTML = `<b>${escapeAttr(u.name)}</b> (ID: ${id})<br>Голда: <b>${u.gold||0} G</b><div class="admin-controls-row"><div class="admin-controls"><button class="admin-btn minus" onclick="modUser('${id}','gold',-100)">-100G</button><button class="admin-btn" onclick="modUser('${id}','gold',100)">+100G</button></div></div>`;
+                    box.appendChild(d);
+                });
+            });
+        }
+        function loadSelectedProductIntoEditor() {
+            const item = getSelectedAdminProduct(); if (!item) return;
+            document.getElementById('editProdName').value = item.name || ''; document.getElementById('editProdBrand').value = item.cat === 'promo' ? 'Акція' : (item.brand || '');
+            document.getElementById('editProdCat').value = item.cat || 'liquids'; document.getElementById('editProdVol').value = item.volume || '';
+            document.getElementById('editProdPrice').value = item.price || 0; document.getElementById('editProdGold').value = item.goldPrice || 0;
+            document.getElementById('editProdImg').value = item.img || ''; document.getElementById('editProdDesc').value = item.desc || '';
+            document.getElementById('adminVariantsTitle').textContent = getVariantLabel(item.cat).title; renderAdminFlavorsEditor();
+        }
+        window.applyEditToSelectedProduct = async function() {
+            const item = getSelectedAdminProduct(); if (!item) return;
+            item.name = document.getElementById('editProdName').value.trim() || item.name; item.cat = document.getElementById('editProdCat').value;
+            item.brand = item.cat === 'promo' ? 'Акція' : (document.getElementById('editProdBrand').value.trim() || item.brand);
+            item.volume = document.getElementById('editProdVol').value.trim(); item.price = parseInt(document.getElementById('editProdPrice').value, 10) || 0;
+            item.goldPrice = parseInt(document.getElementById('editProdGold').value, 10) || 0; item.img = document.getElementById('editProdImg').value.trim() || item.img;
+            item.desc = document.getElementById('editProdDesc').value.trim();
+            await saveCatalogToDB(true); syncFilterOptionsForCategory(); renderCatalog(); renderAdminPanel();
+        };
+        window.deleteSelectedProduct = async function() { const item = getSelectedAdminProduct(); if (!item || !confirm(`Видалити "${item.name}"?`)) return; catalogItems = catalogItems.filter(i => String(i.id) !== String(item.id)); await saveCatalogToDB(true); syncFilterOptionsForCategory(); renderCatalog(); renderAdminPanel(); };
+        function renderAdminFlavorsEditor() {
+            const item = getSelectedAdminProduct(), box = document.getElementById('adminFlavorsList'); box.innerHTML = ''; if (!item) return;
+            item.flavors = Array.isArray(item.flavors) ? item.flavors : [];
+            item.flavors.forEach((f, idx) => {
+                const qty = Math.max(0, parseInt(f.qty, 10) || 0), row = document.createElement('div'); row.className = 'flavor-stock-row';
+                row.innerHTML = `<input type="text" class="flavor-name-input ${qty <= 0 ? 'zero-stock' : ''}" value="${escapeAttr(f.name)}" onchange="renameFlavor(${idx},this.value)"><div style="display:flex;align-items:center;gap:4px;"><button type="button" class="admin-btn minus" onclick="stepFlavorQty(${idx},-1)">-</button><input class="stock-qty-input" type="number" min="0" value="${qty}" onchange="setFlavorQty(${idx},this.value)"><button type="button" class="admin-btn" onclick="stepFlavorQty(${idx},1)">+</button><button type="button" class="admin-btn minus" onclick="removeFlavor(${idx})">x</button></div>`;
+                box.appendChild(row);
+            });
+        }
+        window.renameFlavor = async function(idx, n) { const item = getSelectedAdminProduct(); if (item?.flavors[idx] && n.trim()) { item.flavors[idx].name = n.trim(); renderAdminStockSummary(); await saveCatalogToDB(false); } };
+        window.stepFlavorQty = async function(idx, d) { const item = getSelectedAdminProduct(); if (item?.flavors[idx]) { item.flavors[idx].qty = Math.max(0, (parseInt(item.flavors[idx].qty, 10) || 0) + d); renderAdminFlavorsEditor(); renderAdminStockSummary(); await saveCatalogToDB(false); } };
+        window.setFlavorQty = async function(idx, v) { const item = getSelectedAdminProduct(); if (item?.flavors[idx]) { item.flavors[idx].qty = Math.max(0, parseInt(v, 10) || 0); renderAdminFlavorsEditor(); renderAdminStockSummary(); await saveCatalogToDB(false); } };
+        window.removeFlavor = async function(idx) { const item = getSelectedAdminProduct(); if (item?.flavors) { item.flavors.splice(idx, 1); renderAdminFlavorsEditor(); renderAdminStockSummary(); await saveCatalogToDB(false); } };
+        window.addFlavorToSelectedProduct = async function() {
+            const item = getSelectedAdminProduct(); if (!item) return;
+            const n = document.getElementById('adminNewFlavorName').value.trim(), q = Math.max(0, parseInt(document.getElementById('adminNewFlavorQty').value, 10) || 0);
+            if (!n) return alert("Введіть назву варіанту");
+            item.flavors = item.flavors || []; item.flavors.push({ name: n, qty: q });
+            document.getElementById('adminNewFlavorName').value = ''; renderAdminFlavorsEditor(); renderAdminStockSummary(); await saveCatalogToDB(false);
+        };
+        window.createNewCatalogProduct = async function() {
+            const name = document.getElementById('newProdName').value.trim(), cat = document.getElementById('newProdCat').value;
+            const brand = cat === 'promo' ? 'Акція' : (document.getElementById('newProdBrand').value.trim() || 'Інше');
+            const volume = document.getElementById('newProdVol').value.trim(), price = parseInt(document.getElementById('newProdPrice').value, 10) || 0;
+            const goldPrice = parseInt(document.getElementById('newProdGold').value, 10) || 0, img = document.getElementById('newProdImg').value.trim() || "https://dartvaper.org.ua/files/products/photo_2025-10-31_16-35-34.600x600.jpg";
+            const desc = document.getElementById('newProdDesc').value.trim(), flavorsRaw = document.getElementById('newProdFlavors').value.trim();
+            if (!name || price <= 0) return alert("Вкажіть назву і ціну");
+            const flavors = flavorsRaw ? flavorsRaw.split('\n').map(l => { const [fn, fq] = l.split(':'); return fn?.trim() ? { name: fn.trim(), qty: Math.max(0, parseInt(fq, 10) || 0) } : null; }).filter(Boolean) : [];
+            catalogItems.splice(1, 0, { id: Date.now(), cat, brand, volume, name, price, goldPrice, img, desc, flavors });
+            applyAutoChristmasPromo(catalogItems); await saveCatalogToDB(true); syncFilterOptionsForCategory(); renderCatalog(); renderAdminPanel();
+        };
+        window.saveCatalogToDB = async function(showAlert = true) {
+            setSyncStatus("Збереження в базу...", "#ffd54f");
+            const db = await loadDatabase(); db.catalog = catalogItems; const ok = await saveDatabase(db);
+            exportCatalogJson(); syncFilterOptionsForCategory(); renderCatalog(); renderAdminStockSummary();
+            setSyncStatus(ok ? "Збережено в базу" : "Помилка збереження", ok ? "#00c853" : "#ff5252");
+            if (showAlert) alert(ok ? "Каталог збережено в базі!" : "Помилка збереження");
+        };
+        window.exportCatalogJson = function() { document.getElementById('catalogJsonBox').value = JSON.stringify(catalogItems, null, 2); };
+        window.importCatalogJson = async function() { try { const parsed = JSON.parse(document.getElementById('catalogJsonBox').value); if (!Array.isArray(parsed)) throw new Error(); catalogItems = parsed; applyAutoChristmasPromo(catalogItems); await saveCatalogToDB(true); syncFilterOptionsForCategory(); renderCatalog(); renderAdminPanel(); } catch { alert("Некоректний JSON"); } };
+        window.resetCatalogToDefault = async function() { if (!confirm("Повернути стандартний каталог?")) return; catalogItems = JSON.parse(JSON.stringify(defaultCatalogItems)); await saveCatalogToDB(true); syncFilterOptionsForCategory(); renderCatalog(); renderAdminPanel(); };
+
+        function openAddGoldModal() { document.getElementById('addGoldModal').classList.add('active'); calcBuyGoldPrice(); }
+        function closeAddGoldModal() { document.getElementById('addGoldModal').classList.remove('active'); }
+        function calcBuyGoldPrice() { const g = parseInt(document.getElementById('buyGoldInput').value) || 0; document.getElementById('calcBuyResult').textContent = `До сплати: ${Math.round((g/100)*38)} грн`; }
+        function submitBuyGold() { const g = parseInt(document.getElementById('buyGoldInput').value) || 0; if (g>0) tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Купити голду: ${g} G, ID: ${telegramId}`)}`); closeAddGoldModal(); }
+        function openSellGoldModal() { document.getElementById('sellGoldModal').classList.add('active'); calcSellGoldPrice(); }
+        function closeSellGoldModal() { document.getElementById('sellGoldModal').classList.remove('active'); }
+        function calcSellGoldPrice() { const g = parseInt(document.getElementById('sellGoldInput').value) || 0; document.getElementById('calcSellResult').textContent = `Ви отримаєте: ${Math.round((g/100)*22)} грн`; }
+        function submitSellGold() { const g = parseInt(document.getElementById('sellGoldInput').value) || 0; if (g<=0 || userGold<g) return alert("Недостатньо голди"); tg.openTelegramLink(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(`Продати голду: ${g} G, ID: ${telegramId}`)}`); closeSellGoldModal(); }
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active'); if (btn) btn.classList.add('active');
+            if (tabId === 'admin-tab') renderAdminPanel();
+        }
+        window.modUser = async function(id, f, delta) { const db = await loadDatabase(); if (!db.users[id]) return; db.users[id][f] = Math.max(0, (db.users[id][f]||0) + delta); await saveDatabase(db); renderAdminPanel(); };
+        window.addNewUserRewards = async function() { const id = document.getElementById('newUserId').value.trim(); if (!id) return; const g = parseInt(document.getElementById('newUserGoldCount').value)||0; const db = await loadDatabase(); db.users[id] = db.users[id] || { name:'Гравець', gold:0 }; db.users[id].gold = Math.max(0, (db.users[id].gold||0) + g); await saveDatabase(db); renderAdminPanel(); };
     </script>
 </body>
 </html>
